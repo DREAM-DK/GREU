@@ -44,7 +44,9 @@ const macro_core_modules = [
   :Government,
   :GovernmentRevenue,
   :GovernmentExpenditure,
-  :FiscalRule,
+  # FiscalRule pays the government surplus to households. Consumption then rises and exports fall in the baseline.
+  # Without it, the flows stay near the base year, but government net financial assets rise without limit.
+  # :FiscalRule,
   :Corporations,
   :RestOfWorld,
 
