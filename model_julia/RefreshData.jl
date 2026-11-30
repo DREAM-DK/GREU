@@ -122,3 +122,12 @@ EnergyPricesData.refresh_energy_prices_data!()
 include(joinpath(@__DIR__, "modules", "EnergyPrices", "EnergyKeyData.jl"))
 
 EnergyKeyData.refresh_energy_key_data!()
+
+# ==============================================================================
+# Energy money and basic prices
+# ==============================================================================
+# Reads the energy key, the supply and use tables, the split of B and the energy
+# account, so run the input-output, energy, energy price and energy key sections first.
+include(joinpath(@__DIR__, "modules", "EnergyPrices", "EnergyMoneyData.jl"))
+
+EnergyMoneyData.refresh_energy_money_data!()
