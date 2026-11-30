@@ -655,7 +655,7 @@ x=gp.Set(m,name='x',domain=[d],description='export types',records=x_records)
 g=gp.Set(m,name='g',domain=[d],description='public consumption',records=g_records)
 c=gp.Set(m,name='c',domain=[d],description='private consumption groups',records=c_records)
 rx=gp.Set(m,name='rx',domain=[d],description='Non-energy intermediate input types, this is just equal to i ATM.',records=i_records)
-Invt_Ene=gp.Set(m,name='Invt_Ene',domain=[d],description='https://www.youtube.com/watch?v=dQw4w9WgXcQ',is_singleton=True,records=invt_ene_records)
+Invt_Ene=gp.Set(m,name='Invt_Ene',domain=[d],description='Energy inventories',is_singleton=True,records=invt_ene_records)
 ene_types=gp.Set(m,name='ene_types',domain=d,records=re_records)
 d_ene=gp.Set(m,name='d_ene',domain=[d],records=d_ene_records)
 d_non_ene=gp.Set(m,name='d_non_ene',domain=[d],records=d_non_ene_records)
@@ -747,7 +747,7 @@ sector=gp.Set(m,name='sector',description='sectors')
 vNetDebtInstruments=gp.Parameter(m,name='vNetDebtInstruments',domain=[sector,as_li_net,t],records=vNetDebtInstruments.values.tolist(),domain_forwarding=True)
 vNetInterests=gp.Parameter(m,name='vNetInterests',domain=[sector,as_li_net,t],records=vNetInterests.values.tolist())
 vNetEquity=gp.Parameter(m,name='vNetEquity',domain=[sector,as_li_net,t],records=vNetEquity.values.tolist())
-vNetDividends=gp.Parameter(m,name='vNetDividends',domain=[sector,as_li_net,t],description='Привет Томас. Мы за вами наблюдаем.',records=vNetDividends.values.tolist())
+vNetDividends=gp.Parameter(m,name='vNetDividends',domain=[sector,as_li_net,t],description='Net dividends by sector',records=vNetDividends.values.tolist())
 vNetRevaluations=gp.Parameter(m,name='vNetRevaluations',domain=[sector,as_li_net,t],records=vNetRevaluations.values.tolist())
 
 #Hardcoded sets
@@ -925,7 +925,7 @@ tCO2_REmarg_df=tCO2_REmarg_df.rename(columns={'purpose':'es','energy19':'out','r
 
 #tCO2_REmarg_df.drop(columns=['marginal','scale','upper','lower'], inplace=True)
 
-#recast t - it is exactly the same as before, but apparently staleness can occur. If you read this and think: "that sounds fucking ridiculous" we have something in common.
+#recast t - it is exactly the same as before, but apparently staleness can occur.
 t=gp.Set(m,'t',description='year',records=t_list)
 tCO2_REmarg_df.drop(columns=['marginal','scale','upper','lower'], inplace=True)
 tCO2_REmarg_df=gp.Parameter(m,'tCO2_REmarg',domain=[es,out,d,t,ebalitems],description='EAFG marginal tax rates',records=tCO2_REmarg_df)#.values.tolist())
