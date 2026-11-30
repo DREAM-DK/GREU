@@ -111,7 +111,14 @@ EmissionsData.refresh_emissions_data!()
 # ==============================================================================
 # Reads industry_resolution.csv through InputOutputSettings, so run the industry
 # resolution section first.
-include(joinpath(@__DIR__, "modules", "EnergyPricesData.jl"))
+include(joinpath(@__DIR__, "modules", "EnergyPrices", "EnergyPricesData.jl"))
 
 EnergyPricesData.refresh_energy_prices_data!()
 
+# ==============================================================================
+# Energy key
+# ==============================================================================
+# Reads DST-filerne (energy_and_emissions.xlsx in data/energy_prices), which hold 2020 only.
+include(joinpath(@__DIR__, "modules", "EnergyPrices", "EnergyKeyData.jl"))
+
+EnergyKeyData.refresh_energy_key_data!()
