@@ -2,7 +2,7 @@
 $IF %stage% == "report_def":
 
 $Group+ report_variables "Report variables"
-  vCashFlow[sector,t]  "Change in finansiel assets before dividends"
+  vCashFlow[sector,t]  "Change in financial assets before dividends"
   vtY_NetTaxSub[t] "Total net tax and subsidies from corp to gov"
   vNetGov2Corp_xIO_tot[t] "Total net gov to corp"
   vIncomeFlow[flow,sector,t] "Income flow between sectors"

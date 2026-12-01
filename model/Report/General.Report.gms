@@ -5,13 +5,12 @@
 $IF %stage% == "report_def":
 
 $Group+ report_variables "Report variables"
-  # vCashFlow[sector,t]  "Change in finansiel assets before dividends"
+  # vCashFlow[sector,t]  "Change in financial assets before dividends"
   qY_iagg[iagg,t] "Output by aggregated industries"
   pY_iagg[iagg,t] "Price by aggregated industries"
   qDomesticDemand[t] "Domestic demand"
   vtE_vat_total[t] "Total VAT on energy"
   vtE_duty_xCO2[t] "Total duty on energy excl. CO2e-tax"
-  vtCO2e_total[t] "Total CO2e-tax"
   vtCO2_Corp[t] "Total CO2-tax paid by corporations"
   vtCO2_Hh[t] "Total CO2-tax paid by households"
   vtCO2_xE_tot[t] "Total emission tax from non-energy emissions"
@@ -59,7 +58,6 @@ $IF %stage% == "report":
 
   vtE_vat_total.l[t] = sum(d, vtE_vat_tot.l[d,t]);
   vtE_duty_xCO2.l[t] = sum(d, vtE_duty_tot.l[d,t]) - sum((es,e,d), vtE_duty.l['co2_tax',es,e,d,t]);
-  # vtCO2e_total.l[t] = sum((CO2etax), tCO2e.l[CO2etax,t] * qCO2e_taxgroup.l[CO2etax,t]);
 
   vtCO2_Corp.l[t] = sum((es,e,i), vtE_duty.l['co2_tax',es,e,i,t]);
   vtCO2_Hh.l[t] = sum((es,e,c), vtE_duty.l['co2_tax',es,e,c,t]);
