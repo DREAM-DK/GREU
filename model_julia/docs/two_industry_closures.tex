@@ -1,0 +1,380 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{pgfplots}
+\usepackage{pgfplotstable}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{compat=1.18}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\code}[1]{\texttt{#1}}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\belowcaptionskip}{6pt}
+
+% Orange is the small open economy. Blue is the foreign closure.
+\definecolor{fcblue}{RGB}{0,84,159}
+\definecolor{fcorange}{RGB}{217,95,2}
+\pgfplotsset{
+  two/.style={
+    width=7.7cm, height=6.0cm, xmin=0, xmax=60, xtick={0,10,20,30,40,50,60},
+    y tick label style={/pgf/number format/fixed},
+    tick label style={font=\footnotesize},
+    title style={font=\small, yshift=-1ex},
+    label style={font=\footnotesize},
+    grid=major, grid style={gray!25},
+    legend style={font=\footnotesize, draw=none, /tikz/every even column/.append style={column sep=0.8em}},
+  },
+  open1/.style={fcorange, line width=1.1pt},
+  open2/.style={fcorange, line width=1.1pt, densely dashed},
+  closed1/.style={fcblue, line width=1.1pt},
+  closed2/.style={fcblue, line width=1.1pt, densely dashed},
+  zero/.style={black, line width=0.4pt, forget plot},
+}
+
+% Table rows and chart data: \ttablemain, \ttableformula, \ttablesigma, and \topen.
+\input{two_industry_closures_data}
+
+\title{Two industries, two closures:\\ why output rises by the same per cent in the foreign closure}
+\author{}
+\date{28 November 2026}
+
+\begin{document}
+\maketitle
+
+\section{Summary}
+
+This note has a static model with two industries and one input, labour. Each industry gets its own rise in labour productivity. The note solves the model with two assumptions about the rest of the world.
+
+\begin{itemize}
+\item \textbf{Small open economy.} Foreign prices and foreign markets are fixed. The industry with the larger shock gets the larger rise in output. For small shocks,
+\[
+\hat{Y}_i = \bar{a} + E\,(\hat{a}_i - \bar{a}), \qquad E = (1-s)^2 \sigma + s(1-s)\,\eta + s\,\varepsilon .
+\]
+$\hat{a}_i$ is the shock in industry $i$, and $\bar{a}$ is the mean shock. $E$ is the price elasticity of the demand for home output. It has the elasticity between the two products ($\sigma$), between home and imported products ($\eta$), and of exports ($\varepsilon$). $s$ is the share of trade.
+\item \textbf{Foreign closure.} The foreign price of each product follows the home price, and the export market follows home imports. Then
+\[
+\hat{Y}_i = \bar{a} + \sigma\,(\hat{a}_i - \bar{a}) .
+\]
+The trade elasticities $\eta$ and $\varepsilon$ are no longer in the result. Only the elasticity between the two products at home is left. When home users buy the two products in fixed proportions ($\sigma = 0$), output rises by the same per cent in the two industries. This result is exact, also for large shocks.
+\item \textbf{Example.} The shocks are 5 and 15 per cent. In the small open economy, output rises 0.7 and 19.7 per cent. In the foreign closure, it rises 9.8 per cent in each industry.
+\item \textbf{Labour.} In the small open economy, labour moves to the industry with the larger shock. In the foreign closure, it moves away from that industry.
+\end{itemize}
+
+\section{The model}
+
+\subsection{The home economy}
+
+There are two industries, $i = 1, 2$. Each makes one product with labour only.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Equations of the home economy}
+\label{tab:model}
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & Equation & Meaning \\
+\midrule
+(1) & $Y_i = a_i L_i$ & Output. $a_i$ is labour productivity \\[3pt]
+(2) & $p_i = w / a_i$ & Price is unit cost. $w$ is the wage, the same in the two industries \\[3pt]
+(3) & $L_1 + L_2 = L$ & Labour supply is fixed. Labour moves freely \\[3pt]
+(4) & $Q_i = \theta_i\, Q\, (P_i/P)^{-\sigma}$ & Home use of product $i$. $Q$ is all home demand \\[3pt]
+(5) & $H_i = (1-s)\, Q_i\, (p_i/P_i)^{-\eta}$ & Home use of the home product \\[3pt]
+(6) & $M_i = s\, Q_i\, (p^m_i/P_i)^{-\eta}$ & Imports. $p^m_i$ is the import price \\[3pt]
+(7) & $X_i = X^*_i\, (p_i/p^*_i)^{-\varepsilon}$ & Exports. $X^*_i$ is the foreign market, $p^*_i$ the foreign price \\[3pt]
+(8) & $Y_i = H_i + X_i$ & Market for the home product \\[3pt]
+(9) & $P\,Q = w\,L$ & Home demand is equal to income \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+$P_i$ is the price index of home use of product $i$: the CES index of $p_i$ and $p^m_i$ with the elasticity $\eta$. $P$ is the consumer price: the CES index of $P_1$ and $P_2$ with the elasticity $\sigma$.
+
+There are three elasticities:
+\begin{description}[itemsep=1pt, leftmargin=1.2cm, style=nextline]
+\item[$\sigma$] Between product 1 and product 2 in home use.
+\item[$\eta$] Between the home product and the imported product of the same kind.
+\item[$\varepsilon$] Of foreign buyers, between the home product and the foreign product of the same kind.
+\end{description}
+
+Equations (8) and (9) give balanced trade, $\sum_i p_i X_i = \sum_i p^m_i M_i$.
+
+\subsection{The baseline}
+
+In the baseline, $a_i = 1$ and all prices are 1. The two industries have the same size, $\theta_i = L_i/L = \tfrac{1}{2}$. Trade is balanced for each product: exports are the share $s$ of output, and imports are the share $s$ of home use.
+
+\subsection{The rest of the world: two closures}
+
+\begin{table}[H]
+\centering
+\small
+\caption{The two closures}
+\label{tab:closures}
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & Small open economy & Foreign closure \\
+\midrule
+Import price & $p^m_i$ fixed & $p^m_i = p_i$ \\[2pt]
+Foreign price on the export market & $p^*_i$ fixed & $p^*_i = p_i$ \\[2pt]
+Foreign market & $X^*_i$ fixed & $X^*_i = M_i$ \\[2pt]
+Price level & Set by the foreign prices & $P = 1$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item \textbf{Small open economy.} This is the standard closure of GREU. The home economy is too small to change foreign prices or foreign demand.
+\item \textbf{Foreign closure.} These are the rules of \code{ForeignClosure} in GREU. For each product, the foreign price follows the home price, and the foreign market follows home imports.
+\item \textbf{Price level.} In the foreign closure, all prices are in proportion to the wage, and no fixed price sets the wage. The closure therefore holds the consumer price at 1. GREU does this with the ECB rate.
+\end{itemize}
+
+\section{Solution}
+
+A hat is a change in per cent (a change in the logarithm), $\hat{x} = d \ln x$. The mean shock has the labour shares as weights, $\bar{a} = \tfrac{1}{2}(\hat{a}_1 + \hat{a}_2)$.
+
+\subsection{What is the same in the two closures}
+
+From (2), the price of a product falls with its shock:
+\begin{equation}
+\hat{p}_i = \hat{w} - \hat{a}_i , \qquad \hat{p}_1 - \hat{p}_2 = -(\hat{a}_1 - \hat{a}_2) .
+\label{eq:price}
+\end{equation}
+From (1) and (3), full employment sets the mean change in output:
+\begin{equation}
+\tfrac{1}{2}\bigl(\hat{Y}_1 + \hat{Y}_2\bigr) = \bar{a} .
+\label{eq:mean}
+\end{equation}
+The closure cannot change these two results. It only changes how demand responds to the price in (\ref{eq:price}).
+
+\subsection{Small open economy}
+
+Foreign prices and the foreign market are fixed. Equations (4) to (8) give
+\begin{gather}
+\hat{Q}_i = \hat{Q} - \sigma \bigl( (1-s)\, \hat{p}_i - \hat{P} \bigr) , \qquad
+\hat{H}_i = \hat{Q}_i - \eta\, s\, \hat{p}_i , \qquad
+\hat{X}_i = -\varepsilon\, \hat{p}_i , \notag \\
+\hat{Y}_i = (1-s)\, \hat{H}_i + s\, \hat{X}_i
+  = (1-s)\bigl(\hat{Q} + \sigma \hat{P}\bigr) - E\, \hat{p}_i , \label{eq:soe}
+\end{gather}
+with
+\begin{equation}
+E = \underbrace{(1-s)^2\, \sigma}_{\text{between products}} + \underbrace{s(1-s)\, \eta}_{\text{against imports}} + \underbrace{s\, \varepsilon}_{\text{exports}} .
+\label{eq:E}
+\end{equation}
+The first term of (\ref{eq:soe}) is the same for the two industries. With (\ref{eq:price}) and (\ref{eq:mean}),
+\begin{equation}
+\boxed{\;\hat{Y}_i = \bar{a} + E\,(\hat{a}_i - \bar{a})\;} \qquad \text{and} \qquad \hat{L}_i = (E - 1)(\hat{a}_i - \bar{a}) .
+\label{eq:resultsoe}
+\end{equation}
+
+\subsection{Foreign closure}
+
+This solution is exact. The import price is equal to the home price, so $P_i = p_i$, and (5) and (6) give fixed shares: $H_i = (1-s)\,Q_i$ and $M_i = s\,Q_i$.
+The foreign price is equal to the home price, so (7) gives $X_i = X^*_i = M_i = s\,Q_i$. Then (8) and (4) give
+\begin{equation}
+Y_i = Q_i = \theta_i\, Q \left( \frac{p_i}{P} \right)^{-\sigma}
+\qquad \text{and} \qquad
+\frac{Y_1}{Y_2} = \frac{\theta_1}{\theta_2} \left( \frac{a_1}{a_2} \right)^{\sigma} .
+\label{eq:fclevel}
+\end{equation}
+Output of an industry is equal to home use of its product. In changes, with (\ref{eq:mean}),
+\begin{equation}
+\boxed{\;\hat{Y}_i = \bar{a} + \sigma\,(\hat{a}_i - \bar{a})\;} \qquad \text{and} \qquad \hat{L}_i = (\sigma - 1)(\hat{a}_i - \bar{a}) .
+\label{eq:resultfc}
+\end{equation}
+With $\sigma = 0$, (\ref{eq:fclevel}) gives $Y_1 / Y_2 = \theta_1 / \theta_2$. The ratio of the two outputs cannot change, for any size of the shocks.
+
+Equation (9) holds for all wages in this closure, because $p_i Y_i = P_i Q_i$ for each product. The rule $P = 1$ sets the wage, and (3) sets $Q$. Trade stays balanced.
+
+\section{Why the closures differ}
+
+The shock makes the product with the larger shock cheap against the other product. This is the same in the two closures. The difference is who can respond to the lower price.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Who responds when the price of a home product falls}
+\label{tab:who}
+\begin{tabular}{@{}p{5.6cm}cp{3.6cm}p{3.6cm}@{}}
+\toprule
+Buyer and choice & Elasticity & Small open economy & Foreign closure \\
+\midrule
+Foreign buyers: home product or foreign product of the same kind & $\varepsilon$ & Buy more & No change. The foreign price falls by the same per cent \\[3pt]
+Home users: home product or imported product of the same kind & $\eta$ & Buy more home products & No change. The import price falls by the same per cent \\[3pt]
+Home users: product 1 or product 2 & $\sigma$ & Buy more of the cheap product & Buy more of the cheap product \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item \textbf{Small open economy.} The industry with the larger shock becomes cheap against its foreign competitors. It gains on the export market and against imports. The other industry pays the same higher wage with a smaller shock, so it becomes expensive and loses. Output moves apart by $E$ times the difference in the shocks.
+\item \textbf{Foreign closure.} Each home product keeps its price against the foreign product of the same kind. No industry gains or loses against its foreign competitors. Exports follow imports, and imports follow home use. So output of each product follows home use of that product, as in an economy with no trade.
+\item \textbf{The last channel.} Home users can still choose between the two products. With fixed proportions ($\sigma = 0$), they do not, and the two outputs rise by the same per cent. With $\sigma > 0$, output still rises more where the shock is larger, but only by $\sigma$ times the difference in the shocks.
+\item \textbf{Labour.} Total labour is fixed, so (\ref{eq:mean}) holds. An industry needs $\hat{Y}_i - \hat{a}_i$ more labour. In the foreign closure with $\sigma < 1$, output rises less than productivity in the industry with the larger shock, and labour leaves it. In the small open economy with $E > 1$, output there rises more than productivity, and labour comes to it.
+\end{itemize}
+
+\section{Example}
+
+The parameters are close to GREU: $\varepsilon = 5$, $\eta = 2$, and $\sigma = 0$. Trade is 30 per cent of output, $s = 0.3$. Then $E = 0.7 \cdot 0.3 \cdot 2 + 0.3 \cdot 5 = 1.92$.
+Productivity rises 5 per cent in industry 1 and 15 per cent in industry 2.
+Table~\ref{tab:example} has the exact solution of equations (1) to (9), not the formulas for small shocks.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Shocks of 5 and 15 per cent. Per cent change from the baseline}
+\label{tab:example}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+ & Small open economy & Foreign closure \\
+\midrule
+\ttablemain
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item \textbf{Output.} In the small open economy, almost all the rise is in industry 2: 19.7 per cent against 0.7 per cent. In the foreign closure, the two industries rise 9.8 per cent.
+\item \textbf{Prices.} The price of product 2 falls about 9 per cent against product 1 in the two closures.
+\item \textbf{Trade.} In the small open economy, exports of product 2 rise 35 per cent and exports of product 1 fall 15 per cent. Imports of product 1 rise 14 per cent. In the foreign closure, exports and imports of the two products rise 9.8 per cent.
+\item \textbf{Labour.} In the small open economy, 4.1 per cent of the labour of industry 1 moves to industry 2. In the foreign closure, 4.5 per cent of the labour of industry 2 moves to industry 1.
+\item \textbf{Income.} In the small open economy, the home economy sells more exports at lower prices. The terms of trade fall 1.3 per cent, and the real wage rises 9.4 per cent, against 9.8 per cent in the foreign closure.
+\end{itemize}
+
+Table~\ref{tab:formula} compares the exact solution with (\ref{eq:resultsoe}) and (\ref{eq:resultfc}). The formulas use changes in logarithms.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Output: exact solution and formula. Per cent change from the baseline}
+\label{tab:formula}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+ & Elasticity & \multicolumn{2}{c}{Exact solution} & \multicolumn{2}{c}{Formula} \\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+ & $E$ or $\sigma$ & Industry 1 & Industry 2 & Industry 1 & Industry 2 \\
+\midrule
+\ttableformula
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Trade share}
+
+Figure~\ref{fig:open} shows the same shocks for trade shares from 1 to 60 per cent.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[two, group style={group size=2 by 1, horizontal sep=1.5cm}, xlabel={Trade share $s$, per cent}]
+\nextgroupplot[title={Output}, ylabel={Per cent}, legend to name=twolegend, legend columns=2]
+\addplot[open1] table[x=s, y=soe1]{\topen};
+\addplot[open2] table[x=s, y=soe2]{\topen};
+\addplot[closed1] table[x=s, y=fc1]{\topen};
+\addplot[closed2] table[x=s, y=fc2]{\topen};
+\legend{Small open economy: industry 1, Small open economy: industry 2, Foreign closure: industry 1, Foreign closure: industry 2}
+\nextgroupplot[title={Employment}]
+\addplot[zero, domain=0:60, samples=2] {0};
+\addplot[open1] table[x=s, y=n1]{\topen};
+\addplot[open2] table[x=s, y=n2]{\topen};
+\addplot[closed1] table[x=s, y=m1]{\topen};
+\addplot[closed2] table[x=s, y=m2]{\topen};
+\end{groupplot}
+\end{tikzpicture}
+
+\ref{twolegend}
+\caption{Output and employment for trade shares from 1 to 60 per cent. Shocks of 5 per cent in industry 1 and 15 per cent in industry 2. Per cent change from the baseline. Exact solution with $\sigma = 0$, $\eta = 2$, and $\varepsilon = 5$}
+\label{fig:open}
+\end{figure}
+
+\begin{itemize}
+\item \textbf{Foreign closure.} The trade share has no effect. In the left panel, the two blue lines are one line.
+\item \textbf{Small open economy.} With almost no trade, the result is that of the foreign closure. The difference between the industries rises with the trade share, as (\ref{eq:E}) says.
+\item \textbf{Labour.} In the small open economy, the direction of the labour flow changes at a trade share of 15 per cent, where $E = 1$.
+\end{itemize}
+
+\subsection{Elasticity between the two products}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Output for three values of $\sigma$. Per cent change from the baseline, exact solution}
+\label{tab:sigma}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{Small open economy} & \multicolumn{2}{c}{Foreign closure} \\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+$\sigma$ & $E$ & Industry 1 & Industry 2 & Industry 1 & Industry 2 \\
+\midrule
+\ttablesigma
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item In the foreign closure, the difference between the industries comes only from $\sigma$. With $\sigma = 1$, each output rises by its own shock, and no labour moves.
+\item In the small open economy, $\sigma$ adds little to the trade elasticities.
+\end{itemize}
+
+\section{Link to GREU}
+
+\begin{table}[H]
+\centering
+\small
+\caption{The simple model and GREU}
+\label{tab:greu}
+\begin{tabular}{@{}lp{11.2cm}@{}}
+\toprule
+Simple model & GREU \\
+\midrule
+$\varepsilon$ & The price elasticity of exports is 5 for all products. \\[2pt]
+$\eta$ & The elasticity between home and imported products is 2. \\[2pt]
+$\sigma$ & Products are fixed shares of the materials of an industry and of investment. A product is a fixed share of its consumption group, and the elasticities between the groups are 0.3 to 1.04. So $\sigma$ is zero for most demand and small for the rest. \\[2pt]
+$P = 1$ & The ECB rate holds the consumer price index on the baseline path. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The DA productivity shock in GREU gives the same pattern over 63 industries in 2070 (note \code{da\_productivity\_shock.tex}):
+
+\begin{table}[H]
+\centering
+\small
+\caption{GREU in 2070: effect of one percentage point more shock in an industry. Least-squares line over 63 industries}
+\label{tab:slopes}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+ & Standard closure & Foreign closure \\
+\midrule
+Output price, per cent & $-$0.34 & $-$0.38 \\
+Output, per cent & 0.32 & 0.02 \\
+Persons, per cent & $-$0.16 & $-$0.44 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item \textbf{Prices.} They fall by about the same amount in the two closures, as in (\ref{eq:price}).
+\item \textbf{Output.} It follows the shock in the standard closure. It does not in the foreign closure, as in (\ref{eq:resultfc}) with $\sigma$ near zero.
+\item \textbf{Size.} The effects in GREU are smaller than in the simple model. Labour is only a part of cost in GREU, so the price falls by about one third of the shock. Trade shares also differ between industries.
+\item \textbf{Persons.} In the foreign closure, the simple model takes one per cent of the labour out of an industry for each point of shock above the mean. GREU takes 0.44 per cent, because firms there can replace other inputs with the labour that is now cheap.
+\end{itemize}
+
+\section{Limits}
+
+\begin{itemize}
+\item \textbf{One input.} The model has no capital and no materials. A shock to labour productivity lowers the price by the full shock.
+\item \textbf{Static.} The model has no saving, no investment, and no path over time. Trade is balanced.
+\item \textbf{The same trade share.} The two industries have the same trade share and the same elasticities. With different shares, $E$ is different for each industry in (\ref{eq:resultsoe}). Result (\ref{eq:resultfc}) for the foreign closure needs no such assumption.
+\item \textbf{The foreign closure is a rule and not a model of the rest of the world.} It is correct when the rest of the world gets the same change in the price of each product. That is the case when foreign producers get the same shocks and have the same cost shares.
+\item \textbf{Demand.} Home demand has no income effects: a rise in income raises the demand for the two products by the same per cent.
+\end{itemize}
+
+\end{document}

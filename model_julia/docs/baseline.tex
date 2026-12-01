@@ -1,0 +1,506 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{pgfplots}
+\usepackage{pgfplotstable}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{compat=1.18}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\code}[1]{\texttt{#1}}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\belowcaptionskip}{6pt}
+
+% Chart colours and line styles.
+\definecolor{fcblue}{RGB}{0,84,159}
+\definecolor{fcorange}{RGB}{217,95,2}
+\definecolor{fcgrey}{RGB}{110,110,110}
+\definecolor{fcgreen}{RGB}{27,158,119}
+\definecolor{fcpurple}{RGB}{117,112,179}
+\definecolor{fcred}{RGB}{200,40,60}
+\definecolor{fcbrown}{RGB}{140,90,40}
+\pgfplotsset{
+  bl/.style={
+    xmin=2019, xmax=2075,
+    x tick label style={/pgf/number format/1000 sep={}},
+    y tick label style={/pgf/number format/fixed},
+    scaled y ticks=false,
+    tick label style={font=\footnotesize},
+    title style={font=\small, yshift=-1ex},
+    label style={font=\footnotesize},
+    grid=major, grid style={gray!25},
+    legend style={font=\footnotesize, draw=none, /tikz/every even column/.append style={column sep=0.8em}},
+  },
+  narrow/.style={width=5.7cm, height=4.7cm, xtick={2020,2040,2060}},
+  wide/.style={width=7.7cm, height=5.4cm, xtick={2020,2030,2040,2050,2060,2070}},
+  page/.style={width=14cm, height=7.2cm, xtick={2020,2030,2040,2050,2060,2070}},
+  s1/.style={black, line width=1.4pt},
+  s2/.style={fcblue, line width=1.0pt},
+  s3/.style={fcorange, line width=1.0pt},
+  s4/.style={fcgreen, line width=1.0pt},
+  s5/.style={fcpurple, line width=1.0pt},
+  s6/.style={fcred, line width=1.0pt, densely dashed},
+  s7/.style={fcgrey, line width=1.0pt, densely dashed},
+  s8/.style={fcbrown, line width=1.0pt, dashdotted},
+  zero/.style={black, line width=0.4pt, forget plot},
+}
+
+% One line: style, column of the data table.
+\newcommand{\bline}[2]{\addplot[#1] table[x=year, y=#2]{\bmacro};}
+\newcommand{\zeroline}{\addplot[zero, domain=2019:2075, samples=2] {0};}
+% The five sectors: column prefix.
+\newcommand{\sectors}[1]{%
+  \zeroline
+  \bline{s2}{#1Hh}\bline{s4}{#1Gov}\bline{s3}{#1NonFinCorp}\bline{s5}{#1FinCorp}\bline{s6}{#1RoW}}
+\newcommand{\sectorlegend}{%
+  \legend{Households, Government, Non-financial corporations, Financial corporations, Rest of the world}}
+% The four gross positions of one sector: sector name.
+\newcommand{\positions}[1]{\bline{s2}{pos#1DA}\bline{s3}{pos#1EA}\bline{s6}{pos#1DL}\bline{s7}{pos#1EL}}
+
+\input{baseline_data}
+
+\title{The GREU baseline}
+\author{}
+\date{28 November 2026}
+
+\begin{document}
+\maketitle
+
+\section{Summary}
+
+This note shows the baseline in \code{Output/baseline.parquet} of 28 November 2026 (branch \code{psp\_gov}, after the merge of \code{DA-projekt}). It is for internal use.
+
+\paragraph{How to read the figures.}
+\begin{itemize}
+\item The model is calibrated to data for 2019. All later years, 2020 to 2075, are model results. They are not data.
+\item All values are divided by trend growth of 1 per cent a year and trend inflation of 2 per cent a year. A flat line is thus balanced growth. A real variable that is 2 per cent above 2019 is 2 per cent above its trend.
+\item GDP in 2019 is 308 billion EUR.
+\end{itemize}
+
+\paragraph{Main points.}
+\begin{itemize}
+\item \textbf{Demand moves from exports to private consumption.} In 2075, private consumption is 17.8 per cent above 2019 and exports are 10.5 per cent below. GDP is 2.3 per cent above. Net exports fall from 6.0 to 0.7 per cent of GDP.
+\item \textbf{The fiscal rule pays out the government surplus.} The balance is 4.3 per cent of GDP in 2019. A lump-sum transfer to households is phased in from 2020 to 2039 and ends at 6.1 per cent of GDP. Government net financial assets rise from 6 to 50 per cent of GDP, which is the target.
+\item \textbf{Net foreign assets almost double.} They rise from 69 to 131 per cent of GDP and are flat from about 2060.
+\item \textbf{Two stocks still move in 2075.} Household net financial assets rise and those of financial corporations fall, each by 0.5 to 0.6 per cent of GDP a year. Section~\ref{sec:notes} lists this and other points to examine.
+\end{itemize}
+
+\section{Demand}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[bl, page, ylabel={Per cent}, legend columns=3, legend to name=bcomponents]
+\zeroline
+\bline{s1}{gdp}\bline{s2}{con}\bline{s3}{inv}\bline{s4}{gov}\bline{s5}{exp}\bline{s6}{imp}
+\legend{GDP, Private consumption, Investment, Government consumption, Exports, Imports}
+\end{axis}
+\end{tikzpicture}
+
+\ref{bcomponents}
+\caption{Real components of GDP. Per cent deviation from 2019}
+\label{fig:components}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Demand components}
+\label{tab:demand}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+ & 2019 & 2026 & 2030 & 2040 & 2050 & 2060 & 2075 \\
+\midrule
+\multicolumn{8}{@{}l}{\emph{Real, per cent deviation from 2019}} \\
+GDP & 0.0 & 0.5 & 0.8 & 1.5 & 1.9 & 2.1 & 2.3 \\
+Private consumption & 0.0 & 4.4 & 6.6 & 12.0 & 15.0 & 16.7 & 17.8 \\
+Investment & 0.0 & $-$0.5 & 0.0 & $-$0.3 & $-$0.7 & $-$1.0 & $-$1.5 \\
+Government consumption & 0.0 & 0.3 & 0.6 & 1.1 & 1.4 & 1.6 & 1.7 \\
+Exports & 0.0 & $-$3.2 & $-$4.7 & $-$7.6 & $-$9.1 & $-$10.0 & $-$10.5 \\
+Imports & 0.0 & $-$1.0 & $-$0.8 & $-$0.1 & 0.3 & 0.6 & 0.7 \\
+Gross value added & 0.0 & 0.0 & 0.0 & 0.2 & 0.3 & 0.3 & 0.4 \\
+\midrule
+\multicolumn{8}{@{}l}{\emph{Nominal, per cent of GDP}} \\
+Private consumption & 47.8 & 49.6 & 50.5 & 52.5 & 53.7 & 54.3 & 54.8 \\
+Investment & 21.4 & 21.1 & 21.1 & 20.8 & 20.6 & 20.4 & 20.3 \\
+Government consumption & 24.3 & 24.3 & 24.3 & 24.3 & 24.3 & 24.3 & 24.3 \\
+Inventories & 0.5 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0 \\
+Exports & 59.0 & 56.9 & 55.8 & 53.4 & 52.2 & 51.5 & 51.1 \\
+Imports & 53.0 & 51.9 & 51.6 & 51.0 & 50.7 & 50.6 & 50.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item Employment is exogenous and constant, and gross value added is almost flat. GDP rises more than gross value added. The difference is the volume of net taxes on products.
+\item Government consumption is a fixed share of nominal GDP.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[bl, wide, group style={group size=2 by 1, horizontal sep=1.6cm}]
+\nextgroupplot[title={Home demand}, ylabel={Per cent of GDP}, legend to name=bsharesa, legend columns=-1]
+\bline{s2}{scon}\bline{s3}{sinv}\bline{s4}{sgov}
+\legend{Private consumption, Investment, Government consumption}
+\nextgroupplot[title={Trade}, legend to name=bsharesb, legend columns=-1]
+\zeroline
+\bline{s5}{sexp}\bline{s6}{simp}\bline{s1}{snx}
+\legend{Exports, Imports, Net exports}
+\end{groupplot}
+\end{tikzpicture}
+
+\ref{bsharesa}\qquad\ref{bsharesb}
+\caption{Demand components. Per cent of nominal GDP}
+\label{fig:shares}
+\end{figure}
+
+\section{Prices, wages, and returns}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[bl, wide, group style={group size=2 by 1, horizontal sep=1.6cm}]
+\nextgroupplot[title={Prices}, ylabel={Per cent}, legend to name=bprices, legend columns=3]
+\zeroline
+\bline{s1}{pgdp}\bline{s2}{pc}\bline{s3}{pi}\bline{s4}{pg}\bline{s5}{px}\bline{s6}{pm}
+\legend{GDP, Private consumption, Investment, Government consumption, Exports, Imports}
+\nextgroupplot[title={Real wage by type of labour}, legend to name=bwages, legend columns=-1]
+\zeroline
+\bline{s2}{wu}\bline{s3}{ws}\bline{s4}{wt}
+\legend{Unskilled, Skilled, Tertiary}
+\end{groupplot}
+\end{tikzpicture}
+
+\ref{bprices}
+
+\ref{bwages}
+\caption{Prices and real wages. Per cent deviation from 2019. The real wage is the wage divided by the consumer price}
+\label{fig:prices}
+\end{figure}
+
+\begin{itemize}
+\item Import prices are exogenous and flat. The export price is thus the terms of trade: 2.3 per cent above 2019 in 2075.
+\item Rates and returns are almost constant, so the note has no figure of them. The ECB rate is 4.0 per cent and the weighted cost of capital is 5.5 per cent in all years. The income return is 1.9 to 2.0 per cent on debt and 3.9 per cent on equity.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[bl, wide, group style={group size=2 by 1, horizontal sep=1.6cm}]
+\nextgroupplot[title={Wage share of gross value added}, ylabel={Per cent}]
+\bline{s2}{wageshare}
+\nextgroupplot[title={Capital relative to GDP}, ylabel={Ratio of quantities}]
+\bline{s2}{k2y}
+\end{groupplot}
+\end{tikzpicture}
+\caption{The wage share and the ratio of capital to GDP}
+\label{fig:rates}
+\end{figure}
+
+\section{Production and capital}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[bl, page, ylabel={Per cent}, legend columns=4, legend to name=bindustries]
+\zeroline
+\bline{s1}{yman}\bline{s2}{yser}\bline{s3}{ycon}\bline{s4}{ypub}\bline{s5}{ydwe}\bline{s6}{yagr}\bline{s7}{yutl}\bline{s8}{yoth}
+\legend{Manufacturing, Market services, Construction, Public services, Real estate, Agriculture, Mining and utilities, Other services}
+\end{axis}
+\end{tikzpicture}
+
+\ref{bindustries}
+\caption{Real output by industry group. Per cent deviation from 2019}
+\label{fig:industries}
+\end{figure}
+
+\begin{itemize}
+\item Groups by NACE section: agriculture A; mining and utilities B, D, E; manufacturing C; construction F; market services G to K, M, N; real estate L; public services O, P, Q; other services R, S, T.
+\item In 2075, output is 7.5 per cent below 2019 in manufacturing and 8.8 per cent below in agriculture. It is 11.3 per cent above in real estate and 7.9 per cent above in other services.
+\item The structure changes little. From 2019 to 2075, the share of manufacturing falls from 10.1 to 9.1 per cent of employment and from 19.4 to 17.9 per cent of output value. These are the largest changes of all groups.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[bl, wide, group style={group size=2 by 1, horizontal sep=1.6cm}]
+\nextgroupplot[title={Capital}, ylabel={Per cent}, legend to name=bcapital, legend columns=-1]
+\zeroline
+\bline{s2}{kstr}\bline{s3}{keqp}
+\legend{Structures, Equipment}
+\nextgroupplot[title={Investment}]
+\zeroline
+\bline{s2}{istr}\bline{s3}{ieqp}
+\end{groupplot}
+\end{tikzpicture}
+
+\ref{bcapital}
+\caption{Capital and investment by type. Per cent deviation from 2019}
+\label{fig:capital}
+\end{figure}
+
+\section{Financial assets of the sectors}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[bl, page, ylabel={Per cent of GDP}, legend columns=3, legend to name=bnfa]
+\sectors{nfa}
+\sectorlegend
+\end{axis}
+\end{tikzpicture}
+
+\ref{bnfa}
+\caption{Net financial assets by sector. Per cent of GDP}
+\label{fig:nfa}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Net financial assets and net lending by sector. Per cent of GDP}
+\label{tab:nfa}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+ & 2019 & 2026 & 2030 & 2040 & 2050 & 2060 & 2075 \\
+\midrule
+\multicolumn{8}{@{}l}{\emph{Net financial assets}} \\
+Households & 255.7 & 257.9 & 260.8 & 274.6 & 287.9 & 295.9 & 304.0 \\
+Government & 5.5 & 35.3 & 45.7 & 52.3 & 50.6 & 50.1 & 50.0 \\
+Non-financial corporations & $-$214.1 & $-$210.6 & $-$209.2 & $-$206.8 & $-$205.6 & $-$204.9 & $-$204.5 \\
+Financial corporations & 21.4 & 10.9 & 6.8 & $-$0.1 & $-$5.6 & $-$10.9 & $-$19.0 \\
+Rest of the world & $-$68.5 & $-$93.5 & $-$104.1 & $-$120.0 & $-$127.3 & $-$130.2 & $-$130.5 \\
+\midrule
+\multicolumn{8}{@{}l}{\emph{Net lending}} \\
+Households & $-$0.7 & 0.2 & 0.6 & 1.4 & 0.6 & 0.1 & $-$0.1 \\
+Government & 4.3 & 3.7 & 2.9 & 0.7 & 0.8 & 0.9 & 0.9 \\
+Non-financial corporations & 0.9 & $-$0.9 & $-$1.0 & $-$1.0 & $-$1.0 & $-$1.0 & $-$1.0 \\
+Financial corporations & 3.1 & 4.3 & 4.3 & 4.4 & 4.5 & 4.4 & 4.3 \\
+Rest of the world & $-$7.5 & $-$7.4 & $-$6.8 & $-$5.5 & $-$4.9 & $-$4.5 & $-$4.2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item Net financial assets change with net lending and with revaluations. From 2026, financial corporations lend 4.3 to 4.5 per cent of GDP a year, but revaluations take 5.0 to 5.5 per cent of GDP a year, so their net assets fall. Households gain 8 to 10 per cent of GDP a year from revaluations.
+\item The revaluations of 2019 are data and are much larger than those of later years. Figure~\ref{fig:flows} therefore shows them from 2020.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[bl, narrow, group style={group size=3 by 1, horizontal sep=1.1cm}]
+\nextgroupplot[title={Net lending}, ylabel={Per cent of GDP}, legend to name=bflows, legend columns=3]
+\sectors{nl}
+\sectorlegend
+\nextgroupplot[title={Net financial income}]
+\sectors{inc}
+\nextgroupplot[title={Revaluations, from 2020}, xmin=2020, restrict x to domain=2020:2075]
+\sectors{rev}
+\end{groupplot}
+\end{tikzpicture}
+
+\ref{bflows}
+\caption{Financial flows by sector. Per cent of GDP}
+\label{fig:flows}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[bl, narrow, group style={group size=3 by 2, horizontal sep=1.0cm, vertical sep=1.5cm}]
+\nextgroupplot[title={Households}, ylabel={Per cent of GDP}, legend to name=bpositions, legend columns=-1]
+\positions{Hh}
+\legend{Debt assets, Equity assets, Debt liabilities, Equity liabilities}
+\nextgroupplot[title={Government}]
+\zeroline
+\positions{Gov}
+\nextgroupplot[title={Non-financial corporations}]
+\positions{NonFinCorp}
+\nextgroupplot[title={Financial corporations}, ylabel={Per cent of GDP}]
+\positions{FinCorp}
+\nextgroupplot[title={Rest of the world}]
+\positions{RoW}
+\end{groupplot}
+\end{tikzpicture}
+
+\ref{bpositions}
+\caption{Financial assets and liabilities by sector and instrument. Per cent of GDP}
+\label{fig:positions}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[bl, wide, group style={group size=2 by 1, horizontal sep=1.6cm}]
+\nextgroupplot[title={Flows with the rest of the world}, ylabel={Per cent of GDP}, legend to name=bexternal, legend columns=-1]
+\zeroline
+\bline{s2}{snx}
+\addplot[s3] table[x=year, y expr=-\thisrow{incRoW}]{\bmacro};
+\addplot[s1] table[x=year, y expr=-\thisrow{nlRoW}]{\bmacro};
+\legend{Net exports, Net financial income from abroad, Net lending to abroad}
+\nextgroupplot[title={Net foreign assets}]
+\addplot[s1] table[x=year, y expr=-\thisrow{nfaRoW}]{\bmacro};
+\end{groupplot}
+\end{tikzpicture}
+
+\ref{bexternal}
+\caption{The external balance seen from the home economy. Per cent of GDP}
+\label{fig:external}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[bl, wide, group style={group size=2 by 1, horizontal sep=1.6cm}]
+\nextgroupplot[title={Households, per cent deviation from 2019}, ylabel={Per cent}, legend to name=bhouseholds, legend columns=-1]
+\zeroline
+\bline{s2}{con}\bline{s3}{hwealth}
+\legend{Real consumption, Real wealth}
+\nextgroupplot[title={Households, per cent of GDP}, ymin=0, legend to name=bhhincome, legend columns=-1]
+\bline{s2}{scon}\bline{s4}{hwages}\bline{s5}{incHh}\bline{s6}{glump}
+\legend{Consumption, Wages, Net financial income, Lump-sum transfer}
+\end{groupplot}
+\end{tikzpicture}
+
+\ref{bhouseholds}
+
+\ref{bhhincome}
+\caption{Households: consumption, wealth, and three income items}
+\label{fig:households}
+\end{figure}
+
+\begin{itemize}
+\item The value of capital by sector changes little against GDP. From 2019 to 2075 it goes from 117 to 124 per cent of GDP in households, from 214 to 210 per cent in non-financial corporations, and from 38 to 37 per cent in government. It is 6 per cent in financial corporations.
+\end{itemize}
+
+\section{Government}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[bl, wide, group style={group size=2 by 1, horizontal sep=1.6cm}]
+\nextgroupplot[title={Balance}, ylabel={Per cent of GDP}, legend to name=bgovbalance, legend columns=-1]
+\zeroline
+\bline{s1}{gbal}\bline{s2}{gpbal}\bline{s3}{glump}
+\legend{Balance, Primary balance, Lump-sum transfer}
+\nextgroupplot[title={Primary revenue and expenditure}, legend to name=bgovtotals, legend columns=-1]
+\bline{s4}{gprev}\bline{s6}{gpexp}
+\legend{Primary revenue, Primary expenditure}
+\end{groupplot}
+\end{tikzpicture}
+
+\ref{bgovbalance}\qquad\ref{bgovtotals}
+\caption{Government balance and the lump-sum transfer. Per cent of GDP}
+\label{fig:govbalance}
+\end{figure}
+
+\begin{itemize}
+\item The fiscal rule sets a lump-sum transfer to households. It rises from zero in 2019 to 6.06 per cent of GDP in 2039 and stays there. The level puts government net financial assets at 50 per cent of GDP in 2075. The shape of the phase-in makes that ratio flat in the last year.
+\item The primary balance falls from 4.2 per cent of GDP in 2019 to 0.1 per cent in 2040. The other items change little (Table~\ref{tab:gov}): taxes and social contributions rise from 48.4 to 49.6 per cent of GDP, and government investment falls from 3.2 to 2.4 per cent.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Government revenue and expenditure. Per cent of GDP}
+\label{tab:gov}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+ & 2019 & 2026 & 2030 & 2040 & 2050 & 2060 & 2075 \\
+\midrule
+\multicolumn{8}{@{}l}{\emph{Revenue}} \\
+Direct taxes & 31.3 & 31.7 & 31.8 & 31.9 & 32.0 & 32.0 & 32.0 \\
+Indirect taxes & 15.8 & 16.0 & 16.0 & 16.2 & 16.2 & 16.3 & 16.3 \\
+Capital taxes & 0.4 & 0.4 & 0.4 & 0.4 & 0.4 & 0.4 & 0.4 \\
+Social contributions & 0.9 & 0.9 & 0.9 & 0.9 & 0.9 & 0.9 & 0.9 \\
+Sales & 3.4 & 3.4 & 3.5 & 3.5 & 3.5 & 3.6 & 3.6 \\
+Production subsidies received & 0.1 & 0.1 & 0.1 & 0.1 & 0.1 & 0.1 & 0.1 \\
+Equity income & 0.4 & 0.4 & 0.4 & 0.4 & 0.4 & 0.4 & 0.4 \\
+Other current transfers & 1.1 & 1.1 & 1.1 & 1.1 & 1.1 & 1.1 & 1.1 \\
+Capital transfers & $-$0.1 & $-$0.1 & $-$0.1 & $-$0.1 & $-$0.1 & $-$0.1 & $-$0.1 \\
+\textbf{Primary revenue} & \textbf{53.3} & \textbf{53.8} & \textbf{54.0} & \textbf{54.3} & \textbf{54.5} & \textbf{54.5} & \textbf{54.6} \\
+\midrule
+\multicolumn{8}{@{}l}{\emph{Expenditure}} \\
+Compensation of employees & 15.1 & 15.2 & 15.2 & 15.3 & 15.3 & 15.3 & 15.3 \\
+Intermediate consumption & 8.6 & 8.5 & 8.5 & 8.5 & 8.5 & 8.5 & 8.5 \\
+Investment & 3.2 & 2.5 & 2.5 & 2.5 & 2.4 & 2.4 & 2.4 \\
+Social benefits & 17.3 & 17.3 & 17.2 & 17.2 & 17.2 & 17.1 & 17.1 \\
+Lump-sum transfer to households & 0.0 & 2.3 & 3.5 & 6.1 & 6.1 & 6.1 & 6.1 \\
+Product subsidies & 0.6 & 0.6 & 0.6 & 0.6 & 0.6 & 0.6 & 0.6 \\
+Production subsidies & 1.0 & 1.0 & 1.0 & 0.9 & 0.9 & 0.9 & 0.9 \\
+Production taxes paid & 0.1 & 0.1 & 0.1 & 0.1 & 0.1 & 0.1 & 0.1 \\
+Other current transfers & 3.0 & 3.0 & 3.0 & 3.0 & 3.0 & 3.0 & 3.0 \\
+Capital transfers & 0.2 & 0.2 & 0.2 & 0.2 & 0.2 & 0.2 & 0.2 \\
+Non-produced assets & $-$0.1 & $-$0.1 & $-$0.1 & $-$0.1 & $-$0.1 & $-$0.1 & $-$0.1 \\
+\textbf{Primary expenditure} & \textbf{49.1} & \textbf{50.6} & \textbf{51.7} & \textbf{54.2} & \textbf{54.2} & \textbf{54.2} & \textbf{54.2} \\
+\midrule
+\multicolumn{8}{@{}l}{\emph{Balance}} \\
+Primary balance & 4.2 & 3.2 & 2.3 & 0.1 & 0.3 & 0.4 & 0.4 \\
+Interest income & 0.8 & 0.8 & 0.7 & 0.5 & 0.4 & 0.3 & 0.2 \\
+Interest payments & 0.7 & 0.3 & 0.1 & $-$0.2 & $-$0.2 & $-$0.3 & $-$0.3 \\
+\textbf{Balance} & \textbf{4.3} & \textbf{3.7} & \textbf{2.9} & \textbf{0.7} & \textbf{0.8} & \textbf{0.9} & \textbf{0.9} \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\parbox{12.5cm}{\footnotesize The items sum to the totals. Subsidies exclude those that the rest of the world pays. Three items are zero in all years and are not shown: the adjustment for pension entitlements, the labour fee, and the lump sum of the DA shock files (\code{vHhLumpSum}).}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[bl, wide, group style={group size=2 by 1, horizontal sep=1.6cm}]
+\nextgroupplot[title={Taxes and social contributions}, ylabel={Per cent of GDP}]
+\bline{s2}{gtaxes}
+\nextgroupplot[title={Expenditure items that change}, ymin=0, legend to name=bgovexp, legend columns=-1]
+\bline{s6}{gel}\bline{s5}{gei}\bline{s3}{geq}
+\legend{Lump-sum transfer, Investment, Production subsidies}
+\end{groupplot}
+\end{tikzpicture}
+
+\ref{bgovexp}
+\caption{Government revenue from taxes, and the expenditure items that change. Per cent of GDP}
+\label{fig:govitems}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[bl, wide, group style={group size=2 by 1, horizontal sep=1.6cm}]
+\nextgroupplot[title={Net financial assets}, ylabel={Per cent of GDP}]
+\zeroline
+\bline{s1}{nfaGov}
+\nextgroupplot[title={Assets and liabilities}, legend to name=bgovpos, legend columns=-1]
+\zeroline
+\bline{s2}{posGovDA}\bline{s3}{posGovEA}\bline{s6}{posGovDL}
+\legend{Debt assets, Equity assets, Debt liabilities}
+\end{groupplot}
+\end{tikzpicture}
+
+\ref{bgovpos}
+\caption{Government financial position. Per cent of GDP}
+\label{fig:govpos}
+\end{figure}
+
+\section{Points to examine}
+\label{sec:notes}
+
+\begin{itemize}
+\item \textbf{Government debt is negative from 2031.} Debt liabilities fall from 54 per cent of GDP in 2019 to $-$23 per cent in 2075, and interest payments are negative from 2032. The government does not buy financial assets in the model, so debt liabilities take the full surplus.
+\item \textbf{Two stocks are not stationary in 2075.} Net financial assets of financial corporations fall by 0.6 per cent of GDP in the last year, and those of households rise by 0.5 per cent of GDP. The other three sectors are flat.
+\item \textbf{The first model years have jumps.} Investment in structures is 13.2 per cent above 2019 in 2021, and investment in equipment is 16.4 per cent below. Construction output is 8.1 per cent above 2019 in that year. The real wage of skilled labour rises 0.9 per cent from 2020 to 2021. Government investment falls from 3.2 per cent of GDP in 2019 to 2.5 per cent in 2021.
+\item \textbf{Inventories go to zero.} Inventory investment is 0.5 per cent of GDP in 2019. It falls by half each year and is below 0.01 per cent of GDP from 2025.
+\item \textbf{Exports fall 10.5 per cent against trend.} This note does not test the cause. The fall comes with the phase-in of the lump-sum transfer, the rise in private consumption, and a rise in home prices against fixed import prices.
+\item \textbf{The DA lump sum and the labour fee are zero.} The baseline has two lump-sum variables. The fiscal rule uses \code{vGovLumpSum}. The DA shock files use \code{vHhLumpSum}, which is zero here.
+\end{itemize}
+
+\end{document}

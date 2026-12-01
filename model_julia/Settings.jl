@@ -44,6 +44,9 @@ const macro_core_modules = [
   :Government,
   :GovernmentRevenue,
   :GovernmentExpenditure,
+  # FiscalRule pays the government surplus to households. Consumption then rises and exports fall in the baseline.
+  # Without it, the flows stay near the base year, but government net financial assets rise without limit.
+  # :FiscalRule,
   :Corporations,
   :RestOfWorld,
 
@@ -64,6 +67,13 @@ const green_transition_modules = [
   :Emissions,
 ]
 
+# Closures replace exogenous paths in a shock. A shock file adds their equations
+# to the base model. Do not add them to model_modules.
+const closure_modules = [
+  :ForeignClosure,
+  :SluggishScaling,
+]
+
 # Shock scripts add the equations of these modules. The baseline does not use them.
 const shock_modules = [
   :LaborFee,
@@ -76,6 +86,7 @@ const loaded_modules = [
   macro_core_modules...,
   # macro_rigidity_modules...,
   # green_transition_modules...,
+  closure_modules...,
   shock_modules...,
 ]
 

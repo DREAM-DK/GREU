@@ -10,6 +10,7 @@ import ..FixedBasePriceAggregates: vGDP, vGVA
 import ..Government:
   vGovPensionEntitlementAdj,
   vGovCapTransExp,
+  vGovLumpSum,
   vGovOthCurrentTransExp,
   vGovPrimaryExpenditure,
   vGovSocBenefitExp,
@@ -84,6 +85,7 @@ function define_equations()
                                   + vGovOthCurrentTransExp[t]
                                   + vGovPensionEntitlementAdj[t]
                                   + vGovCapTransExp[t]
+                                  + vGovLumpSum[t]
                                   + vNonProducedAssetAcquisitions[:Gov,t]
                                   + vLaborFee_s[:Gov,t]
 

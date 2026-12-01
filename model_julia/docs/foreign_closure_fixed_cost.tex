@@ -1,0 +1,377 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{pgfplots}
+\usepackage{pgfplotstable}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{compat=1.18}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\code}[1]{\texttt{#1}}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\belowcaptionskip}{6pt}
+
+% Chart colours and line styles. Colour: model. Dash: shock.
+\definecolor{fcblue}{RGB}{0,84,159}
+\definecolor{fcorange}{RGB}{217,95,2}
+\pgfplotsset{
+  fc/.style={
+    xmin=2026, xmax=2075,
+    x tick label style={/pgf/number format/1000 sep={}},
+    y tick label style={/pgf/number format/fixed},
+    scaled y ticks=false,
+    tick label style={font=\footnotesize},
+    title style={font=\small, yshift=-1ex},
+    label style={font=\footnotesize},
+    grid=major, grid style={gray!25},
+    legend style={font=\footnotesize, draw=none, /tikz/every even column/.append style={column sep=0.8em}},
+  },
+  narrow/.style={width=5.7cm, height=4.7cm, xtick={2030,2050,2070}},
+  wide/.style={width=7.7cm, height=5.4cm, xtick={2030,2040,2050,2060,2070}},
+  closureP/.style={fcblue, line width=1.1pt},
+  baseP/.style={fcorange, line width=1.1pt},
+  closureQ/.style={fcblue, line width=1.1pt, densely dashed},
+  baseQ/.style={fcorange, line width=1.1pt, densely dashed},
+}
+
+% Four lines of one series. #1: column name without the scenario suffix.
+\newcommand{\fourlines}[1]{%
+  \addplot[closureP] table[x=year, y=#1FP]{\fcfdata};
+  \addplot[baseP] table[x=year, y=#1BP]{\fcfdata};
+  \addplot[closureQ] table[x=year, y=#1FQ]{\fcfdata};
+  \addplot[baseQ] table[x=year, y=#1BQ]{\fcfdata};
+}
+\newcommand{\fourlegend}{%
+  \legend{{Foreign closure, productivity}, {Base model, productivity},
+    {Foreign closure, productivity and fixed cost}, {Base model, productivity and fixed cost}}
+}
+
+% Chart data: \fcfdata.
+\input{foreign_closure_fixed_cost_data}
+
+\title{The foreign closure:\\ why GDP rises more than one per cent, and a shock to fixed costs}
+\author{}
+\date{27 November 2026}
+
+\begin{document}
+\maketitle
+
+\section{Summary}
+
+The note \code{foreign\_closure.tex} shows a shock of one per cent to labour productivity.
+In 2075, GDP is 1.29 per cent above the baseline with the foreign closure and 1.01 per cent above in the base model.
+This note gives the cause of both numbers and tests it with a second shock.
+
+\begin{enumerate}
+\item \textbf{Employment does not change.} Labour is 27 per cent of input cost. More productive labour alone raises the input bundle by 0.27 per cent. The rest depends on how much capital and intermediate inputs rise.
+\item \textbf{The closure decides how much they rise.} With the foreign closure, capital and intermediate inputs rise 1.07 and 1.08 per cent. In the base model they rise 0.64 and 0.74 per cent, because the terms of trade fall and imported inputs do not become cheaper.
+\item \textbf{Fixed costs decide the level.} Fixed costs are 11 per cent of the input bundle, and they do not change in the shock. Output therefore rises more than the inputs: 1.18 per cent for an input rise of 1.05 per cent.
+\end{enumerate}
+
+The test is a shock that also raises the fixed cost by one per cent.
+With the foreign closure, GDP, private consumption, exports, and imports are then all 1.04 per cent above the baseline in 2075. In the base model, GDP is 0.88 per cent above.
+The fixed cost therefore explains 0.25 of the 0.29 percentage points that GDP rises above one per cent with the closure.
+
+\section{Scenarios}
+
+All shocks start in 2026 and stay in all later years. Table~\ref{tab:scenarios} lists the four scenarios.
+The productivity shock raises \code{aProd} by one per cent for all three labour types in all industries.
+The fixed cost shock raises \code{qFixedCost\_i} by one per cent in all industries.
+The baseline and the calibration of the closure are those of \code{foreign\_closure.tex}.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Scenarios}
+\label{tab:scenarios}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Short name & Model & Labour productivity & Fixed cost \\
+\midrule
+Closure, P & Base model with the foreign closure & $+1$ per cent & no change \\
+Base, P & Base model & $+1$ per cent & no change \\
+Closure, P+F & Base model with the foreign closure & $+1$ per cent & $+1$ per cent \\
+Base, P+F & Base model & $+1$ per cent & $+1$ per cent \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All four models solve. The model with the closure has 2{,}885{,}340 equations, and the base model has 2{,}876{,}141.
+
+\section{Output and inputs in the model}
+\label{sec:block}
+
+Each industry $i$ makes an input bundle $Q_{i,t}$ from capital, labour, and intermediate inputs. The bundle is a nested CES function. The elasticity is 0.7 in each of the nests \code{KE}, \code{KEL}, \code{KELB}, and \code{KELBM}.
+Output $Y_{i,t}$ is what is left of the bundle after the fixed cost $F_{i,t}$:
+\begin{equation}
+Q_{i,t} - F_{i,t} = \theta_{i,t}\, Y_{i,t} .
+\label{eq:top}
+\end{equation}
+In the code, $Q$ is \code{qProd} of the top nest, $F$ is \code{qFixedCost\_i}, and $\theta$ is \code{qTop2qY}. The fixed cost is exogenous and constant on the baseline.
+
+Lower-case letters are per cent changes. To the first order, the change in the bundle is the sum of the input changes with cost shares as weights:
+\begin{equation}
+q = s_L\, (a + l) + s_K\, k + s_M\, m .
+\label{eq:bundle}
+\end{equation}
+Here $a$ is labour productivity, $l$ is employment, $k$ is capital, and $m$ is intermediate inputs.
+From (\ref{eq:top}), with $\varphi = F/Q$ the share of the fixed cost in the bundle and $f$ its per cent change,
+\begin{equation}
+y = \frac{q - \varphi f}{1 - \varphi} .
+\label{eq:output}
+\end{equation}
+Table~\ref{tab:baseline} gives the shares on the baseline. With $\varphi = 0.110$, a rise of one per cent in the bundle with no change in the fixed cost raises output by 1.12 per cent.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Shares on the baseline in 2075, all industries}
+\label{tab:baseline}
+\begin{tabular}{@{}lr@{}}
+\toprule
+ & Share \\
+\midrule
+Labour in input cost, $s_L$ & 0.274 \\
+Capital in input cost, $s_K$ & 0.270 \\
+Intermediate inputs in input cost, $s_M$ & 0.456 \\
+Fixed cost in the input bundle, $\varphi$ & 0.110 \\
+Imports in intermediate inputs & 0.378 \\
+Imports in investment goods & 0.209 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Real gross value added is output less intermediate inputs. It rises more than output when intermediate inputs rise less than output.
+
+\section{Why GDP rises 1.29 per cent with the closure and 1.01 per cent in the base model}
+\label{sec:why}
+
+This section uses the two scenarios with the productivity shock only.
+Table~\ref{tab:inputs} follows the shock from inputs to GDP, and Table~\ref{tab:contributions} applies (\ref{eq:bundle}).
+The sum in Table~\ref{tab:contributions} equals the input bundle in Table~\ref{tab:inputs}, and (\ref{eq:output}) gives the row for output: $1.05 / 0.890 = 1.18$ and $0.78 / 0.890 = 0.88$.
+
+\begin{table}[H]
+\centering
+\small
+\caption{From inputs to GDP in 2075. Per cent deviation from the baseline}
+\label{tab:inputs}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & Closure, P & Base, P & Closure, P+F & Base, P+F \\
+\midrule
+Employment & 0.00 & 0.00 & 0.00 & 0.00 \\
+Labour productivity & 1.00 & 1.00 & 1.00 & 1.00 \\
+Capital & 1.07 & 0.64 & 1.07 & 0.83 \\
+Intermediate inputs & 1.08 & 0.74 & 1.03 & 0.78 \\
+\midrule
+Input bundle & 1.05 & 0.78 & 1.03 & 0.85 \\
+Fixed cost & 0.00 & 0.00 & 1.00 & 1.00 \\
+Output & 1.18 & 0.88 & 1.04 & 0.84 \\
+\midrule
+Real gross value added & 1.27 & 1.00 & 1.04 & 0.89 \\
+Real GDP & 1.29 & 1.01 & 1.04 & 0.88 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Contributions to the input bundle in 2075, from (\ref{eq:bundle}). Percentage points}
+\label{tab:contributions}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & Closure, P & Base, P & Closure, P+F & Base, P+F \\
+\midrule
+Labour & 0.27 & 0.27 & 0.27 & 0.27 \\
+Capital & 0.29 & 0.17 & 0.29 & 0.22 \\
+Intermediate inputs & 0.49 & 0.34 & 0.47 & 0.36 \\
+\midrule
+Sum & 1.05 & 0.78 & 1.03 & 0.85 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Step 1: labour alone gives 0.27 per cent.}
+Employment is the same in all four scenarios. The productivity shock raises the input bundle by $s_L \cdot 1 = 0.27$ per cent. All of the remaining rise comes from capital and intermediate inputs.
+
+\paragraph{Step 2: the base model.}
+Only the home economy becomes more productive. It must lower its price to sell more: the export price falls 0.16 per cent. Import prices are fixed, so the terms of trade fall 0.16 per cent (Table~\ref{tab:prices}).
+Imports are 38 per cent of intermediate inputs and 21 per cent of investment goods. These inputs do not become cheaper when home prices fall.
+The real wage rises 0.71 per cent. The wage rises 0.71 per cent relative to the user cost of capital and 0.68 per cent relative to the price of intermediate inputs.
+Firms therefore add less capital and fewer intermediate inputs for each unit of labour: capital rises 0.64 per cent and intermediate inputs 0.74 per cent.
+
+\paragraph{Step 3: the foreign closure.}
+Foreign prices follow home prices, and foreign markets follow home imports. This is close to a rest of the world that gets the same rise in productivity.
+The terms of trade do not change, and the prices of imported inputs follow the prices of home products.
+The real wage rises 1.24 per cent, and the wage rises 1.47 per cent relative to the user cost of capital.
+Capital and intermediate inputs rise 1.07 and 1.08 per cent, close to the rise of one per cent in labour in efficiency units.
+
+\paragraph{Step 4: fixed costs.}
+The fixed cost does not change, so (\ref{eq:output}) turns an input rise of 1.05 per cent into an output rise of 1.18 per cent. Intermediate inputs rise 1.08 per cent, less than output, so real gross value added rises 1.27 per cent.
+The same step lifts the base model from 0.78 to 0.88 per cent in output and to 1.00 per cent in real gross value added. GDP in the base model is thus close to one per cent by coincidence: the fall in the terms of trade lowers it, and the fixed cost raises it.
+
+\paragraph{Step 5: the ECB rate.}
+With the closure, the ECB rate is 3.87 per cent in 2075, against 4.00 per cent. The hurdle rate for investment falls from 10.00 to 9.96 per cent, and the user cost of capital falls 0.31 per cent relative to the price of investment goods.
+A rough calculation with the elasticity of 0.7 gives 0.16 per cent more capital and about 0.05 percentage points more GDP from this. It is not a model result.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Prices and the ECB rate in 2075. Per cent deviation from the baseline. The two rates are in per cent}
+\label{tab:prices}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & Closure, P & Base, P & Closure, P+F & Base, P+F \\
+\midrule
+Terms of trade & 0.00 & $-0.16$ & 0.00 & $-0.14$ \\
+Consumer price & 0.00 & $-0.19$ & 0.00 & $-0.16$ \\
+Real wage & 1.24 & 0.71 & 1.08 & 0.75 \\
+Wage relative to the user cost of capital & 1.47 & 0.71 & 1.17 & 0.76 \\
+Wage relative to the price of intermediate inputs & 1.19 & 0.68 & 1.06 & 0.73 \\
+\midrule
+ECB rate & 3.87 & 4.00 & 3.95 & 4.00 \\
+Hurdle rate for investment & 9.96 & 10.00 & 9.98 & 10.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{A shock to fixed costs also}
+
+If the fixed cost is the cause of the rise above one per cent, a shock that also raises the fixed cost by one per cent must remove most of it. In (\ref{eq:output}), $f = 1$ and $q = 1$ give $y = 1$.
+
+\subsection{Long run}
+
+Table~\ref{tab:demand} gives the result in 2075.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Quantities in 2075. Per cent deviation from the baseline}
+\label{tab:demand}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & Closure, P & Base, P & Closure, P+F & Base, P+F \\
+\midrule
+GDP & 1.29 & 1.01 & 1.04 & 0.88 \\
+Private consumption & 1.36 & 0.77 & 1.04 & 0.70 \\
+Investment & 1.11 & 0.68 & 1.07 & 0.82 \\
+Government consumption & 1.22 & 1.01 & 1.02 & 0.89 \\
+Exports & 1.18 & 0.79 & 1.04 & 0.67 \\
+Imports & 1.17 & 0.45 & 1.04 & 0.47 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item \textbf{Foreign closure.} GDP is 1.04 per cent above the baseline, against 1.29 per cent with no shock to the fixed cost. GDP, private consumption, exports, and imports all rise 1.04 per cent. Investment rises 1.07 per cent and government consumption 1.02 per cent. The economy grows by close to one per cent in all parts.
+\item \textbf{Base model.} GDP is 0.88 per cent above the baseline, against 1.01 per cent. The parts do not grow at the same rate: imports rise 0.47 per cent and exports 0.67 per cent. The terms of trade fall 0.14 per cent.
+\item \textbf{Effect of the fixed cost.} It lowers GDP by 0.25 percentage points with the closure and by 0.12 points in the base model. With no change in the inputs, (\ref{eq:output}) gives $-0.12$ points on output. With the closure, the input bundle rises a little less (1.03 against 1.05 per cent). In the base model it rises more (0.85 against 0.78 per cent), and capital rises 0.83 per cent against 0.64.
+\item \textbf{What is left.} With the closure, 0.04 percentage points above one per cent are left. The ECB rate is 3.95 per cent, against 4.00, and capital rises 1.07 per cent. Taxes on production and net pension saving are fixed amounts in the model and do not change in the shock. This note does not split the 0.04 points by cause.
+\end{itemize}
+
+\subsection{Paths}
+
+Figure~\ref{fig:quantities} shows the quantities over time, Figure~\ref{fig:inputs} the inputs and output, and Figure~\ref{fig:prices} the prices and the ECB rate.
+Blue lines are the foreign closure and orange lines are the base model. Solid lines have the productivity shock only. Dashed lines also have the fixed cost shock.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[fc, narrow, group style={group size=3 by 2, horizontal sep=1.0cm, vertical sep=1.4cm}]
+\nextgroupplot[title={GDP}, ylabel={Per cent}, legend to name=fcflegend, legend columns=2]
+\fourlines{gdp}
+\fourlegend
+\nextgroupplot[title={Private consumption}]
+\fourlines{con}
+\nextgroupplot[title={Investment}]
+\fourlines{inv}
+\nextgroupplot[title={Exports}, ylabel={Per cent}]
+\fourlines{exp}
+\nextgroupplot[title={Imports}]
+\fourlines{imp}
+\nextgroupplot[title={Government consumption}]
+\fourlines{gov}
+\end{groupplot}
+\end{tikzpicture}
+
+\ref{fcflegend}
+\caption{Quantities. Per cent deviation from the baseline}
+\label{fig:quantities}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[fc, wide, group style={group size=2 by 2, horizontal sep=1.6cm, vertical sep=1.4cm}]
+\nextgroupplot[title={Capital}, ylabel={Per cent}]
+\fourlines{cap}
+\nextgroupplot[title={Intermediate inputs}]
+\fourlines{mat}
+\nextgroupplot[title={Input bundle}, ylabel={Per cent}]
+\fourlines{bun}
+\nextgroupplot[title={Output}]
+\fourlines{out}
+\end{groupplot}
+\end{tikzpicture}
+
+\ref{fcflegend}
+\caption{Inputs and output, sums over all industries at baseline prices. Per cent deviation from the baseline}
+\label{fig:inputs}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[fc, wide, group style={group size=2 by 2, horizontal sep=1.6cm, vertical sep=1.4cm}]
+\nextgroupplot[title={Real wage}, ylabel={Per cent}]
+\fourlines{rw}
+\nextgroupplot[title={Terms of trade}]
+\fourlines{tot}
+\nextgroupplot[title={Consumer price}, ylabel={Per cent}]
+\fourlines{pc}
+\nextgroupplot[title={ECB rate, per cent}]
+\fourlines{ecb}
+\end{groupplot}
+\end{tikzpicture}
+
+\ref{fcflegend}
+\caption{Prices and the ECB rate. Prices are in per cent deviation from the baseline}
+\label{fig:prices}
+\end{figure}
+
+\FloatBarrier
+\begin{itemize}
+\item \textbf{First year.} Capital is slow, so all four scenarios start low. In 2026, GDP rises 0.59 and 0.62 per cent with the productivity shock, and 0.34 and 0.40 per cent with both shocks.
+\item \textbf{Private consumption with the closure.} With both shocks it falls in the first years: $-0.27$ per cent in 2026 and $-0.37$ per cent in 2027. It is above the baseline from 2030. The ECB rate rises to 4.48 per cent in 2028 in this scenario, against 4.32 per cent with the productivity shock only.
+\item \textbf{Investment.} In the base model, the fixed cost shock raises investment in the first years: 3.81 per cent in 2027, against 2.93 per cent. More fixed cost needs more inputs for the same output.
+\item \textbf{End of the period.} With the closure and both shocks, all quantities in Table~\ref{tab:demand} change by less than 0.001 percentage points from 2064 to 2074.
+\end{itemize}
+
+\section{What the test shows}
+
+\begin{itemize}
+\item \textbf{With the closure, the model is close to homogeneous in productivity and fixed cost.} One per cent more of both gives about one per cent more of all quantities, with no change in the terms of trade. The rise of 1.29 per cent in GDP for the productivity shock alone comes from the fixed cost, which is 11 per cent of the input bundle and does not grow with the economy.
+\item \textbf{In the base model, it is not.} One per cent more of both gives 0.88 per cent more GDP. The home economy alone becomes more productive, the terms of trade fall, and capital and intermediate inputs rise less than labour in efficiency units.
+\item \textbf{The difference between the two models is the closure, not the fixed cost.} The gap in GDP is 0.29 percentage points with the productivity shock and 0.16 points with both shocks.
+\end{itemize}
+
+\section{Limits}
+
+\begin{itemize}
+\item \textbf{First-order accounting.} Equation (\ref{eq:bundle}) uses cost shares on the baseline. It fits the solved input bundle to two decimals in all four scenarios.
+\item \textbf{Causes are read from the solution.} Steps 2 and 3 of Section~\ref{sec:why} compare prices and quantities in the solved scenarios. No scenario holds the terms of trade or the ECB rate fixed to isolate one cause. The effect of the ECB rate in step 5 is a rough calculation.
+\item \textbf{Other items that do not grow.} The file \code{HomogeneityShock.jl} also scales net taxes on labour, other net production taxes, taxes and subsidies on production, net pension saving, and the foreign markets. This note did not. The 0.04 percentage points that are left with the closure can come from these items or from the ECB rate.
+\item \textbf{Aggregates.} Capital, intermediate inputs, the input bundle, and output are sums over industries at baseline prices of the same year.
+\item \textbf{Files.} The scenario files and the scripts that made the tables and the chart data are not in the repository. The chart data are in \code{docs/foreign\_closure\_fixed\_cost\_data.tex}.
+\end{itemize}
+
+\end{document}
