@@ -131,3 +131,13 @@ EnergyKeyData.refresh_energy_key_data!()
 include(joinpath(@__DIR__, "modules", "EnergyPrices", "EnergyMoneyData.jl"))
 
 EnergyMoneyData.refresh_energy_money_data!()
+
+# ==============================================================================
+# Energy margins, taxes and purchaser prices
+# ==============================================================================
+# Reads the energy key, the energy money, the margin and net tax tables and the
+# energy prices, so run the input-output, energy price, energy key and energy money
+# sections first.
+include(joinpath(@__DIR__, "modules", "EnergyPrices", "EnergyMarginsTaxesData.jl"))
+
+EnergyMarginsTaxesData.refresh_energy_margins_taxes_data!()
