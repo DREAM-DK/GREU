@@ -1,0 +1,136 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\base}[1]{\bar{#1}}
+
+\title{Sluggish scaling: the mathematics}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-1.5cm}
+
+The module \code{modules/SluggishScaling.jl} lets five amounts follow the economy slowly. It is part of the base model, so the rules hold in the baseline and in a shock.
+
+\section{Rule}
+
+Let $A_{j,t}$ be an amount, $B_{j,t}$ its base, and $\rho_{j,t}$ a ratio. The long-run level of the amount is
+\begin{equation}
+A^{*}_{j,t} = \rho_{j,t}\, B_{j,t} .
+\label{eq:longrun}
+\end{equation}
+Each year after the calibration year $t_0$, the amount closes the share $\lambda$ of the gap to this level, $0 < \lambda \le 1$:
+\begin{equation}
+A_{j,t} = \lambda\, A^{*}_{j,t} + (1 - \lambda)\, A_{j,t-1},
+\qquad t = t_0 + 1, \dots, T .
+\label{eq:rule}
+\end{equation}
+The source data give $A_{j,t_0}$.
+
+All variables are divided by trend growth. With levels $\tilde{A}_{j,t} = f^{\,t} A_{j,t}$ and $\tilde{B}_{j,t} = f^{\,t} B_{j,t}$, rule~\eqref{eq:rule} is
+\begin{equation}
+\tilde{A}_{j,t} = \lambda\, \rho_{j,t}\, \tilde{B}_{j,t} + (1 - \lambda)\, f\, \tilde{A}_{j,t-1},
+\end{equation}
+where $f = f_q$ for a quantity and $f = f_v = f_q f_p$ for a value. A constant $A_{j,t}$ is a steady state.
+
+\section{The amounts}
+
+\begin{align}
+F_{i,t} &= \lambda^{F} \varphi_{i,t}\, Y_{i,t} + (1 - \lambda^{F})\, F_{i,t-1}
+  && \text{fixed cost of industry } i \label{eq:fixed} \\
+T_{c,i,t} &= \lambda^{T} \tau_{c,i,t}\, V_{i,t} + (1 - \lambda^{T})\, T_{c,i,t-1}
+  && \text{production tax of class } c \label{eq:tax} \\
+S_{c,i,t} &= \lambda^{T} \sigma_{c,i,t}\, V_{i,t} + (1 - \lambda^{T})\, S_{c,i,t-1}
+  && \text{production subsidy of class } c \\
+N_{i,t} &= \lambda^{T} \nu_{i,t}\, V_{i,t} + (1 - \lambda^{T})\, N_{i,t-1}
+  && \text{other net production taxes} \label{eq:other} \\
+D_{t} &= \lambda^{D} \pi_{t}\, V^{GDP}_{t} + (1 - \lambda^{D})\, D_{t-1}
+  && \text{net pension saving} \label{eq:pension}
+\end{align}
+$Y_{i,t}$ is output, $V_{i,t} = P^{Y}_{i,t} Y_{i,t}$ is output value, and $V^{GDP}_{t}$ is nominal GDP. The rates are $\lambda^{F} = \lambda^{T} = \lambda^{D} = 0.2$.
+
+Two of the amounts enter production directly. With the input bundle $Q_{i,t}$, its price $P^{Q}_{i,t}$, the production loss $L_{i,t}$, and the marginal use $\theta_{i,t}$:
+\begin{align}
+Q_{i,t} - F_{i,t} - L_{i,t} &= \theta_{i,t}\, Y_{i,t}, \\
+MC_{i,t}\, Y_{i,t} &= P^{Q}_{i,t}\, \theta_{i,t}\, Y_{i,t} + N_{i,t} .
+\end{align}
+
+\section{Ratios}
+
+The amount is on its long-run level in the calibration year. This sets the ratio, which is constant after that year:
+\begin{equation}
+\rho_{j,t} = \rho_{j} = \frac{A_{j,t_0}}{B_{j,t_0}},
+\qquad t = t_0, \dots, T .
+\label{eq:ratio}
+\end{equation}
+The long-run level is then $A^{*}_{j,t} = A_{j,t_0}\, B_{j,t} / B_{j,t_0}$. If the base is constant, the amount is constant also.
+
+\section{Solution}
+
+Subtract $A^{*}_{j,t}$ from both sides of~\eqref{eq:rule}:
+\begin{equation}
+A_{j,t} - A^{*}_{j,t} = (1 - \lambda) \left( A_{j,t-1} - A^{*}_{j,t} \right) .
+\end{equation}
+The amount is a weighted mean of its start value and the long-run levels of all years since:
+\begin{equation}
+A_{j,t} = (1 - \lambda)^{n} A_{j,t_0} + \lambda \sum_{s=t_0+1}^{t} (1 - \lambda)^{t-s} A^{*}_{j,s},
+\qquad n = t - t_0 .
+\label{eq:solution}
+\end{equation}
+
+\paragraph{Deviation from the baseline.}
+A bar is a baseline value. A shock starts in year $t_1 > t_0$. Subtract the baseline version of~\eqref{eq:rule}. The ratio is the same in both, so
+\begin{equation}
+A_{j,t} - \base{A}_{j,t} = \lambda\, \rho_{j} \left( B_{j,t} - \base{B}_{j,t} \right) + (1 - \lambda) \left( A_{j,t-1} - \base{A}_{j,t-1} \right),
+\qquad t = t_1, \dots, T .
+\end{equation}
+Divide by $\base{A}_{j,t}$. With the relative deviations $a_{j,t} = A_{j,t} / \base{A}_{j,t} - 1$ and $b_{j,t} = B_{j,t} / \base{B}_{j,t} - 1$:
+\begin{equation}
+a_{j,t} = \lambda\, \frac{\base{A}^{*}_{j,t}}{\base{A}_{j,t}}\, b_{j,t} + (1 - \lambda)\, \frac{\base{A}_{j,t-1}}{\base{A}_{j,t}}\, a_{j,t-1},
+\qquad a_{j,t_1-1} = 0 .
+\end{equation}
+The two weights sum to one. If the baseline amount is constant, $\base{A}_{j,t} = \base{A}^{*}_{j,t} = \base{A}_{j,t-1}$, and
+\begin{equation}
+a_{j,t} = \lambda\, b_{j,t} + (1 - \lambda)\, a_{j,t-1} .
+\label{eq:relative}
+\end{equation}
+
+\paragraph{Step in the base.}
+Let the baseline amount be constant and the base be $x$ above the baseline from $t_1$: $b_{j,t} = x$. With $n = t - t_1 + 1$,
+\begin{equation}
+a_{j,t} = \left( 1 - (1 - \lambda)^{n} \right) x \;\longrightarrow\; x .
+\end{equation}
+The share $(1 - \lambda)^{n}$ of the gap is left after $n$ years. With $\lambda = 0.2$ this is $0.8^{10} = 0.11$ and $0.8^{25} = 0.004$. Half of the gap is closed after $\ln 0.5 / \ln 0.8 = 3.1$ years.
+
+\section{Names in the code}
+
+\begin{center}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Rule & Amount & Base & Ratio \\
+\midrule
+\eqref{eq:fixed} & $F_{i,t}$: \code{qFixedCost\_i} & $Y_{i,t}$: \code{qY\_i} & $\varphi_{i,t}$: \code{qFixedCost2qY\_i} \\
+\eqref{eq:tax} & $T_{c,i,t}$: \code{vtProduction\_c\_i} & $V_{i,t}$: \code{vY\_i} & $\tau_{c,i,t}$: \code{vtProduction2vY\_c\_i} \\
+ & $S_{c,i,t}$: \code{vsProduction\_c\_i} & $V_{i,t}$: \code{vY\_i} & $\sigma_{c,i,t}$: \code{vsProduction2vY\_c\_i} \\
+\eqref{eq:other} & $N_{i,t}$: \code{vntProductionOther\_i} & $V_{i,t}$: \code{vY\_i} & $\nu_{i,t}$: \code{vntProductionOther2vY\_i} \\
+\eqref{eq:pension} & $D_{t}$: \code{vNetPensionSaving} & $V^{GDP}_{t}$: \code{vGDP} & $\pi_{t}$: \code{vNetPensionSaving2vGDP} \\
+\bottomrule
+\end{tabular}
+\end{center}
+The rates are:
+\begin{center}
+\small
+$\lambda^{F}$: \code{rFixedCostAdjust} \qquad $\lambda^{T}$: \code{rProductionTaxAdjust} \qquad $\lambda^{D}$: \code{rNetPensionSavingAdjust}
+\end{center}
+The function \code{define\_equations} has rules \eqref{eq:fixed} to \eqref{eq:pension}. The function \code{define\_calibration} adds~\eqref{eq:ratio} for the calibration year. The forecast holds each ratio constant after that year.
+
+\end{document}
