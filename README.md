@@ -84,7 +84,7 @@ The phases are:
 
 In each phase, each module does its own thing. E.g. in the variable definitions phase, each modules defines variables specific to that module. Variables used across modules should generally be defined in a *core module*.
 
-A template for structuring a module is included in the core modules [module_template.gms](model/modules/module_template.gms). To write a new module, start by copying the template and renaming the module. 
+A template for structuring a module is included in the core modules [01_submodel_template.gms](model/modules/01_submodel_template.gms). To write a new module, start by copying the template and renaming the module. 
 
 ### Set definitions
 <TODO: Add details about set definitions>
@@ -146,10 +146,10 @@ After defining a submodel in the module with a matching group of endogenous vari
 
 
 ### GAMS and gamY
-MAKRO is written in GAMS but uses a pre-processor, *gamY*, that implements additional features convenient for working with large models.
+GreenREFORM-EU is written in GAMS but uses a pre-processor, *gamY*, that implements additional features convenient for working with large models.
 
-An installation of [GAMS](https://www.gams.com/) is needed to run MAKRO (GAMS 46 or higher) as well as a license for both GAMS and the included Conopt4 solver. Note that students and academics may have access to a license through their university.
-The [paths.py](gamY_src/paths.py) file should be adjusted with the path to your local GAMS installation. GREU is compatible with both Windows and Unix operating systems (always use forward slashes for paths, to maintain Unix compatibility).
+An installation of [GAMS](https://www.gams.com/) is needed to run GreenREFORM-EU (GAMS 46 or higher) as well as a license for both GAMS and the included Conopt4 solver. Note that students and academics may have access to a license through their university.
+GREU is compatible with both Windows and Unix operating systems (always use forward slashes for paths, to maintain Unix compatibility).
 
 ### Python packages
 The packages needed to run GREU can be installed in python using pip and the command
@@ -192,7 +192,7 @@ While inconvenient for writing a single module, unique names improve the overall
 - h - hours
 
 ### Suffixes and aggregation
-To allow for varying levels of aggregation, depending on the number of submodules included, we start with the shortest names for them most aggregate variables and add suffixes denoting dis-aggregate versions of the same variable. E.g. pC[t] is the price index of aggregate private consumption in year $t$. In the documentation, this appears as $p^C_{t}$ The price index of a specific type of consumption, $c$, is written as pC_c[c,t] in the source code. In the documentation, this appears as $p^C_{c,t}$, as we ommit the suffix. qC_c[c,t] is the equivalent real quantity of consumption in the source code. In the documentation we ommit the $q$ prefix and simply write $C_{c,t}$.
+To allow for varying levels of aggregation, depending on the number of submodules included, we start with the shortest names for them most aggregate variables and add suffixes denoting dis-aggregate versions of the same variable. E.g. pC[t] is the price index of aggregate private consumption in year $t$. In the documentation, this appears as $p^C_{t}$. By consumption group, cf, the imputed price index for consumption components of households is written as pCHh[cf,t] and the quantity as qCHh[cf,t].
 
 Multi-word identifiers are written in CamelCase.
 
