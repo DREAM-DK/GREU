@@ -70,7 +70,7 @@ const green_transition_modules = [
 # Closures replace exogenous paths in a shock. A shock file adds their equations
 # to the base model. Do not add them to model_modules.
 const closure_modules = [
-  # :ForeignClosure,
+  :ForeignClosure,
   :SluggishScaling,
 ]
 
