@@ -54,6 +54,9 @@ const macro_core_modules = [
   :ConsumptionGroups,
 
   :Exports,
+
+  # Fixed costs, production taxes, and net pension saving follow the economy slowly.
+  :SluggishScaling,
 ]
 
 const macro_rigidity_modules = [
@@ -71,7 +74,6 @@ const green_transition_modules = [
 # to the base model. Do not add them to model_modules.
 const closure_modules = [
   :ForeignClosure,
-  :SluggishScaling,
 ]
 
 # Shock scripts add the equations of these modules. The baseline does not use them.
