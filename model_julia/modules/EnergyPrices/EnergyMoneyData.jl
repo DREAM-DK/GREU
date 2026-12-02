@@ -151,6 +151,13 @@ function split_by_origin(by_product, money, share)
   return Dict(o => Dict(e => v for ((c, e, _), v) in zip(cells, out.value) if c == o) for o in origins)
 end
 
+"""The held inventory cells in the form of the balanced cells. Their PJ is the inventories' PJ times the origin's share."""
+function inventory_cells(data, p, t, held, share)
+  rows = [(product = p, year = t, origin = o, energy = e, side = :use, who = :INV, value = held[o][e],
+           pj = pj(data, p, e, :use, :inventories, t) * share[o][e]) for o in origins for e in data.energy[p] if abs(held[o][e]) > tolerance]
+  return DataFrame(rows)
+end
+
 # ============================================================================
 # One table: a money product, a year and an origin
 # ============================================================================
@@ -213,7 +220,8 @@ function split_money(data, p, t)
   share = Dict(:import => Dict(e => import_share(data, p, e, t) for e in data.energy[p]))
   share[:domestic] = Dict(e => 1 - v for (e, v) in share[:import])
   held = hold_inventories!(cols, rest, data, p, t, share)
-  cells = vcat([balance_table(data, p, t, o, cols[cols.origin .== o, :], held[o], share, rest) for o in origins]...)
+  cells = vcat([balance_table(data, p, t, o, cols[cols.origin .== o, :], held[o], share, rest) for o in origins]...,
+    inventory_cells(data, p, t, held, share))
   return cells, DataFrame([(product = p, year = t, r...) for r in rest])
 end
 
