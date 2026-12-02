@@ -75,4 +75,10 @@ const vntProduct_p_u = read_cells(net_product_tax_file, "vntProduct_p_u")
 
 
 
-# ændring af qMarginBundle_p_u og vntProduct_p_u kommer
+# ændring af qMarginBundle_p_u
+# energy_margins_taxes.csv summeret over de 3 komponenter ws_marg, ret_marg og mvs_marg
+# Residualen ligges i X-produktet
+
+# ændring af vntProduct_p_u
+# energy_margins_taxes.csv summeret over de 6 skatte komponenter
+# Residualen ligges i X-produktet

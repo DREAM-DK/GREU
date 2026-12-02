@@ -8,13 +8,10 @@ include("RefreshData.jl")
 
 # Output som viser de nye energiprodukter.
 include("output/output_SupplyUse_NewEnergy.jl")
-
-
-
+include("output/output_EnergyMarginsTaxes.jl")
 
 
 # Her skal serier, som indeholder produkter omdefineres, så de indeholder de nye energiprodukter i stedet for B, C19 og D.
-# Jeg er startet med at hente lidt data ind, men mest af alt, står der bare lidt om, hvad der skal ske i filen.
 include("integratingNewEnergyProducts.jl")
 
 
