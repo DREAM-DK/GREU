@@ -18,7 +18,7 @@ const energy_product = sort!(unique(e for (e, _, _) in [keys(qESupply_e_d)...; k
 # ============================================================================
 # Table
 # ============================================================================
-"""Write `Output/output_EnergySupplyUse.html` from the energy balance data."""
+"""Write `model_julia/output/output_EnergySupplyUse.html` from the energy balance data."""
 function write_output_EnergySupplyUse()
   # Names follow the PEFA product list in EnergyBalanceSettings.jl.
   product_name = Dict(
@@ -116,7 +116,7 @@ function write_output_EnergySupplyUse()
     shade_scale=scale)
   legend = report_table(reshape([industry_label[d] for d in own], :, 1);
     column_labels=["Name"], row_labels=string.(own), stubhead_label="Code")
-  return write_html_report(joinpath(@__DIR__, "..", "..", "Output", "output_EnergySupplyUse.html"), [
+  return write_html_report(joinpath(@__DIR__, "..", "output", "output_EnergySupplyUse.html"), [
     report_section("Supply and use", ["Column codes" => legend, "Physical energy by product" => table]; wide=true,
       description="Petajoules in $year, rounded to the nearest petajoule. Supply by account, then the product total, then use by the same accounts. iB, iC19, iD, and iE37_39 each have a column. The other industries are summed. A dash means no flow."),
   ]; title="Physical energy supply and use", subtitle="Year $year.")

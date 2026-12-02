@@ -89,7 +89,7 @@ function use_at(product, user, year)
   )
 end
 
-"""Write `Output/output_FullSupplyUse.html` for the calibration year."""
+"""Write `model_julia/output/output_FullSupplyUse.html` for the calibration year."""
 function write_output_FullSupplyUse()
   year = calibration_year
   output_products = Set(p for ((p, _, cell_year), value) in qY_p_i if cell_year == year && shown(value))
@@ -157,7 +157,7 @@ function write_output_FullSupplyUse()
   legend_codes = ordered(Set([industries; :import; users]), [source_industry; :import; final_uses])
   legend = report_table(reshape([column_name(code) for code in legend_codes], :, 1);
     column_labels=["Name"], row_labels=column_header.(legend_codes), stubhead_label="Code")
-  return write_html_report(joinpath(@__DIR__, "..", "..", "Output", "output_FullSupplyUse.html"), [
+  return write_html_report(joinpath(@__DIR__, "..", "output", "output_FullSupplyUse.html"), [
     report_section("Supply and use", ["Column codes" => legend, "Supply and use by product" => table]; wide=true,
       description="Million euro in $year. Supply is domestic output by industry plus the import part of qSupply_p_o. That import part, and the domestic part, sum purchaser use and margin services. Use by column does the same and sums domestic and import. The two sides have the same sum. A dash means no flow."),
   ]; title="Supply and use", subtitle="Calibration year $year.")

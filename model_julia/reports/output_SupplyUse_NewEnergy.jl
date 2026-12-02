@@ -185,7 +185,7 @@ function import_section(product, parts, year, table)
     description="Million euro in $year. The first row is import qPurchaserUse_p_u_o for $product; its supply is the sum over buyers. Then import supply and use of each energy product in $names from energy_money.csv, and the import supply and use of $names in energy_money_rest.csv. $(product)X is the first row less all these rows. Supply has one seller, import. Use · total sums the buyers to its right. A dash means no flow. The column codes are at the bottom.")
 end
 
-"""Write `Output/output_SupplyUse_NewEnergy.html` for the calibration year."""
+"""Write `model_julia/output/output_SupplyUse_NewEnergy.html` for the calibration year."""
 function write_output_SupplyUse_NewEnergy()
   year = calibration_year
   products = [(:B, (:B05, :B06)), (:C19, (:C19,)), (:D, (:D,))]
@@ -195,7 +195,7 @@ function write_output_SupplyUse_NewEnergy()
   accounts = ordered(Set(vcat([f.accounts for f in [collect(values(flows)); collect(values(imports))]]...)), [source_industry; final_uses])
   legend = report_table(reshape([get(industry_label, a, get(final_use_name, a, string(a))) for a in accounts], :, 1);
     column_labels=["Name"], row_labels=string.(accounts), stubhead_label="Code")
-  return write_html_report(joinpath(@__DIR__, "..", "..", "Output", "output_SupplyUse_NewEnergy.html"), [
+  return write_html_report(joinpath(@__DIR__, "..", "output", "output_SupplyUse_NewEnergy.html"), [
     report_section("Overview", ["Total supply and total use" => overview_table(products, flows, imports)]; wide=true,
       description="Million euro in $year. Domestic columns are the Total column of the same row in the domestic supply and use tables below. The input-output row is qY_p_i for supply and domestic qPurchaserUse_p_u_o for use. Import columns are the supply and the use total of the same row in the import tables. A dash means zero."),
     [s for (product, parts) in products for s in [

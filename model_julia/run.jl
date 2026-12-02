@@ -7,8 +7,8 @@ include("RefreshData.jl")
 # I bunden af refreshData.jlkøres tre filer som danner nye energiprodukter som skal tænkes som en dekomponering af B, C19 og D.
 
 # Output som viser de nye energiprodukter.
-include("output/output_SupplyUse_NewEnergy.jl")
-include("output/output_EnergyMarginsTaxes.jl")
+include("reports/output_SupplyUse_NewEnergy.jl")
+include("reports/output_EnergyMarginsTaxes.jl")
 
 
 # Her skal serier, som indeholder produkter omdefineres, så de indeholder de nye energiprodukter i stedet for B, C19 og D.
@@ -28,5 +28,5 @@ include("Calibrate.jl")
 
 
 # Øvrige output-tabeller
-include("output/output_FullSupplyUse.jl")
-include("output/output_EnergySupplyUse.jl")
+include("reports/output_FullSupplyUse.jl")
+include("reports/output_EnergySupplyUse.jl")

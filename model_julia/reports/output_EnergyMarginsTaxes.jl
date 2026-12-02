@@ -200,7 +200,7 @@ function decomposition_table(io, series, kind, components, split, product, parts
   return (; accounts, table)
 end
 
-"""Write `Output/output_EnergyMarginsTaxes.html` for the calibration year."""
+"""Write `model_julia/output/output_EnergyMarginsTaxes.html` for the calibration year."""
 function write_output_EnergyMarginsTaxes()
   year = calibration_year
   layers = [
@@ -240,7 +240,7 @@ function write_output_EnergyMarginsTaxes()
     column_labels=["Name"], row_labels=string.(codes), stubhead_label="Code")
   push!(sections, report_section("Lookup", ["Column codes" => legend]; wide=true,
     description="Buyer codes for the tables above."))
-  return write_html_report(joinpath(@__DIR__, "..", "..", "Output", "output_EnergyMarginsTaxes.html"), sections;
+  return write_html_report(joinpath(@__DIR__, "..", "output", "output_EnergyMarginsTaxes.html"), sections;
     title="Margins and product taxes of the energy products",
     subtitle="Calibration year $year. Margins and taxes of B, C19 and D, in million euro and as a percent of use, " *
       "by component and with the components summed. Use is domestic plus import.")
