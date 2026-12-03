@@ -27,6 +27,9 @@ const gras_options = Balancing.OptimizeGRASOptions(tol = 1e-6)
 const use_account = Dict(:C => :households, :X => :rest_of_world, :INV => :inventories)
 const buyer_type = Dict(:households => :households, :rest_of_world => :exports, :inventories => :inventories)
 
+# The industry that makes each money product.
+const own_industry = Dict(:B05 => :iB, :B06 => :iB, :C19 => :iC19, :D => :iD)
+
 # ============================================================================
 # Read data
 # ============================================================================
@@ -172,6 +175,27 @@ function start_cell(data, p, t, o, side, who, e, share)
   return (data.price[(p, e, get(buyer_type, a, :industries))] * q, q)
 end
 
+"""An energy industry that buys its own product pays the key's prices at the level other industries pay in the same
+table. What it pays beyond that is trade within the industry. It leaves the buyer and the seller: the industry
+itself, or imports."""
+function take_out_own_trade!(cols, rest, cells, p, o)
+  own = own_industry[p]
+  buyer = findfirst((cols.side .== :use) .& (cols.who .== own))
+  buyer === nothing && return
+  start(who) = sum(x.start[1] for x in cells if x.side == :use && x.who == who; init = 0.0)
+  others = [c for c in eachrow(cols) if c.side == :use && c.who != own && get(buyer_type, account(:use, c.who), :industries) == :industries]
+  @assert !isempty(others) "$p $o: $own buys its own product and no other industry does"
+  level = sum(c.money for c in others) / sum(start(c.who) for c in others)
+  excess = cols.money[buyer] - level * start(own)
+  excess > tolerance || return
+  seller = findfirst((cols.side .== :supply) .& (cols.who .== (o == :import ? :import : own)))
+  @assert seller !== nothing && cols.money[seller] + excess < 0 "$p $o: no seller to take $own's trade of $excess"
+  cols.money[buyer] -= excess
+  cols.money[seller] += excess
+  push!(rest, (origin = o, side = :use, who = own, reason = "trade within the industry", value = excess),
+    (origin = o, side = :supply, who = cols.who[seller], reason = "trade within the industry", value = -excess))
+end
+
 """Spread what is left between sellers and buyers over the larger side, in proportion to money."""
 function close_gap!(cols, rest, o, held)
   gap = sum(cols.money) + sum(values(held))
@@ -192,6 +216,7 @@ function balance_table(data, p, t, o, cols, held, share, rest)
   no_pj = Set(column(c) for c in eachrow(cols) if all(abs(x.start[1]) < 1e-12 for x in cells if column(x) == column(c)))
   append!(rest, [(origin = o, side = c.side, who = c.who, reason = "money but no PJ", value = c.money) for c in eachrow(cols) if column(c) in no_pj])
   cols = cols[[!(column(c) in no_pj) for c in eachrow(cols)], :]
+  take_out_own_trade!(cols, rest, cells, p, o)
   close_gap!(cols, rest, o, held)
   cols = cols[abs.(cols.money) .> tolerance, :]
   kept = Set(column.(eachrow(cols)))
