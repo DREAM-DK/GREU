@@ -101,7 +101,7 @@ EV_income.l[income_set] = sum(t, EVt_income.l[income_set,t]*EVt_Weight.l[t]) / s
 EV_Shadow_price.l['EV'] = sum(EV_set, EV.l[EV_set]);
 EV_Shadow_price.l['Emissions'] =  sum(t, (qEmmTot.l['co2e','UNFCCC_LULUCF',t]-qEmmTot_baseline.l['co2e','UNFCCC_LULUCF',t])
                                *EVt_Weight.l[t]) / sum(t, EVt_Weight.l[t]);
-# EV mulitplyed by 1000 to get in millions - emissions is in millions of tons
+# EV is in bn DKK and emissions in kt: EV*1000 is in mn DKK and Emissions/1000 in mn tonnes, so the shadow price is in DKK per tonne
 EV_Shadow_price.l['Shadow_price']$(EV_Shadow_price.l['Emissions'] ne 0) =  EV_Shadow_price.l['EV']*1000
                                                                     /(EV_Shadow_price.l['Emissions']/1000);
 
