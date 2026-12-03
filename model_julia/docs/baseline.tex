@@ -68,14 +68,14 @@
 
 \title{The GREU baseline}
 \author{}
-\date{1 December 2026}
+\date{2 December 2026}
 
 \begin{document}
 \maketitle
 
 \section{Summary}
 
-This note shows the baseline in \code{Output/baseline.parquet} of 1 December 2026 (commit \code{58fd26a}, branch \code{DA-projekt}). It is for internal use. It replaces the note of 28 November.
+This note shows the baseline of 2 December 2026 in \code{Output/baseline.parquet}. The branch is \code{DA-projekt-psp} with commit \code{77844dd} of \code{DA-projekt}. The note is for internal use. It replaces the note of 1 December.
 
 \paragraph{How to read the figures.}
 \begin{itemize}
@@ -84,36 +84,39 @@ This note shows the baseline in \code{Output/baseline.parquet} of 1 December 202
 \item GDP in 2019 is 308 billion EUR.
 \end{itemize}
 
-\paragraph{Changes since the baseline of 28 November.}
+\paragraph{Changes since the note of 1 December.}
 \begin{itemize}
-\item \textbf{The fiscal rule is off.} The module \code{FiscalRule} is not in \code{Settings.jl}. The government pays no lump-sum transfer to households and keeps its surplus.
-\item \textbf{The shares of sectors in industries are new.} Public administration is now a government industry, and employment activities are not (Section~\ref{sec:shares}).
+\item \textbf{Sluggish scaling is part of the base model.} Fixed costs, production taxes and subsidies, and net pension saving follow output or GDP slowly (Section~\ref{sec:scaling}). The results change little: GDP in 2075 is 0.09 per cent higher than without sluggish scaling.
+\item \textbf{The data are the same.} The 2019 data are equal to those of the baseline of 1 December (commit \code{58fd26a}). The shares of sectors in industries are thus the new shares (Section~\ref{sec:shares}).
+\item The fiscal rule is off, as before. The government pays no lump-sum transfer to households and keeps its surplus.
 \end{itemize}
 
 \paragraph{Main points.}
 \begin{itemize}
-\item \textbf{Demand stays close to 2019.} In 2075, private consumption is 2.3 per cent above 2019, exports are 2.5 per cent below, and GDP is 0.3 per cent below. With the fiscal rule, consumption was 17.8 per cent above and exports were 10.5 per cent below.
-\item \textbf{Investment is 4.3 per cent below 2019 in 2075.} The fall comes in 2020 and 2021.
+\item \textbf{Demand stays close to 2019.} In 2075, private consumption is 2.3 per cent above 2019, exports are 2.4 per cent below, and GDP is 0.2 per cent below. With the fiscal rule (baseline of 28 November), consumption was 17.8 per cent above and exports were 10.5 per cent below.
+\item \textbf{Investment is 4.4 per cent below 2019 in 2075.} The fall comes in 2020 and 2021.
 \item \textbf{Government net financial assets rise without limit.} The balance rises from 4.3 per cent of GDP in 2019 to 8.2 per cent in 2075. Net financial assets rise from 6 to 222 per cent of GDP.
-\item \textbf{Financial corporations and the rest of the world take the other side.} Net financial assets of financial corporations fall from 21 to $-$147 per cent of GDP. Net foreign assets rise from 69 to 132 per cent of GDP.
+\item \textbf{Financial corporations and the rest of the world take the other side.} Net financial assets of financial corporations fall from 21 to $-$148 per cent of GDP. Net foreign assets rise from 69 to 131 per cent of GDP.
 \item \textbf{The flows are flat in 2075, but three stocks are not.} The real demand components change by less than 0.02 per cent in the last year. Section~\ref{sec:notes} lists the stocks and other points to examine.
 \end{itemize}
 
-\section{New shares of sectors in industries}
+\section{Shares of sectors in industries}
 \label{sec:shares}
 
-The model splits each industry between four sectors: households, government, non-financial corporations, and financial corporations. The shares are data (\code{rIndustrySector\_s\_i}). They differ from the old shares in 55 of the 63 industries. Table~\ref{tab:shares} compares them with the baseline of commit \code{1cdfb1d} (30 November). The two baselines have the same model code and no fiscal rule. Their data differ in the shares and in small changes to production taxes and subsidies by industry. The sum of the absolute changes in these taxes and subsidies is 0.1 per cent of GDP.
+The model splits each industry between four sectors: households, government, non-financial corporations, and financial corporations. The shares are data (\code{rIndustrySector\_s\_i}). The file \code{industry\_sector\_shares.csv} holds them. This baseline uses the file of 25 November (new shares). The file of 6 November has the old shares. In 55 of the 63 industries, a share differs by more than 2 percentage points between the two files.
+
+The data files are not in git (\code{.gitignore} has \code{*.csv}), so each computer has its own copy. Table~\ref{tab:shares} compares this baseline with a calibration of the same code and the data files of 6 November. The data of the two differ in the shares and in small changes to production taxes and subsidies by industry. The sum of the absolute changes in these taxes and subsidies is 0.1 per cent of GDP.
 
 \begin{table}[H]
 \centering
 \small
-\caption{Sector shares and sector totals in 2019, new and old}
+\caption{Sector shares, sector totals, and results, new and old shares}
 \label{tab:shares}
 \begin{tabular}{@{}lrr@{}}
 \toprule
- & New & Old \\
+ & New (this baseline) & Old \\
 \midrule
-\multicolumn{3}{@{}l}{\emph{Government share of the industry, per cent}} \\
+\multicolumn{3}{@{}l}{\emph{Government share of the industry in 2019, per cent}} \\
 Public administration (O) & 94 & 6 \\
 Education (P) & 93 & 99 \\
 Health (Q86) & 91 & 92 \\
@@ -123,27 +126,34 @@ Households as employers (T) & 1 & 84 \\
 Other personal services (S96) & 1 & 32 \\
 Retail trade (G47) & 0 & 22 \\
 \midrule
-\multicolumn{3}{@{}l}{\emph{Employment, thousand persons}} \\
+\multicolumn{3}{@{}l}{\emph{Employment in 2019, thousand persons}} \\
 Households & 150 & 145 \\
 Government & 839 & 910 \\
 Non-financial corporations & 1\,757 & 1\,691 \\
 Financial corporations & 77 & 77 \\
 \midrule
-\multicolumn{3}{@{}l}{\emph{Capital, per cent of GDP}} \\
+\multicolumn{3}{@{}l}{\emph{Capital in 2019, per cent of GDP}} \\
 Households & 127.5 & 117.4 \\
 Government & 49.6 & 37.6 \\
 Non-financial corporations & 191.9 & 214.0 \\
 Financial corporations & 6.0 & 6.0 \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Results}} \\
+Government investment in 2026, per cent of GDP & 2.9 & 2.4 \\
+Government balance in 2075, per cent of GDP & 8.2 & 9.2 \\
+Government net financial assets in 2075, per cent of GDP & 222 & 245 \\
+Weighted cost of capital, per cent & 5.77 & 5.57 \\
+Private consumption in 2075, per cent deviation from 2019 & 2.3 & 2.7 \\
+Investment in 2075, per cent deviation from 2019 & $-$4.4 & $-$4.8 \\
+Exports in 2075, per cent deviation from 2019 & $-$2.4 & $-$2.7 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{itemize}
-\item Both sets of shares give the same output, wages, intermediate consumption, and investment by sector in 2019. These are data of the sector accounts.
-\item Employment and capital by sector follow from the shares. Government has 8 per cent fewer persons and 32 per cent more capital than before.
-\item Government investment falls less after 2019. It is 2.9 per cent of GDP from 2026. With the old shares it was 2.4 per cent. This is the main cause of a lower government balance: 8.2 per cent of GDP in 2075 against 9.1 per cent.
-\item The weighted cost of capital is 5.76 per cent. It was 5.55 per cent.
-\item The other results change little. In 2075, private consumption is 2.3 per cent above 2019 (old shares: 2.7), investment is 4.3 per cent below (4.7), and exports are 2.5 per cent below (2.8).
+\item With the new shares, public administration is a government industry, and employment activities are not. With the old shares, it was the reverse.
+\item Both sets of shares give the same output, wages, intermediate consumption, and investment by sector in 2019. These are data of the sector accounts. Employment and capital by sector follow from the shares. With the new shares, government has 8 per cent fewer persons and 32 per cent more capital.
+\item Government investment falls less after 2019 with the new shares. This is the main cause of the lower government balance.
 \end{itemize}
 
 \section{Demand}
@@ -173,30 +183,30 @@ Financial corporations & 6.0 & 6.0 \\
  & 2019 & 2026 & 2030 & 2040 & 2050 & 2060 & 2075 \\
 \midrule
 \multicolumn{8}{@{}l}{\emph{Real, per cent deviation from 2019}} \\
-GDP & 0.0 & $-$0.1 & $-$0.2 & $-$0.3 & $-$0.3 & $-$0.3 & $-$0.3 \\
-Private consumption & 0.0 & 1.8 & 1.9 & 2.1 & 2.2 & 2.2 & 2.3 \\
-Investment & 0.0 & $-$4.8 & $-$4.6 & $-$4.3 & $-$4.3 & $-$4.3 & $-$4.3 \\
-Government consumption & 0.0 & 0.1 & 0.1 & 0.1 & 0.2 & 0.2 & 0.2 \\
-Exports & 0.0 & $-$1.1 & $-$1.6 & $-$2.1 & $-$2.3 & $-$2.4 & $-$2.5 \\
-Imports & 0.0 & $-$1.8 & $-$2.0 & $-$2.1 & $-$2.1 & $-$2.1 & $-$2.1 \\
-Gross value added & 0.0 & $-$0.4 & $-$0.5 & $-$0.7 & $-$0.7 & $-$0.7 & $-$0.7 \\
+GDP & 0.0 & $-$0.1 & $-$0.1 & $-$0.2 & $-$0.2 & $-$0.2 & $-$0.2 \\
+Private consumption & 0.0 & 1.8 & 1.9 & 2.0 & 2.2 & 2.2 & 2.3 \\
+Investment & 0.0 & $-$4.9 & $-$4.7 & $-$4.4 & $-$4.4 & $-$4.4 & $-$4.4 \\
+Government consumption & 0.0 & 0.1 & 0.1 & 0.2 & 0.2 & 0.3 & 0.3 \\
+Exports & 0.0 & $-$1.1 & $-$1.6 & $-$2.1 & $-$2.3 & $-$2.4 & $-$2.4 \\
+Imports & 0.0 & $-$1.8 & $-$2.0 & $-$2.2 & $-$2.2 & $-$2.2 & $-$2.2 \\
+Gross value added & 0.0 & $-$0.4 & $-$0.5 & $-$0.6 & $-$0.6 & $-$0.6 & $-$0.7 \\
 \midrule
 \multicolumn{8}{@{}l}{\emph{Nominal, per cent of GDP}} \\
-Private consumption & 47.8 & 48.9 & 49.0 & 49.1 & 49.2 & 49.2 & 49.3 \\
-Investment & 21.4 & 20.4 & 20.4 & 20.5 & 20.5 & 20.5 & 20.5 \\
+Private consumption & 47.8 & 48.9 & 48.9 & 49.1 & 49.1 & 49.2 & 49.2 \\
+Investment & 21.4 & 20.3 & 20.4 & 20.4 & 20.4 & 20.4 & 20.4 \\
 Government consumption & 24.3 & 24.3 & 24.3 & 24.3 & 24.3 & 24.3 & 24.3 \\
 Inventories & 0.5 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0 \\
 Exports & 59.0 & 58.7 & 58.4 & 58.1 & 58.0 & 57.9 & 57.9 \\
-Imports & 53.0 & 52.2 & 52.1 & 52.0 & 51.9 & 51.9 & 51.9 \\
+Imports & 53.0 & 52.2 & 52.0 & 51.9 & 51.8 & 51.8 & 51.8 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{itemize}
-\item Private consumption is 1.8 per cent above 2019 in 2026 and rises slowly after that year. Investment is 5.9 per cent below 2019 in 2021 and 4.8 per cent below in 2026.
+\item Private consumption is 1.8 per cent above 2019 in 2026 and rises slowly after that year. Investment is 5.9 per cent below 2019 in 2021 and 4.9 per cent below in 2026.
 \item Employment is exogenous and constant. Gross value added is 0.7 per cent below 2019 in 2075. GDP falls less than gross value added. The difference is the volume of net taxes on products.
 \item Government consumption is a fixed share of nominal GDP.
-\item Net exports are 6.0 per cent of GDP in 2019 and in 2075. They are 7.1 per cent of GDP in 2021.
+\item Net exports are 6.0 per cent of GDP in 2019 and 6.1 per cent in 2075. They are 7.1 per cent of GDP in 2021.
 \end{itemize}
 
 \begin{figure}[H]
@@ -281,8 +291,8 @@ Imports & 53.0 & 52.2 & 52.1 & 52.0 & 51.9 & 51.9 & 51.9 \\
 
 \begin{itemize}
 \item Groups by NACE section: agriculture A; mining and utilities B, D, E; manufacturing C; construction F; market services G to K, M, N; real estate L; public services O, P, Q; other services R, S, T.
-\item In 2075, output is 3.9 per cent below 2019 in agriculture, 1.9 per cent below in construction, and 1.7 per cent below in manufacturing and in market services. It is 0.7 per cent above in real estate and 0.4 per cent above in other services.
-\item The structure changes little. From 2019 to 2075, the largest change in a share of employment is 0.2 points (manufacturing, from 10.1 to 9.9 per cent). The largest change in a share of output value is 0.3 points (real estate, from 7.6 to 8.0 per cent).
+\item In 2075, output is 4.3 per cent below 2019 in agriculture, 1.9 per cent below in construction, 1.8 per cent below in market services, and 1.7 per cent below in manufacturing. It is 0.7 per cent above in real estate and 0.4 per cent above in other services.
+\item The structure changes little. From 2019 to 2075, the largest change in a share of employment is 0.2 points (public services, from 31.5 to 31.7 per cent). The largest change in a share of output value is 0.3 points (real estate, from 7.6 to 8.0 per cent).
 \end{itemize}
 
 \begin{figure}[H]
@@ -305,16 +315,47 @@ Imports & 53.0 & 52.2 & 52.1 & 52.0 & 51.9 & 51.9 & 51.9 \\
 \end{figure}
 
 \begin{itemize}
-\item In 2075, the stock of equipment is 4.4 per cent below 2019 and the stock of structures is 0.3 per cent below. Investment is 5.3 per cent below in equipment and 3.2 per cent below in structures.
-\item Investment in equipment is 15.2 per cent below 2019 in 2021.
+\item In 2075, the stock of equipment is 4.6 per cent below 2019 and the stock of structures is 0.3 per cent below. Investment is 5.4 per cent below in equipment and 3.3 per cent below in structures.
+\item Investment in equipment is 15.3 per cent below 2019 in 2021.
 \end{itemize}
 
-\paragraph{Amounts that stay constant.}
-The module \code{SluggishScaling} is a closure for shocks. It is not part of the base model on this branch. Five amounts are thus constant from 2019: the fixed cost of each industry, production taxes, production subsidies, other net production taxes, and net pension saving.
+\section{Amounts with sluggish scaling}
+\label{sec:scaling}
+
+The module \code{SluggishScaling} sets five amounts. The fixed cost of an industry follows its output. Production taxes, production subsidies, and other net production taxes follow the output value of the industry. Net pension saving follows nominal GDP. Each amount is on its long-run level in 2019. From 2020, it closes 20 per cent of the gap to its long-run level each year:
+\[
+A_t = \lambda \rho B_t + (1 - \lambda) A_{t-1}, \qquad \rho = \frac{A_{2019}}{B_{2019}}, \qquad \lambda = 0.2 .
+\]
+Here $A$ is the amount and $B$ is output, output value, or GDP. Both are divided by trend growth and inflation. The same rules apply in a shock.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Amounts with sluggish scaling}
+\label{tab:scaling}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+ & 2019 & 2026 & 2030 & 2040 & 2050 & 2060 & 2075 \\
+\midrule
+\multicolumn{8}{@{}l}{\emph{Sum of industries, per cent deviation from 2019}} \\
+Fixed cost & 0.0 & $-$0.4 & $-$0.8 & $-$1.5 & $-$1.7 & $-$1.8 & $-$1.9 \\
+Output & 0.0 & $-$0.8 & $-$1.0 & $-$1.1 & $-$1.2 & $-$1.2 & $-$1.2 \\
+\midrule
+\multicolumn{8}{@{}l}{\emph{Per cent of GDP}} \\
+Production taxes & 2.30 & 2.31 & 2.31 & 2.31 & 2.32 & 2.32 & 2.32 \\
+Production subsidies & 1.23 & 1.23 & 1.22 & 1.22 & 1.22 & 1.22 & 1.22 \\
+Other net production taxes & $-$1.12 & $-$1.12 & $-$1.11 & $-$1.11 & $-$1.11 & $-$1.11 & $-$1.11 \\
+Net pension saving & 3.32 & 3.33 & 3.32 & 3.32 & 3.32 & 3.32 & 3.32 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \begin{itemize}
-\item Total output is 1.2 per cent below 2019 in 2075. The fixed cost thus rises from 3.96 to 4.01 per cent of output.
-\item GDP changes little in value, so the other four amounts keep their share of GDP to within 0.01 points. Production taxes are 2.30 per cent of GDP, production subsidies 1.23 per cent, other net production taxes $-$1.12 per cent, and net pension saving 3.32 per cent.
-\item On branch \code{psp\_gov}, sluggish scaling is part of the base model, and these amounts follow output and GDP.
+\item The amounts change little, because output and GDP change little.
+\item In each industry, the fixed cost is almost the same share of output in 2075 as in 2019. In shipping (H50), both are 10.0 per cent below 2019. The sum of fixed costs falls more than the sum of output. The industries with the most fixed cost thus lose more output than the mean.
+\item The fixed cost is 3.96 per cent of output in 2019 and 3.93 per cent in 2075. It is above 1 million EUR in 33 of the 63 industries. It is zero or close to zero in the others, which include real estate and the public services.
+\item The baseline of 1 December (commit \code{58fd26a}) has the same data and no sluggish scaling. There, the five amounts are constant, and the fixed cost rises to 4.01 per cent of output in 2075. Against that baseline, GDP in 2075 is 0.09 per cent higher here, exports are 0.05 per cent higher, private consumption is 0.01 per cent lower, and investment and imports are 0.1 per cent lower.
+\item The two baselines share 136\,906 cells for 2019. All but 68 are equal. These 68 cells are parameters of the dynamic calibration: the hurdle rate premium of each industry, the required return of each sector, the weighted cost of capital (5.77 against 5.76 per cent), and the marginal utility of wealth.
 \end{itemize}
 
 \section{Financial assets of the sectors}
@@ -343,26 +384,26 @@ The module \code{SluggishScaling} is a closure for shocks. It is not part of the
  & 2019 & 2026 & 2030 & 2040 & 2050 & 2060 & 2075 \\
 \midrule
 \multicolumn{8}{@{}l}{\emph{Net financial assets}} \\
-Households & 255.7 & 260.4 & 261.5 & 263.2 & 264.2 & 264.8 & 265.3 \\
-Government & 5.5 & 41.9 & 61.9 & 107.4 & 146.7 & 180.4 & 221.8 \\
-Non-financial corporations & $-$214.1 & $-$212.0 & $-$210.9 & $-$209.4 & $-$208.8 & $-$208.4 & $-$208.2 \\
-Financial corporations & 21.4 & $-$8.9 & $-$24.8 & $-$60.2 & $-$90.2 & $-$115.7 & $-$147.4 \\
-Rest of the world & $-$68.5 & $-$81.4 & $-$87.7 & $-$101.0 & $-$111.9 & $-$121.0 & $-$131.5 \\
+Households & 255.7 & 260.3 & 261.4 & 263.0 & 264.0 & 264.5 & 265.1 \\
+Government & 5.5 & 42.0 & 61.9 & 107.5 & 147.0 & 180.8 & 222.4 \\
+Non-financial corporations & $-$214.1 & $-$212.2 & $-$211.1 & $-$209.7 & $-$209.0 & $-$208.7 & $-$208.5 \\
+Financial corporations & 21.4 & $-$8.9 & $-$24.9 & $-$60.4 & $-$90.4 & $-$116.0 & $-$147.8 \\
+Rest of the world & $-$68.5 & $-$81.2 & $-$87.3 & $-$100.5 & $-$111.5 & $-$120.6 & $-$131.2 \\
 \midrule
 \multicolumn{8}{@{}l}{\emph{Net lending}} \\
 Households & $-$0.7 & $-$1.0 & $-$1.1 & $-$1.2 & $-$1.3 & $-$1.3 & $-$1.3 \\
 Government & 4.3 & 5.5 & 5.9 & 6.6 & 7.2 & 7.6 & 8.2 \\
-Non-financial corporations & 0.9 & 0.1 & 0.0 & $-$0.1 & $-$0.2 & $-$0.2 & $-$0.2 \\
+Non-financial corporations & 0.9 & 0.2 & 0.0 & $-$0.1 & $-$0.1 & $-$0.1 & $-$0.2 \\
 Financial corporations & 3.1 & 4.0 & 3.8 & 3.3 & 2.9 & 2.5 & 2.0 \\
-Rest of the world & $-$7.5 & $-$8.6 & $-$8.6 & $-$8.6 & $-$8.6 & $-$8.6 & $-$8.7 \\
+Rest of the world & $-$7.5 & $-$8.6 & $-$8.6 & $-$8.6 & $-$8.7 & $-$8.7 & $-$8.7 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{itemize}
-\item From 2019 to 2075, government net financial assets rise by 216 per cent of GDP. Those of financial corporations fall by 169 per cent of GDP and those of the rest of the world fall by 63 per cent. Households rise by 10 per cent of GDP and non-financial corporations by 6 per cent.
+\item From 2019 to 2075, government net financial assets rise by 217 per cent of GDP. Those of financial corporations fall by 169 per cent of GDP and those of the rest of the world fall by 63 per cent. Households rise by 9 per cent of GDP and non-financial corporations by 6 per cent.
 \item Net financial assets change with net lending and with revaluations. From 2026, financial corporations lend 2.0 to 4.0 per cent of GDP a year, but revaluations take 8.2 to 8.3 per cent of GDP a year, so their net assets fall. They are negative from 2024. Households gain 9.0 to 9.1 per cent of GDP a year from revaluations.
-\item The home economy lends about 8.6 per cent of GDP a year to the rest of the world from 2026.
+\item The home economy lends 8.6 to 8.7 per cent of GDP a year to the rest of the world from 2026.
 \item The revaluations of 2019 are data and are much larger than those of later years. Figure~\ref{fig:flows} therefore shows them from 2020.
 \end{itemize}
 
@@ -410,7 +451,7 @@ Rest of the world & $-$7.5 & $-$8.6 & $-$8.6 & $-$8.6 & $-$8.6 & $-$8.6 & $-$8.7
 \end{figure}
 
 \begin{itemize}
-\item Government debt liabilities fall from 54 to $-$191 per cent of GDP. Two sectors hold much less debt in 2075 than in 2019: the debt assets of financial corporations fall from 352 to 178 per cent of GDP, and those of the rest of the world fall from 146 to 21 per cent.
+\item Government debt liabilities fall from 54 to $-$191 per cent of GDP. Two sectors hold much less debt in 2075 than in 2019: the debt assets of financial corporations fall from 352 to 177 per cent of GDP, and those of the rest of the world fall from 146 to 20 per cent.
 \end{itemize}
 
 \begin{figure}[H]
@@ -456,7 +497,7 @@ Rest of the world & $-$7.5 & $-$8.6 & $-$8.6 & $-$8.6 & $-$8.6 & $-$8.6 & $-$8.7
 
 \begin{itemize}
 \item Real household wealth is 3.1 per cent above 2019 in 2075. Net financial income of households rises from 5.7 per cent of GDP in 2019 to 6.5 per cent in 2026 and 6.7 per cent in 2075.
-\item The value of capital by sector changes little against GDP. From 2019 to 2075 it goes from 192 to 188 per cent of GDP in non-financial corporations and from 49.6 to 49.1 per cent in government. It is 127.5 per cent in households in both years and 6 per cent in financial corporations.
+\item The value of capital by sector changes little against GDP. From 2019 to 2075 it goes from 192 to 188 per cent of GDP in non-financial corporations, from 49.6 to 49.1 per cent in government, and from 127.5 to 127.4 per cent in households. It is 6 per cent in financial corporations.
 \end{itemize}
 
 \section{Government}
@@ -481,7 +522,7 @@ Rest of the world & $-$7.5 & $-$8.6 & $-$8.6 & $-$8.6 & $-$8.6 & $-$8.6 & $-$8.7
 
 \begin{itemize}
 \item The baseline has no fiscal rule. The lump-sum transfer of the rule (\code{vGovLumpSum}) is zero in all years.
-\item The primary balance rises from 4.2 per cent of GDP in 2019 to 4.9 per cent in 2026 and 5.4 per cent in 2075. Two items give most of the rise to 2026 (Table~\ref{tab:gov}): government investment falls from 3.2 to 2.9 per cent of GDP, and direct taxes rise from 31.3 to 31.7 per cent.
+\item The primary balance rises from 4.2 per cent of GDP in 2019 to 5.0 per cent in 2026 and 5.4 per cent in 2075. Two items give most of the rise to 2026 (Table~\ref{tab:gov}): government investment falls from 3.2 to 2.9 per cent of GDP, and direct taxes rise from 31.3 to 31.7 per cent.
 \item The balance rises more than the primary balance. Government debt is negative from 2028, so interest payments are negative from 2029. They are $-$2.6 per cent of GDP in 2075.
 \end{itemize}
 
@@ -508,19 +549,19 @@ Capital transfers & $-$0.1 & $-$0.1 & $-$0.1 & $-$0.1 & $-$0.1 & $-$0.1 & $-$0.1
 \midrule
 \multicolumn{8}{@{}l}{\emph{Expenditure}} \\
 Compensation of employees & 15.1 & 15.1 & 15.1 & 15.1 & 15.1 & 15.1 & 15.1 \\
-Intermediate consumption & 8.6 & 8.6 & 8.6 & 8.5 & 8.5 & 8.5 & 8.5 \\
+Intermediate consumption & 8.6 & 8.6 & 8.5 & 8.5 & 8.5 & 8.5 & 8.5 \\
 Investment & 3.2 & 2.9 & 2.9 & 2.9 & 2.9 & 2.9 & 2.9 \\
-Social benefits & 17.3 & 17.3 & 17.3 & 17.3 & 17.2 & 17.2 & 17.2 \\
+Social benefits & 17.3 & 17.3 & 17.3 & 17.2 & 17.2 & 17.2 & 17.2 \\
 Product subsidies & 0.6 & 0.6 & 0.6 & 0.6 & 0.6 & 0.6 & 0.6 \\
-Production subsidies & 1.0 & 1.0 & 1.0 & 1.0 & 1.1 & 1.1 & 1.1 \\
+Production subsidies & 1.0 & 1.0 & 1.0 & 1.1 & 1.1 & 1.1 & 1.1 \\
 Production taxes paid & 0.1 & 0.2 & 0.2 & 0.2 & 0.2 & 0.2 & 0.2 \\
 Other current transfers & 3.0 & 3.0 & 3.0 & 3.0 & 3.0 & 3.0 & 3.0 \\
 Capital transfers & 0.2 & 0.2 & 0.2 & 0.2 & 0.2 & 0.2 & 0.2 \\
 Non-produced assets & $-$0.1 & $-$0.1 & $-$0.1 & $-$0.1 & $-$0.1 & $-$0.1 & $-$0.1 \\
-\textbf{Primary expenditure} & \textbf{49.1} & \textbf{48.8} & \textbf{48.8} & \textbf{48.8} & \textbf{48.8} & \textbf{48.8} & \textbf{48.8} \\
+\textbf{Primary expenditure} & \textbf{49.1} & \textbf{48.8} & \textbf{48.8} & \textbf{48.8} & \textbf{48.8} & \textbf{48.8} & \textbf{48.7} \\
 \midrule
 \multicolumn{8}{@{}l}{\emph{Balance}} \\
-Primary balance & 4.2 & 4.9 & 5.1 & 5.2 & 5.3 & 5.3 & 5.4 \\
+Primary balance & 4.2 & 5.0 & 5.1 & 5.3 & 5.3 & 5.4 & 5.4 \\
 Interest income & 0.8 & 0.8 & 0.7 & 0.5 & 0.4 & 0.3 & 0.2 \\
 Interest payments & 0.7 & 0.2 & $-$0.1 & $-$0.8 & $-$1.5 & $-$2.0 & $-$2.6 \\
 \textbf{Balance} & \textbf{4.3} & \textbf{5.5} & \textbf{5.9} & \textbf{6.6} & \textbf{7.2} & \textbf{7.6} & \textbf{8.2} \\
@@ -574,13 +615,12 @@ Interest payments & 0.7 & 0.2 & $-$0.1 & $-$0.8 & $-$1.5 & $-$2.0 & $-$2.6 \\
 \begin{itemize}
 \item \textbf{Government net financial assets have no limit.} Debt liabilities fall from 54 per cent of GDP in 2019 to $-$191 per cent in 2075. The government does not buy financial assets in the model, so debt liabilities take the full surplus. The fiscal rule stops the rise, but then private consumption rises 17.8 per cent and exports fall 10.5 per cent (baseline of 28 November).
 \item \textbf{Three stocks are not stationary in 2075.} In the last year, net financial assets rise by 2.5 per cent of GDP in government. They fall by 1.9 per cent of GDP in financial corporations and by 0.6 per cent in the rest of the world. Households and non-financial corporations are flat.
-\item \textbf{The first model years have jumps.} Investment is 2.0 per cent below 2019 in 2020 and 5.9 per cent below in 2021. Investment in equipment is 15.2 per cent below 2019 in 2021. Investment in structures is 2.4 per cent below in 2020 and 3.5 per cent above in 2021. Government investment falls from 3.2 per cent of GDP in 2019 to 2.7 per cent in 2021.
-\item \textbf{The tax value of capital starts above its long-run level.} At the start of 2019, the model sets the tax value of capital equal to its replacement value. In 2075, the tax value is 86 per cent of the replacement value for equipment and 63 per cent for structures. Tax depreciation falls with the tax value, so the user cost of capital rises. In 2075, it is 3.0 per cent above 2019 for equipment and 2.4 per cent above for structures. This lowers investment and real wages.
-\item \textbf{Net investment in the 2019 data is above trend.} An examination of the baseline of 30 November found this second cause of the fall in investment. Most of it is in housing. A stock on trend needs 2.9 per cent less investment. This note does not repeat the test.
+\item \textbf{The first model years have jumps.} Investment is 2.0 per cent below 2019 in 2020 and 5.9 per cent below in 2021. Investment in equipment is 15.3 per cent below 2019 in 2021. Investment in structures is 2.5 per cent below in 2020 and 3.5 per cent above in 2021. Government investment falls from 3.2 per cent of GDP in 2019 to 2.7 per cent in 2021.
+\item \textbf{The tax value of capital starts above its long-run level.} In 2019, the tax value of capital is almost equal to its replacement value. In 2075, the tax value is 86 per cent of the replacement value for equipment and 63 per cent for structures. Tax depreciation falls with the tax value, so the user cost of capital rises. In 2075, it is 3.0 per cent above 2019 for equipment and 2.4 per cent above for structures. This lowers investment and real wages.
+\item \textbf{Net investment in the 2019 data is above trend.} This is a second cause of the fall in investment, most of it in housing. A stock on trend needs 2.9 per cent less investment (examination of the baseline of 30 November, not repeated here).
 \item \textbf{Inventories go to zero.} Inventory investment is 0.5 per cent of GDP in 2019. It falls by half each year and is below 0.01 per cent of GDP from 2025.
 \item \textbf{Two government items jump in 2020.} Production subsidies received rise from 0.14 to 0.20 per cent of GDP, and production taxes paid rise from 0.12 to 0.18 per cent. Both stay there.
 \item \textbf{The income return on debt rises.} It goes from 1.9 per cent in 2019 to 2.3 per cent in 2075. This note does not test the cause of this rise or of the two jumps.
-\item \textbf{The data files are not in git} (\code{.gitignore} has \code{*.csv}). A calibration of this commit with the \code{industry\_sector\_shares.csv} of 6 November gives the old shares of Table~\ref{tab:shares}.
-\end{itemize}
+\item \textbf{The homogeneity shock file is out of date.} \code{HomogeneityShock.jl} scales the amounts of Section~\ref{sec:scaling} by hand. The base model now sets these amounts, so those lines have no effect.\end{itemize}
 
 \end{document}
