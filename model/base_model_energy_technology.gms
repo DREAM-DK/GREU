@@ -29,7 +29,6 @@ eP.l[l,es,d,t]$(sqTPotential.l[l,es,d,t]) = smooth_factor*pTPotential.l[l,es,d,t
 # ------------------------------------------------------------------------------
 # We turn the energy technology model on to integrate it with the CGE-model
 d1switch_energy_technology = 1;
-d1switch_integrate_energy_technology = 1;
 
 # Get starting values for the energy technology model
 $import initial_values_energy_technology.gms;
