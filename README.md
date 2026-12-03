@@ -148,7 +148,7 @@ After defining a submodel in the module with a matching group of endogenous vari
 ### GAMS and gamY
 GreenREFORM-EU is written in GAMS but uses a pre-processor, *gamY*, that implements additional features convenient for working with large models.
 
-An installation of [GAMS](https://www.gams.com/) is needed to run GreenREFORM-EU (GAMS 46 or higher) as well as a license for both GAMS and the included Conopt4 solver. Note that students and academics may have access to a license through their university.
+An installation of [GAMS](https://www.gams.com/) is needed to run GreenREFORM-EU (GAMS 49 or higher) as well as a license for both GAMS and the included Conopt4 solver. Note that students and academics may have access to a license through their university.
 GREU is compatible with both Windows and Unix operating systems (always use forward slashes for paths, to maintain Unix compatibility).
 
 ### Python packages
