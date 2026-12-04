@@ -29,7 +29,6 @@ eP.l[l,es,d,t]$(sqTPotential.l[l,es,d,t]) = smooth_factor*pTPotential.l[l,es,d,t
 # ------------------------------------------------------------------------------
 # We turn the energy technology model on to integrate it with the CGE-model
 d1switch_energy_technology = 1;
-d1switch_integrate_energy_technology = 1;
 
 # Get starting values for the energy technology model
 $import initial_values_energy_technology.gms;
@@ -59,7 +58,7 @@ $GROUP G_test_data_covered_variables
   -qK_k_i[k,i,t]$(d1qI_k_i_energy_tech[k,i,t])
   -pEpj_base$(d1pEpj_base_energy_technology[es,e,d,t])
 ; 
-@assert_no_difference(G_test_data_covered_variables, 1e-6, _data,.l, "data_covered_variables does not change more than previously done so by calibration."); #Ideally this check should be done rather than "diff-in-diff" above
+@assert_no_difference(G_test_data_covered_variables, 1e-6, _data,.l, "data_covered_variables does not change more than previously done so by calibration.");
 
 # Test zero shock  -  Abort if a zero shock changes any variables significantly
 @set(all_variables, _saved, .l)
@@ -68,6 +67,5 @@ $FIX all_variables; $UNFIX main_endogenous;
 Solve main using CNS;
 @assert_no_difference(all_variables, 1e-6, .l, _saved, "Zero shock changed variables significantly.");
 execute_unload 'Output/main_energy_technology.gdx';
-# @assert_no_difference(data_covered_variables, 1e-6, _data, .l, "data_covered_variables was changed by calibration.");
 
 $ENDIF # test_energy_technology

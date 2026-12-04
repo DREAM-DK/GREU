@@ -71,8 +71,8 @@ $IF %stage% == "variables":
     vtM_i_d_calib[i,d,t]$(d1M_i_d[i,d,t]) ""
     tY_i_tax_xETS[i,t]$(d1Y_i[i,t]) "Average production tax rate per output unit, excluding ETS"
 
-    adj_jvtY_i_d[t] ""
-    adj_jvtM_i_d[t] ""
+    adj_jvtY_i_d[t] "adjust j-terms"
+    adj_jvtM_i_d[t] "adjust j-terms"
 
 
   ;

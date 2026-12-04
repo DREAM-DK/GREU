@@ -21,7 +21,6 @@ $SetGroup SG_Energy_technology_dummies
 
 parameter
   d1switch_energy_technology "Dummy to control whether the energy technology model is turned on (=1) or off (=0)"
-  d1switch_integrate_energy_technology "Dummy to control whether the energy technology model is integrated with the CGE-model (=1) or not (=0)"
   jqESE_phaseout[t] "Parameter to phase out jqESE in the calibration model"
   smooth_factor "Parameter governing smoothing of total energy technology costs (pTPotential). This is used for calculating the technology-specific smoothing parameter eP."
 ;
@@ -173,7 +172,7 @@ $BLOCK energy_technology_equations_output energy_technology_endogenous_output $(
 
 $ENDBLOCK
 
-$BLOCK energy_technology_equations_links energy_technology_endogenous_links $(t1.val <= t.val and t.val <= tEnd.val and d1switch_energy_technology and d1switch_integrate_energy_technology)
+$BLOCK energy_technology_equations_links energy_technology_endogenous_links $(t1.val <= t.val and t.val <= tEnd.val and d1switch_energy_technology)
 
   # qES is determined by the CGE-model. jES (exogenous) is the difference between qES and qREes in the baseline
   .. qES[es,i,t] =E= jES[es,i,t]*qREes[es,i,t];
@@ -300,7 +299,6 @@ d1qES_e[es,e,d,t] = yes$(sum(l, d1uTE[l,es,e,d,t]));
 d1qES[es,d,t] = yes$(qES.l[es,d,t]);
 d1qI_k_i_energy_tech[k,i,t] = yes$(sum((l,es)$(es2k[es,k]), d1sqTPotential[l,es,i,t]));
 d1switch_energy_technology = 1;
-d1switch_integrate_energy_technology = 1;
 
 # 4.4 Starting values for Levelized Cost of Energy (LCOE)
 uTKexp.l[l,es,d,t]$(t.val <= tend.val-LifeSpan[l,es,d,t]+1 and d1sqTPotential[l,es,d,t]) =

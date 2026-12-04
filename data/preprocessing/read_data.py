@@ -401,25 +401,26 @@ emissions_bridge_items_bordertrade=emissions_bridge_items_bordertrade.stack().to
 emissions_bridge_items_bordertrade=emissions_bridge_items_bordertrade[['level_1','year','level']]
 
 #sector data
-institutional_financial_accounts=pd.read_excel(r'../data/preprocessing/data/institutional_financial_accounts.xlsx',keep_default_na=True)
-
-institutional_financial_accounts.set_index(['year','var','sector'],inplace=True)
-institutional_financial_accounts=institutional_financial_accounts.stack().to_frame(name='level').reset_index()
-institutional_financial_accounts.rename(columns={'level_3':'as_li_net'},inplace=True)
-#reorder columns
-institutional_financial_accounts=institutional_financial_accounts[['var','sector','as_li_net','year','level']]
-institutional_financial_accounts
-vNetDebtInstruments=institutional_financial_accounts.loc[institutional_financial_accounts['var']=='vNetDebtInstruments']
-vNetInterests=institutional_financial_accounts.loc[institutional_financial_accounts['var']=='vNetInterests']
-vNetEquity=institutional_financial_accounts.loc[institutional_financial_accounts['var']=='vNetEquity']
-vNetDividends=institutional_financial_accounts.loc[institutional_financial_accounts['var']=='vNetDividends']
-vNetRevaluations=institutional_financial_accounts.loc[institutional_financial_accounts['var']=='vNetRevaluations']
-#drop redundant var cols
-vNetDebtInstruments.drop(columns=['var'],inplace=True)
-vNetInterests.drop(columns=['var'],inplace=True)
-vNetEquity.drop(columns=['var'],inplace=True)
-vNetDividends.drop(columns=['var'],inplace=True)
-vNetRevaluations.drop(columns=['var'],inplace=True)
+# Not used: data_from_GR.gms loads the financial accounts from data/Modules/financial_accounts (Eurostat), not from these series
+# institutional_financial_accounts=pd.read_excel(r'../data/preprocessing/data/institutional_financial_accounts.xlsx',keep_default_na=True)
+# 
+# institutional_financial_accounts.set_index(['year','var','sector'],inplace=True)
+# institutional_financial_accounts=institutional_financial_accounts.stack().to_frame(name='level').reset_index()
+# institutional_financial_accounts.rename(columns={'level_3':'as_li_net'},inplace=True)
+# #reorder columns
+# institutional_financial_accounts=institutional_financial_accounts[['var','sector','as_li_net','year','level']]
+# institutional_financial_accounts
+# vNetDebtInstruments=institutional_financial_accounts.loc[institutional_financial_accounts['var']=='vNetDebtInstruments']
+# vNetInterests=institutional_financial_accounts.loc[institutional_financial_accounts['var']=='vNetInterests']
+# vNetEquity=institutional_financial_accounts.loc[institutional_financial_accounts['var']=='vNetEquity']
+# vNetDividends=institutional_financial_accounts.loc[institutional_financial_accounts['var']=='vNetDividends']
+# vNetRevaluations=institutional_financial_accounts.loc[institutional_financial_accounts['var']=='vNetRevaluations']
+# #drop redundant var cols
+# vNetDebtInstruments.drop(columns=['var'],inplace=True)
+# vNetInterests.drop(columns=['var'],inplace=True)
+# vNetEquity.drop(columns=['var'],inplace=True)
+# vNetDividends.drop(columns=['var'],inplace=True)
+# vNetRevaluations.drop(columns=['var'],inplace=True)
 
 #government finances
 government_finances=pd.read_excel(r'../data/preprocessing/data/government_finances.xlsx',keep_default_na=True)
@@ -551,21 +552,22 @@ government_finances_taxlaboroth=government_finances_disagg.loc[(government_finan
 vtPersIncRest=government_finances_taxlaboroth[['year','level']]
 
 #Institutional financial accounts
-institutional_financial_accounts=pd.read_excel(r'../data/preprocessing/data/institutional_financial_accounts.xlsx',keep_default_na=True)
-#make sure year is string
-institutional_financial_accounts['year']=institutional_financial_accounts['year'].astype('string')
-
-#gov interests
-vGovInterest=institutional_financial_accounts.loc[(institutional_financial_accounts['var']=='vNetInterests')&(institutional_financial_accounts['sector']=='gov')]
-#net
-vGovNetInterest=vGovInterest[['year','net']]
-vGovNetInterest.rename(columns={'net':'level'})
-#assets
-vInterestGovAssets=vGovInterest[['year','as']]
-vInterestGovAssets.rename(columns={'as':'level'})
-#debt
-vInterestGovDebt=vGovInterest[['year','li']]
-vInterestGovDebt.rename(columns={'as':'level'})
+# Not used: data_from_GR.gms does not load the government interest series
+# institutional_financial_accounts=pd.read_excel(r'../data/preprocessing/data/institutional_financial_accounts.xlsx',keep_default_na=True)
+# #make sure year is string
+# institutional_financial_accounts['year']=institutional_financial_accounts['year'].astype('string')
+# 
+# #gov interests
+# vGovInterest=institutional_financial_accounts.loc[(institutional_financial_accounts['var']=='vNetInterests')&(institutional_financial_accounts['sector']=='gov')]
+# #net
+# vGovNetInterest=vGovInterest[['year','net']]
+# vGovNetInterest.rename(columns={'net':'level'})
+# #assets
+# vInterestGovAssets=vGovInterest[['year','as']]
+# vInterestGovAssets.rename(columns={'as':'level'})
+# #debt
+# vInterestGovDebt=vGovInterest[['year','li']]
+# vInterestGovDebt.rename(columns={'as':'level'})
 
 #Metadata for sets + set_txt
 
@@ -655,7 +657,7 @@ x=gp.Set(m,name='x',domain=[d],description='export types',records=x_records)
 g=gp.Set(m,name='g',domain=[d],description='public consumption',records=g_records)
 c=gp.Set(m,name='c',domain=[d],description='private consumption groups',records=c_records)
 rx=gp.Set(m,name='rx',domain=[d],description='Non-energy intermediate input types, this is just equal to i ATM.',records=i_records)
-Invt_Ene=gp.Set(m,name='Invt_Ene',domain=[d],description='https://www.youtube.com/watch?v=dQw4w9WgXcQ',is_singleton=True,records=invt_ene_records)
+Invt_Ene=gp.Set(m,name='Invt_Ene',domain=[d],description='Energy inventories',is_singleton=True,records=invt_ene_records)
 ene_types=gp.Set(m,name='ene_types',domain=d,records=re_records)
 d_ene=gp.Set(m,name='d_ene',domain=[d],records=d_ene_records)
 d_non_ene=gp.Set(m,name='d_non_ene',domain=[d],records=d_non_ene_records)
@@ -735,20 +737,21 @@ vtGovDepr=gp.Parameter(m,name='vtGovDepr',domain=[t],description='Consumption of
 vGovRevQuasi=gp.Parameter(m,name='vGovRevQuasi',domain=[t],description='Withdrawals from income of quasi corporations',records=vGovRevQuasi.values.tolist())
 vGovNetAcquisitions=gp.Parameter(m,name='vGovNetAcquisitions',domain=[t],description='Acquisitions less disposals of nonproduced non financial assets',records=vGovNonPAcq.values.tolist())
 '''institutional financial accounts'''
+# Not used: data_from_GR.gms loads none of these from data_DK.gdx. The financial accounts come from data/Modules/financial_accounts (Eurostat)
 
-vGovNetInterest=gp.Parameter(m,name='vGovNetInterest',domain=[t],description='The government net interests',records=vGovNetInterest.values.tolist())
-
-vInterestGovAssets=gp.Parameter(m,name='vInterestGovAssets',domain=[t],description='Interest payments on governmnet assets',records=vInterestGovAssets.values.tolist())
-vInterestGovDebt=gp.Parameter(m,name='vInterestGovDebt',domain=[t],description='Interest payments on government liabilities',records=vInterestGovDebt.values.tolist())
-
-as_li_net=gp.Set(m,name='as_li_net',description='assets, liabilities, net')
-sector=gp.Set(m,name='sector',description='sectors')
-
-vNetDebtInstruments=gp.Parameter(m,name='vNetDebtInstruments',domain=[sector,as_li_net,t],records=vNetDebtInstruments.values.tolist(),domain_forwarding=True)
-vNetInterests=gp.Parameter(m,name='vNetInterests',domain=[sector,as_li_net,t],records=vNetInterests.values.tolist())
-vNetEquity=gp.Parameter(m,name='vNetEquity',domain=[sector,as_li_net,t],records=vNetEquity.values.tolist())
-vNetDividends=gp.Parameter(m,name='vNetDividends',domain=[sector,as_li_net,t],description='Привет Томас. Мы за вами наблюдаем.',records=vNetDividends.values.tolist())
-vNetRevaluations=gp.Parameter(m,name='vNetRevaluations',domain=[sector,as_li_net,t],records=vNetRevaluations.values.tolist())
+# vGovNetInterest=gp.Parameter(m,name='vGovNetInterest',domain=[t],description='The government net interests',records=vGovNetInterest.values.tolist())
+# 
+# vInterestGovAssets=gp.Parameter(m,name='vInterestGovAssets',domain=[t],description='Interest payments on governmnet assets',records=vInterestGovAssets.values.tolist())
+# vInterestGovDebt=gp.Parameter(m,name='vInterestGovDebt',domain=[t],description='Interest payments on government liabilities',records=vInterestGovDebt.values.tolist())
+# 
+# as_li_net=gp.Set(m,name='as_li_net',description='assets, liabilities, net')
+# sector=gp.Set(m,name='sector',description='sectors')
+# 
+# vNetDebtInstruments=gp.Parameter(m,name='vNetDebtInstruments',domain=[sector,as_li_net,t],records=vNetDebtInstruments.values.tolist(),domain_forwarding=True)
+# vNetInterests=gp.Parameter(m,name='vNetInterests',domain=[sector,as_li_net,t],records=vNetInterests.values.tolist())
+# vNetEquity=gp.Parameter(m,name='vNetEquity',domain=[sector,as_li_net,t],records=vNetEquity.values.tolist())
+# vNetDividends=gp.Parameter(m,name='vNetDividends',domain=[sector,as_li_net,t],description='Net dividends by sector',records=vNetDividends.values.tolist())
+# vNetRevaluations=gp.Parameter(m,name='vNetRevaluations',domain=[sector,as_li_net,t],records=vNetRevaluations.values.tolist())
 
 #Hardcoded sets
 '''HARD CODED SETS'''
@@ -925,7 +928,7 @@ tCO2_REmarg_df=tCO2_REmarg_df.rename(columns={'purpose':'es','energy19':'out','r
 
 #tCO2_REmarg_df.drop(columns=['marginal','scale','upper','lower'], inplace=True)
 
-#recast t - it is exactly the same as before, but apparently staleness can occur. If you read this and think: "that sounds fucking ridiculous" we have something in common.
+#recast t - it is exactly the same as before, but apparently staleness can occur.
 t=gp.Set(m,'t',description='year',records=t_list)
 tCO2_REmarg_df.drop(columns=['marginal','scale','upper','lower'], inplace=True)
 tCO2_REmarg_df=gp.Parameter(m,'tCO2_REmarg',domain=[es,out,d,t,ebalitems],description='EAFG marginal tax rates',records=tCO2_REmarg_df)#.values.tolist())
