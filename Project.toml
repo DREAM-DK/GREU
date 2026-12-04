@@ -20,8 +20,8 @@ Revise = "295af30f-e4ad-537b-8983-00126c2a3abe"
 SquareModels = "8f61fe60-8cc6-11ec-3043-2171a73045bd"
 
 [sources]
-CONOPT = {url = "https://github.com/GAMS-dev/CONOPT.jl"}
-DREAMMakieTheme = {url = "https://github.com/DREAM-DK/DREAMMakieTheme"}
+CONOPT = {rev = "main", url = "https://github.com/GAMS-dev/CONOPT.jl"}
+DREAMMakieTheme = {rev = "main", url = "https://github.com/DREAM-DK/DREAMMakieTheme"}
 
 [compat]
 CairoMakie = "0.15"
