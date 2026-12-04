@@ -10,7 +10,7 @@ import ..EnergyTechnology: energy, energy_es_e_d, pEBase_es_e_d, pES_es_d, pTK_d
 import ..InputOutput: pPurchaserUse_p_u
 import ..InputOutputSettings: product
 import ..Intermediates: ntM_m_i, pM_m_i, qM_m_i, rIntermediateProductShare
-import ..Capital: pK_k_i
+import ..Capital: pI_k
 import ..model
 import ..Time: t, t1, T, tBase
 import ..Tags: ForecastConstant, Override
@@ -36,7 +36,7 @@ const EnergyTechnologyLinkTag = Tag(:EnergyTechnologyLink)
     "Energy service demand per unit of energy input in the linked CGE industry."
   pEBase2pPurchaser_es_e_d[es=service, e=energy, d=user, t=t; (es,e,d) in linked_es_e_d] :: ForecastConstant,
     "Energy price before tax per unit of the CGE purchaser price of the linked product."
-  pTK2pK_d[d=user, t=t] :: ForecastConstant, "Capital cost per unit of the CGE user cost of the linked capital type."
+  pTK2pI_d[d=user, t=t] :: ForecastConstant, "Machine price per unit of the CGE investment price of the linked capital type."
   rEnergyServiceShare_i[i=linked_cge_industry], "Share of the industry's energy price that follows the energy service price."
 end
 
@@ -71,7 +71,7 @@ function define_equations()
       pEBase2pPurchaser_es_e_d[es,e,d,t] * pPurchaserUse_p_u[linked_product[e],linked_industry[d],t]
 
     pTK_d[d=user, t=t1:T],
-    pTK_d[d,t] == pTK2pK_d[d,t] * pK_k_i[linked_capital,linked_industry[d],t]
+    pTK_d[d,t] == pTK2pI_d[d,t] * pI_k[linked_capital,t]
 
     # Replaces the energy price in Intermediates. A share of it follows the energy service price,
     # scaled to the CGE price in the base year. The equation equals the original in the base year.
@@ -95,7 +95,7 @@ function define_calibration(base=define_equations())
       qES_es_d[es=service, d=user, t=t1; (es,d) in service_es_d]
     pEBase2pPurchaser_es_e_d[es=service, e=energy, d=user, t=t1; (es,e,d) in linked_es_e_d],
       pEBase_es_e_d[es=service, e=energy, d=user, t=t1; (es,e,d) in linked_es_e_d]
-    pTK2pK_d[d=user, t=t1], pTK_d[d=user, t=t1]
+        pTK2pI_d[d=user, t=t1], pTK_d[d=user, t=t1]
   end
   return block
 end

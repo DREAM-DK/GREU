@@ -14,7 +14,7 @@ const linked_product = Dict(
   :other_oil_products => :C19,
 )
 
-# CGE capital type whose user cost drives the cost of machinery in energy technologies.
+# CGE capital type whose investment price drives the price of machinery in energy technologies.
 const linked_capital = :equipment
 
 # Share of each linked industry's energy price that follows the energy service price.
