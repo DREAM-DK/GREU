@@ -18,6 +18,7 @@ JuMP = "4076af6c-e467-56ae-b986-b466b2749572"
 Logging = "56ddb016-857b-54e1-b83d-db4d58db5568"
 Revise = "295af30f-e4ad-537b-8983-00126c2a3abe"
 SquareModels = "8f61fe60-8cc6-11ec-3043-2171a73045bd"
+XLSX = "fdbf4ff8-1666-58a4-91e7-1b58723a45e0"
 
 [sources]
 CONOPT = {url = "https://github.com/GAMS-dev/CONOPT.jl"}
@@ -28,4 +29,5 @@ CairoMakie = "0.15"
 DataFramesMeta = "0.15.6"
 Revise = "3.17.1"
 SquareModels = "0.10"
+XLSX = "0.12.4"
 julia = "1.12"
