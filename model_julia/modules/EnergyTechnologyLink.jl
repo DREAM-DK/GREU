@@ -1,6 +1,7 @@
 # Link the energy technology model to the CGE model.
-# Service demand follows the energy leaf of the linked industry; energy prices before tax and the
-# machine price follow their CGE counterparts. The energy leaf includes the machine cost of the
+# Service demand follows the energy leaf of the linked industry. Energy prices follow the CGE
+# purchaser price, split into the price before tax and the tax wedge as in the CGE model, and the
+# machine price follows the CGE investment price. The energy leaf includes the machine cost of the
 # energy services, and the machines are the part of the capital stock whose user cost equals that
 # machine cost. The industry buys the fuels of its energy services as the energy technology model
 # chooses them, and the rest of its energy input in fixed product shares.
@@ -9,9 +10,9 @@ module EnergyTechnologyLink
 
 using SquareModels
 import ..EnergyTechnologySettings: linked_capital, linked_industry, linked_product
-import ..EnergyTechnology: energy, energy_es_e_d, pEBase_es_e_d, pTK_d, qES_es_d, qESE_es_e_d, service, service_es_d, user, vESK_es_d
-import ..InputOutputSettings: product
-import ..InputOutput: pPurchaserUse_p_u
+import ..EnergyTechnology: energy, energy_es_e_d, pEBase_es_e_d, pEMarg_es_e_d, pTK_d, qES_es_d, qESE_es_e_d, service, service_es_d, tqE_es_e_d, user, vESK_es_d
+import ..InputOutputSettings: origin, product
+import ..InputOutput: pMarginBundle_u, pPurchaserUse_p_u, pSupply_p_o, rMarginRate, rOriginShare
 import ..Intermediates: pM_m_i, qM_m_i, rIntermediateProductShare
 import ..Production: intermediate_product_m_i, pProd, qProd
 import ..Capital: pI_k, pK_k_i, qK_k_i
@@ -41,6 +42,12 @@ const service_product_p_i = Set((linked_product[e], linked_industry[d]) for (es,
 # Machine cost of an industry's energy services.
 machine_cost(i, t) = sum(vESK_es_d[es,d,t] for (es,d) in services_of(i))
 
+# CGE purchaser price before product taxes and VAT: supply price plus trade margins, by origin.
+function price_before_tax(p, u, t)
+  margin = (p,u,t) in keys(rMarginRate) ? rMarginRate[p,u,t] * pMarginBundle_u[u,t] : 0.0
+  return sum(rOriginShare[p,u,o,t] * (pSupply_p_o[p,o,t] + margin) for o in origin if (p,u,o,t) in keys(rOriginShare))
+end
+
 # ============================================================================
 # Variables
 # ============================================================================
@@ -49,8 +56,8 @@ const EnergyTechnologyLinkTag = Tag(:EnergyTechnologyLink)
 @variables model :: EnergyTechnologyLinkTag begin
   qES2qProd_es_d[es=service, d=user, t=t; (es,d) in service_es_d] :: ForecastConstant,
     "Energy service demand per unit of the energy leaf of the linked CGE industry."
-  pEBase2pPurchaser_es_e_d[es=service, e=energy, d=user, t=t; (es,e,d) in linked_es_e_d] :: ForecastConstant,
-    "Energy price before tax per unit of the CGE purchaser price of the linked product."
+  pE2pPurchaser_es_e_d[es=service, e=energy, d=user, t=t; (es,e,d) in linked_es_e_d] :: ForecastConstant,
+    "Energy price per PJ per unit of the CGE purchaser price of the linked product."
   pTK2pI_d[d=user, t=t] :: ForecastConstant, "Machine price per unit of the CGE investment price of the linked capital type."
   uFuelRest_i[i=linked_cge_industry, t=t] :: ForecastConstant,
     "Energy input outside the energy services per unit of the energy leaf."
@@ -65,7 +72,6 @@ end
   qMEnergyTech_p_i[p=product, i=linked_cge_industry, t=t; (p,i) in service_product_p_i],
     "Energy input of the energy services by product, at base-year purchaser prices."
 end
-
 
 # Energy input of the energy services in product p (zero for products they do not use).
 service_input(p, i, t) = (p,i) in service_product_p_i ? qMEnergyTech_p_i[p,i,t] : 0.0
@@ -85,6 +91,14 @@ function assign_data!(db)
   for (es,e,d) in energy_es_e_d
     db[qESE_es_e_d[es,e,d,tBase]] = base[qESE_es_e_d[es,e,d,tBase]]
   end
+
+  # The price data include taxes. For linked energy they set the marginal price in the base
+  # year, and the link splits it into price before tax and tax as in the CGE model.
+  for (es,e,d) in linked_es_e_d
+    db[pEMarg_es_e_d[es,e,d,tBase]] = db[pEBase_es_e_d[es,e,d,tBase]] + db[tqE_es_e_d[es,e,d,tBase]]
+    db[pEBase_es_e_d[es,e,d,tBase]] = nothing
+    db[tqE_es_e_d[es,e,d,tBase]] = nothing
+  end
   return nothing
 end
 
@@ -92,7 +106,8 @@ end
 # Residual tolerances
 # ============================================================================
 # The base-year solution uses this year's running costs only, while the model also discounts
-# the running costs of later years. The gap in the base year is about 0.03%.
+# the running costs of later years. The gap in the base year is about 0.03% of machine cost;
+# fuels on the steep part of the technology choice, such as diesel, move up to about 0.5%.
 function set_residual_tolerances!(tolerances, rtolerances)
   for (es,d) in service_es_d
     rtolerances[vESK_es_d[es,d,tBase]] = 1e-3
@@ -126,17 +141,23 @@ function define_equations()
     qES_es_d[es=service, d=user, t=t1:T; (es,d) in service_es_d],
     qES_es_d[es,d,t] == qES2qProd_es_d[es,d,t] * qProd[:energy,linked_industry[d],t]
 
+    # Energy price before tax and tax per PJ, split as the CGE purchaser price of the linked product.
     pEBase_es_e_d[es=service, e=energy, d=user, t=t1:T; (es,e,d) in linked_es_e_d],
     pEBase_es_e_d[es,e,d,t] ==
-      pEBase2pPurchaser_es_e_d[es,e,d,t] * pPurchaserUse_p_u[linked_product[e],linked_industry[d],t]
+      pE2pPurchaser_es_e_d[es,e,d,t] * price_before_tax(linked_product[e], linked_industry[d], t)
+
+    tqE_es_e_d[es=service, e=energy, d=user, t=t1:T; (es,e,d) in linked_es_e_d],
+    tqE_es_e_d[es,e,d,t] == pE2pPurchaser_es_e_d[es,e,d,t] * (
+      pPurchaserUse_p_u[linked_product[e],linked_industry[d],t]
+      - price_before_tax(linked_product[e], linked_industry[d], t))
 
     pTK_d[d=user, t=t1:T],
     pTK_d[d,t] == pTK2pI_d[d,t] * pI_k[linked_capital,t]
 
-    # Fuels of the energy services as CGE products. The value equals their fuel cost before tax.
+    # Fuels of the energy services as CGE products. The value equals their fuel cost.
     qMEnergyTech_p_i[p=product, i=linked_cge_industry, t=t1:T; (p,i) in service_product_p_i],
     qMEnergyTech_p_i[p,i,t] == sum(
-      qESE_es_e_d[es,e,d,t] * pEBase2pPurchaser_es_e_d[es,e,d,t]
+      qESE_es_e_d[es,e,d,t] * pE2pPurchaser_es_e_d[es,e,d,t]
       for (es,e,d) in linked_es_e_d if linked_product[e] == p && linked_industry[d] == i)
 
     # The rest of the energy input is a fixed share of the energy leaf.
@@ -149,6 +170,7 @@ function define_equations()
 
     # Product shares follow from the fuels of the energy services and the fixed shares of the rest.
     # Replaces the CES shares in EnergyMarkets.
+    # Not in the base year, where the data set the shares (see the calibration).
     rIntermediateProductShare[p=product, m=[:energy], i=linked_cge_industry, t=t1:T; (p,i) in energy_product_p_i && t != tBase] :: Override,
     rIntermediateProductShare[p,m,i,t] * qM_m_i[m,i,t] == rRestShare_p_i[p,i,t] * qMRest_i[i,t] + service_input(p, i, t)
 
@@ -179,8 +201,6 @@ function define_calibration(base=define_equations())
   @endo_exo_swap! block begin
     qES2qProd_es_d[es=service, d=user, t=t1; (es,d) in service_es_d],
       qES_es_d[es=service, d=user, t=t1; (es,d) in service_es_d]
-    pEBase2pPurchaser_es_e_d[es=service, e=energy, d=user, t=t1; (es,e,d) in linked_es_e_d],
-      pEBase_es_e_d[es=service, e=energy, d=user, t=t1; (es,e,d) in linked_es_e_d]
     pTK2pI_d[d=user, t=t1], pTK_d[d=user, t=t1]
   end
   # Same swaps as in Intermediates and Capital, so the overrides replace their equations in t1 too.
@@ -190,8 +210,15 @@ function define_calibration(base=define_equations())
       qProd[linked_capital,i,t1], pProd[linked_capital,i,t1]
     end
   end
-
   return block + @block model begin
+    # The price data set the energy price per unit of the CGE purchaser price in the base year.
+    pE2pPurchaser_es_e_d[es=service, e=energy, d=user, t=t1; (es,e,d) in linked_es_e_d],
+    pEMarg_es_e_d[es,e,d,t] == pE2pPurchaser_es_e_d[es,e,d,t] * pPurchaserUse_p_u[linked_product[e],linked_industry[d],t]
+
+    # The data set the product shares in the base year, so the shares of the rest follow from them.
+    rRestShare_p_i[p=product, i=linked_cge_industry, t=t1; (p,i) in energy_product_p_i],
+    rIntermediateProductShare[p,:energy,i,t] * qM_m_i[:energy,i,t] == rRestShare_p_i[p,i,t] * qMRest_i[i,t] + service_input(p, i, t)
+
     # The energy leaf price is 1 in the base year, as for all leaves, so the leaf equals fuel
     # purchases plus machine cost. That sets the rest of the energy input per unit of the leaf.
     uFuelRest_i[i=linked_cge_industry, t=t1],
@@ -200,10 +227,6 @@ function define_calibration(base=define_equations())
     # Machine stock installed the year before the base year.
     qKEnergyTech_k_i[k=[linked_capital], i=linked_cge_industry, t=t1-1],
     qKEnergyTech_k_i[k,i,t] * pK_k_i[k,i,t+1] == fq * machine_cost(i, t+1)
-
-    # The data set the product shares in the base year, so the shares of the rest follow from them.
-    rRestShare_p_i[p=product, i=linked_cge_industry, t=t1; (p,i) in energy_product_p_i],
-    rIntermediateProductShare[p,:energy,i,t] * qM_m_i[:energy,i,t] == rRestShare_p_i[p,i,t] * qMRest_i[i,t] + service_input(p, i, t)
   end
 end
 

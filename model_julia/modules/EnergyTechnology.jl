@@ -142,7 +142,9 @@ function set_starting_values!(start_values)
     potential = Dict(l => value(rTPotential_l_es_d[l,es,d,year]) for l in techs)
     for e in energy
       (es,e,d) in energy_es_e_d || continue
-      start_values[pEMarg_es_e_d[es,e,d,year]] = value(pEBase_es_e_d[es,e,d,year]) + value(tqE_es_e_d[es,e,d,year])
+      # Keep a marginal price that is already given (the link moves the base-year price data there).
+      isnothing(start_values[pEMarg_es_e_d[es,e,d,year]]) &&
+        (start_values[pEMarg_es_e_d[es,e,d,year]] = value(pEBase_es_e_d[es,e,d,year]) + value(tqE_es_e_d[es,e,d,year]))
     end
     energy_cost = Dict(
       l => sum(value(uTE_l_es_e_d[l,es,e,d,year]) * value(pEMarg_es_e_d[es,e,d,year]) for e in inputs(l, es, d))
