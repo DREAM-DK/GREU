@@ -115,8 +115,14 @@ end
 function define_calibration(base=define_equations())
   block = copy(base)
 
+  # One pair at a time, so each intermediate quantity is matched with its own equation.
+  for (m, i) in intermediate_m_i
+    @endo_exo_swap! block begin
+      qProd[m,i,t1], qM_m_i[m,i,t1]
+    end
+  end
+
   @endo_exo_swap! block begin
-    qProd[intermediate_type,:,t1], qM_m_i[:,:,t1]
     rIntermediateProductShare[:,:,:,t1], qM_p_m_i[:,:,:,t1]
   end
 
