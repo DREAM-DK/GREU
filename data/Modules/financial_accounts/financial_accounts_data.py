@@ -78,6 +78,7 @@ def process_financial_data(df, na_items):
               .replace({"sector": {"S11": "NonFinCorp", "S12": "FinCorp", "S13": "Gov", "S14": "Hh", "S15": "Hh", "S2": "RoW"},"finpos": {"ASS": "as", "LIAB": "li"}})              .groupby(["sector", "finpos", "year"], as_index=False).agg({"level": "sum"}))
     
     return (result.pivot(index=["sector", "year"], columns="finpos", values="level")
+            .reindex(columns=["as", "li"]).fillna(0)
             .assign(level=lambda x: x["as"] - x["li"]).reset_index().rename(columns={'year': 't'})
             .assign(t=lambda x: x['t'].astype(str))[['sector', 't', 'level']])
 
@@ -105,7 +106,6 @@ financial_assets = process_financial_data_minus_F11(data_financial_accounts, ['F
 
 # Equity instruments = F5 Equity and investment fund shares/units
 equity_instruments = process_financial_data(data_financial_accounts, ['F5'])
-
 # Calculate RoW as residual to ensure data sums to zero across all sectors
 # First, remove any existing RoW data (if it exists from S2 mapping)
 financial_assets = financial_assets[financial_assets['sector'] != 'RoW'].copy()
