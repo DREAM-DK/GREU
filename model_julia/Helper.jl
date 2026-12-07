@@ -29,7 +29,7 @@ function static_calibration(data, base_block)
   set_starting_values!(start_values, loaded_modules)
   fill_missing_t1_exogenous_start_values!(static_calibration_block, exogenous_values, start_values)
 
-  @log_time static_solution = solve(static_calibration_block, exogenous_values; start_values, replace_nothing=1.0)
+  @log_time static_solution = solve(static_calibration_block, exogenous_values; start_values, replace_nothing=1.0, presolve_diagnostics=true)
   return static_solution, static_calibrated_parameters
 end
 

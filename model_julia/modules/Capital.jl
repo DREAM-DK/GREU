@@ -51,6 +51,7 @@ const CapitalTag = Tag(:Capital)
   qI_k_i[(k,i,t)=qK_k_i], "Capital flow by type and industry."
   qI_k[k=capital_type, t=t], "Investment by capital type."
   qI_p_k[p=product, k=capital_type, t=t; (p,k) in investment_product_k && (p,t) in keys(qI_p)], "Investment by product and capital type."
+  qIEnergyTech_k_i[(k,i,t)=qK_k_i] :: ForecastZero, "Investment in energy-technology machinery by type and industry. Zero unless EnergyTechnologyLink sets it."
 end
 
 @variables model :: (CapitalTag, InflationAdjusted) begin
@@ -99,6 +100,7 @@ function set_starting_values!(start_values)
   start_values[ntK_k_i] .= 0 # Calibrated in Taxes module
   start_values[pKAdjCost_k_i] .= 0 # Can be endogenized in CapitalAdjustmentCosts
   start_values[pInvestmentShock_k_i] .= 0
+  start_values[qIEnergyTech_k_i] .= 0
   return nothing
 end
 
@@ -119,7 +121,7 @@ function define_equations()
 
     # Capital accumulation
     qI_k_i[k=capital_type, i=industry, t=t1:T],
-    qI_k_i[k,i,t] == qK_k_i[k,i,t] - (1 - rKDepr_k_i[k,i,t]) * qK_k_i[k,i,t-1]/fq
+    qI_k_i[k,i,t] == qK_k_i[k,i,t] - (1 - rKDepr_k_i[k,i,t]) * qK_k_i[k,i,t-1]/fq + qIEnergyTech_k_i[k,i,t]
 
     qI_k[k=capital_type, t=t1:T], qI_k[k,t] == ∑(qI_k_i[k,i,t] for i in industry)
 
