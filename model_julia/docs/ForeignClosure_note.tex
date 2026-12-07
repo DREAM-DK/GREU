@@ -1,0 +1,610 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage[round]{natbib}
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{compat=1.18}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black]{hyperref}
+
+\definecolor{cOut}{HTML}{0072B2}
+\definecolor{cEmp}{HTML}{D55E00}
+\definecolor{cEff}{HTML}{009E73}
+\definecolor{cCap}{HTML}{CC79A7}
+
+\newcommand{\h}[1]{\hat{#1}}
+\setlength{\parskip}{0.4em}
+
+\title{Heterogeneous labour-productivity shocks\\ in a multi-industry CGE model:\\
+why output moves in parallel under the ForeignClosure}
+\author{}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-3em}
+
+\section{The question}
+
+The model is a computable general equilibrium (CGE) model of a small open economy with 63
+industries. Domestic and foreign goods are imperfect substitutes \citep{Armington1969}: the
+export elasticity is 5 and the import elasticity is 2. All substitution elasticities in domestic
+demand are below one. The wage adjusts so that employment is unchanged in total. The model is
+run under two closures:
+\begin{itemize}
+\item \emph{Standard closure.} Foreign prices and the interest rate are exogenous, and the
+consumer price index is endogenous.
+\item \emph{ForeignClosure.} Import prices and the prices of the foreign goods that exports
+compete with follow the domestic price of the same industry. Exports of each industry follow
+domestic imports of that industry's good. The consumer price index is exogenous and the
+interest rate is endogenous. The closure is meant to mimic a large closed economy, or a world in
+which the trading partners receive the same shocks.
+\end{itemize}
+Every industry receives a labour-productivity shock, and the shocks differ widely in size.
+Table~\ref{tab:findings} lists what the model shows. Prices behave alike in the two
+closures, but quantities do not. The puzzling result is that output rises by nearly the same
+percentage in all industries under the ForeignClosure.
+
+\begin{table}[ht]
+\centering
+\caption{Model results by closure, plotted against the size of the industry's own shock}
+\label{tab:findings}
+\begin{tabular}{@{}p{3.3cm}p{5.3cm}p{6.2cm}@{}}
+\toprule
+ & Standard closure & ForeignClosure \\
+\midrule
+Price & Rises for small shocks, falls for large shocks & Almost as in the standard closure \\
+Output & Only weakly related to the shock & Rises by nearly the same percentage in all industries \\
+Employment (heads) & Only weakly related to the shock & Close to a falling straight line \\
+Efficiency labour & & Close to a rising straight line \\
+Capital & & Close to a falling straight line \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The explanation in brief.}
+Under the ForeignClosure an industry cannot gain or lose market share against foreign
+suppliers, at home or abroad, so its output is tied to the domestic use of its own good.
+Domestic use responds to relative prices with elasticities below one, and relative prices move
+by much less than the shocks. Output therefore grows at almost the same rate in all
+industries, close to the average shock. Differences between industries then show up in
+inputs: an industry with a large shock needs fewer workers to deliver the common output
+increase, and an industry with a small shock needs more. This is the mechanism of unbalanced
+growth described by \citet{Baumol1967}. Under the standard closure the elastic foreign demand
+lets industries with falling prices expand, and this expansion offsets the labour saving.
+
+The note rests on the verbal description of the model, not on its equations.
+Section~\ref{sec:model} derives the results in a stylised version of the model,
+Section~\ref{sec:toy} reproduces them numerically, Section~\ref{sec:lit} relates them to the
+literature, and Section~\ref{sec:checks} lists checks that can be run in the full model.
+
+\section{A stylised version of the model}
+\label{sec:model}
+
+\subsection{Notation}
+
+A hat denotes a relative change, $\h z = d\log z$. Industry $j$ produces gross output $Y_j$
+with constant returns to scale from materials and value added, and value added from capital
+$K_j$ and labour in efficiency units $E_j = A_j L_j$, where $L_j$ is employment in heads. The
+shock is $a_j = \h A_j$. Firms are price takers. The wage $w$ is common to all industries and
+$u$ is the user cost of capital. The cost shares of gross output are $s_{Lj}$ for labour,
+$s_{Kj}$ for capital and $\omega_{ji}$ for materials from industry $i$; they sum to one.
+$s_{Vj} = s_{Lj} + s_{Kj}$ is the value-added share, and $\alpha_{Lj} = s_{Lj}/s_{Vj}$ and
+$\alpha_{Kj} = 1 - \alpha_{Lj}$ are the shares of labour and capital in value added. Three
+elasticities matter in industry $j$: $\sigma$ between capital and efficiency labour,
+$\sigma^Y$ between value added and materials, and $\eta_j$, the price elasticity of domestic
+demand for good $j$. The last is a sales-weighted average of the substitution elasticities
+that good $j$ meets in consumption, investment and intermediate use. All three are below one.
+Finally, $x_j$ is the export share of output and $m_j$ the import share of domestic use.
+
+\subsection{Prices are determined by costs}
+
+With constant returns and price-taking firms, the price equals unit cost:
+\begin{equation}
+\h p_j = s_{Lj}(\h w - a_j) + s_{Kj}\h u + \sum_i \omega_{ji}\,\h q_i ,
+\qquad \h q_i = (1-m_i)\,\h p_i + m_i\,\h p^F_i ,
+\label{eq:price}
+\end{equation}
+where $q_i$ is the price of the composite of domestic and imported good $i$ and $p^F_i$ the
+foreign price. Under the ForeignClosure $\h p^F_i = \h p_i$, so $\h q_i = \h p_i$. Let
+$\Omega = [\omega_{ji}]$ and $\Psi = (I-\Omega)^{-1}$, the Leontief inverse. Solving
+\eqref{eq:price} gives
+\begin{equation}
+\h p_j = \h u + \Lambda_j(\h w - \h u) - \tilde a_j ,
+\qquad \Lambda_j = \sum_i \Psi_{ji}s_{Li}, \qquad \tilde a_j = \sum_i \Psi_{ji}s_{Li}a_i .
+\label{eq:pricefc}
+\end{equation}
+$\Lambda_j$ is the labour content of good $j$ along its whole supply chain, and $\tilde a_j$ is
+the productivity gain embodied in the good along the same chain. No demand-side variable
+appears in \eqref{eq:pricefc}. Demand affects prices only through the two economy-wide factor
+prices $\h w$ and $\h u$. This is the non-substitution theorem
+\citep{Samuelson1951,Mirrlees1969}.
+
+Because foreign prices follow domestic prices under the ForeignClosure, foreign prices no
+longer anchor the price level, and the exogenous consumer price index takes over that role.
+Because exports follow imports, the trade balance no longer absorbs differences between saving
+and investment, and the interest rate takes over that role. If the user cost is
+unchanged, \eqref{eq:pricefc} can be written $\h p_j = \Lambda_j(\h w - \tilde a_j/\Lambda_j)$.
+The ratio $\tilde a_j/\Lambda_j$ is a weighted average of the shocks along the supply chain of
+good $j$, in which the industry's own shock has the largest weight. The wage rises by an
+economy-wide average of these gains. Prices therefore rise in industries with below-average
+shocks and fall in industries with above-average shocks, as the model shows. The effect of an
+industry's own shock on its own price is $-\Psi_{jj}s_{Lj}a_j \approx -s_{Lj}a_j$. Labour costs
+are typically 20--40 per cent of gross output, so relative prices move by only about a third
+of the shocks.
+
+Under the standard closure $\h p^F_i = 0$ and the same derivation gives
+$\h p = \Psi^M[\,s_L\circ(\h w\mathbf{1} - a) + s_K\h u\,]$ with
+$\Psi^M = (I - \Omega(I-M))^{-1}$ and $M = \mathrm{diag}(m)$. The pattern across industries is
+the same, and the two closures can differ only through $\h w$ and $\h u$ and through the import
+content of materials. These differences are small. With an export elasticity of 5, domestic
+prices cannot move far from foreign prices on average, so the price level is anchored in the
+standard closure as well. This explains why the price effects are nearly identical. The
+argument does require that the interest rate, which is endogenous under the ForeignClosure,
+moves little there; a large change would shift prices in proportion to each industry's
+capital content.
+
+\subsection{Factor demand in an industry}
+
+Cost minimisation in the value-added nest gives, with $\h v_j$ the change in value added,
+\begin{align}
+\h E_j &= \h v_j - \sigma\alpha_{Kj}(\h w - a_j - \h u), \label{eq:E}\\
+\h K_j &= \h v_j + \sigma\alpha_{Lj}(\h w - a_j - \h u), \label{eq:K}\\
+\h L_j &= \h E_j - a_j . \label{eq:L}
+\end{align}
+The shock makes efficiency labour cheaper relative to capital. The industry substitutes
+towards efficiency labour and away from capital, but because $\sigma<1$ the use of efficiency
+labour rises by less than the shock, so heads fall for given value added. Value added follows
+output except for substitution against materials:
+$\h v_j = \h y_j - \sigma^Y(\h p^V_j - \h p_j)$, where
+$\h p^V_j = \alpha_{Lj}(\h w - a_j) + \alpha_{Kj}\h u$ is the price of value added.
+
+\subsection{Output under the ForeignClosure}
+\label{sec:output}
+
+Output is sold at home or exported, $Y_j = D_j + X_j$. The split of the domestic use $Q_j$ of
+good $j$ between domestic deliveries $D_j$ and imports $M_j$ depends only on the relative
+price $p_j/p^F_j$. The ForeignClosure keeps this relative price fixed, so
+$\h D_j = \h M_j = \h Q_j$. It also sets $\h X_j = \h M_j$. Hence
+\begin{equation}
+\h y_j = \h Q_j .
+\label{eq:yQ}
+\end{equation}
+Both trade elasticities are switched off, and the economy behaves as if it were closed: each
+industry's output moves one for one with the domestic use of its good.
+
+Good $j$ is used by other industries and by final demand (consumption, investment and
+government). Let $b_{ji}$ be the share of the use of good $j$ that goes to industry $i$ and
+$\phi_{jd}$ the share that goes to final demand category $d$, so that
+$\sum_i b_{ji} + \sum_d \phi_{jd} = 1$. Then
+\begin{equation}
+\h y_j = \sum_i b_{ji}\,\h y_i + \sum_d \phi_{jd}\,\h F_d - \eta_j(\h p_j - \h P_j),
+\label{eq:demand}
+\end{equation}
+where $F_d$ is the volume of final demand category $d$ and $P_j$ is an average of the prices of
+the goods that good $j$ competes with. If the last term were zero and all categories of final
+demand grew at a common rate $g$, the solution of \eqref{eq:demand} would be $\h y_j = g$ for
+every $j$, because the weights sum to one. Uniform output growth is thus the natural outcome,
+and only the substitution term makes industries deviate from it. With \eqref{eq:pricefc}, the
+deviation is approximately
+\begin{equation}
+\h y_j \approx g + \eta_j s_{Lj}\,(a_j - \bar a) ,
+\label{eq:yslope}
+\end{equation}
+where $\bar a$ is an average shock. Three things keep the coefficient $\eta_j s_{Lj}$ small.
+The elasticity $\eta_j$ is below one. The price moves by only the fraction $s_{Lj}$ of the
+shock. And a large part of each industry's sales goes to users that take inputs in nearly
+fixed proportions, such as other industries and the government, which pulls $\eta_j$ towards
+zero. With $\eta_j = 0.35$ and $s_{Lj} = 0.3$ the coefficient is about 0.1: a shock that is 10
+percentage points larger raises output by only 1 percentage point more.
+
+The common growth rate $g$ is close to the employment-weighted average of the shocks. Total
+effective labour rises by that average at unchanged employment, and if the real user cost of
+capital is unchanged, capital and output grow in step with effective labour. This is the
+result of \citet{Hulten1978} with capital allowed to adjust.
+
+Uniform growth of final demand is an assumption in \eqref{eq:demand}, not a result. It holds
+if consumption is homothetic and if investment and government consumption grow in line with
+the economy. Industries that sell mainly to a final demand category that grows at a different
+rate will deviate.
+
+\subsection{Employment, efficiency labour and capital under the ForeignClosure}
+
+Inserting \eqref{eq:yslope} and the expression for value added in
+\eqref{eq:E}--\eqref{eq:L} gives the effect of an industry's own shock on each variable,
+shown in Table~\ref{tab:slopes}. The term $e_j$ in the table is a weighted average of the
+three elasticities, because the weights $\alpha_{Kj}$, $\alpha_{Lj}(1-s_{Vj})$ and $s_{Lj}$ sum
+to one. It is a version of the Hicks--Marshall rule of derived demand.
+
+\begin{table}[ht]
+\centering
+\caption{Effect of the industry's own shock $a_j$, with
+$e_j = \alpha_{Kj}\sigma + \alpha_{Lj}(1-s_{Vj})\sigma^Y + s_{Lj}\eta_j$}
+\label{tab:slopes}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Variable & Slope with respect to $a_j$ & Sign with elasticities below one \\
+\midrule
+Price & $-s_{Lj}$ & Negative \\
+Output & $s_{Lj}\eta_j$ & Positive but small \\
+Efficiency labour & $e_j$ & Positive, below one \\
+Employment (heads) & $-(1-e_j)$ & Negative \\
+Capital & $-\alpha_{Lj}\,[\sigma - s_{Vj}\eta_j - (1-s_{Vj})\sigma^Y]$ & Negative if
+$\sigma > s_{Vj}\eta_j + (1-s_{Vj})\sigma^Y$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+These slopes match all three patterns in the model. Labour in efficiency units rises with the
+shock, but less than one for one, because $e_j$ is an average of elasticities below one.
+Employment in heads falls with the shock with slope $-(1-e_j)$. With $e_j$ around 0.4, as in
+the example in Section~\ref{sec:toy}, a shock that is 10 percentage points larger lowers
+employment by 6 per cent more. Capital falls with the shock when substitution between capital
+and labour is stronger than the pull from higher output. The falling line for capital in the
+model indicates that this condition holds there.
+
+The points lie close to straight lines because output growth is nearly common and because the
+slopes depend only on cost shares and elasticities, which vary moderately across industries.
+The line for employment crosses zero close to the employment-weighted average shock, since
+total employment is unchanged. Industries with below-average shocks therefore gain workers,
+and industries with above-average shocks lose them.
+
+Two relations hold exactly, whatever happens to output:
+\begin{equation}
+\h L_j - \h E_j = -a_j , \qquad \h E_j - \h K_j = \sigma\,(a_j - \h w + \h u).
+\label{eq:exact}
+\end{equation}
+The gap between efficiency labour and capital therefore rises with the shock with slope
+$\sigma$. An endogenous interest rate changes $\h u$, which shifts the lines for capital and
+labour up or down but leaves their slopes unchanged, as long as the change in the user cost
+is similar across industries.
+
+\subsection{The standard closure}
+
+Under the standard closure the demand for an industry's output also responds through trade.
+The total price elasticity of demand becomes
+\begin{equation}
+\varepsilon_j = 5x_j + (1-x_j)\,[\,2m_j + (1-m_j)\eta_j\,],
+\label{eq:eps}
+\end{equation}
+and the slopes in Table~\ref{tab:slopes} apply with $\varepsilon_j$ in place of $\eta_j$. For
+an industry that does not trade, $\varepsilon_j = \eta_j$ and nothing changes. For an industry
+with $x_j = 0.5$ and $m_j = 0.3$, $\varepsilon_j$ is about 3. The output slope
+$s_{Lj}\varepsilon_j$ then ranges from about 0.1 in sheltered industries to about 1 in
+export industries, and the employment slope $-(1-e_j)$ ranges from clearly negative to zero
+or positive, because $e_j$ can exceed one when demand is elastic. The price fall brings in
+enough new sales to offset the labour saving.
+
+The effect on output and employment thus depends on the product of the price change and the
+industry's exposure to trade, not on the shock alone. Trade shares and labour shares differ
+greatly between industries, and this is why the relation between shock and quantity is weak
+under the standard closure. The ForeignClosure removes the dispersion by giving all
+industries the same low demand elasticity.
+
+\section{Numerical illustration}
+\label{sec:toy}
+
+The file \texttt{toy\_model.jl} contains a small non-linear model with the structure of
+Section~\ref{sec:model}: 63 industries with randomly drawn cost shares, input-output
+coefficients and trade shares, where about 40 per cent of the industries are sheltered with
+trade shares below 5 per cent. The elasticities are $\sigma = 0.5$, $\sigma^Y = 0.3$, 0.2 between
+materials, 0.5 in final demand, 2 for imports and 5 for exports. Consumption and investment
+use the same bundle of goods, and the real user cost of capital is held fixed in both
+closures, so the model does not capture the endogenous interest rate of the full model. The
+shocks are drawn uniformly between 0 and 25 per cent, independently of all industry
+characteristics.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 1, horizontal sep=1.1cm},
+  width=0.5\textwidth, height=7.2cm,
+  xmin=0, xmax=25, ymin=-10, ymax=27,
+  xlabel={Productivity shock $a_j$ (per cent)},
+  tick label style={font=\small}, label style={font=\small}, title style={font=\small},
+  grid=major, grid style={gray!20},
+  legend style={font=\small, draw=none, /tikz/every even column/.append style={column sep=0.6em}}]
+\nextgroupplot[title={ForeignClosure}, ylabel={Change (per cent)},
+  legend to name=leg, legend columns=4]
+\addplot[only marks, mark=*, mark size=1.3pt, cOut] table[x=a, y=yFC]{toy_results.dat};
+\addlegendentry{Output}
+\addplot[only marks, mark=square*, mark size=1.3pt, cEmp] table[x=a, y=LFC]{toy_results.dat};
+\addlegendentry{Employment (heads)}
+\addplot[only marks, mark=triangle*, mark size=1.7pt, cEff] table[x=a, y=EFC]{toy_results.dat};
+\addlegendentry{Efficiency labour}
+\addplot[only marks, mark=diamond*, mark size=1.7pt, cCap] table[x=a, y=KFC]{toy_results.dat};
+\addlegendentry{Capital}
+\nextgroupplot[title={Standard closure}]
+\addplot[only marks, mark=*, mark size=1.3pt, cOut] table[x=a, y=ySOE]{toy_results.dat};
+\addplot[only marks, mark=square*, mark size=1.3pt, cEmp] table[x=a, y=LSOE]{toy_results.dat};
+\addplot[only marks, mark=triangle*, mark size=1.7pt, cEff] table[x=a, y=ESOE]{toy_results.dat};
+\addplot[only marks, mark=diamond*, mark size=1.7pt, cCap] table[x=a, y=KSOE]{toy_results.dat};
+\end{groupplot}
+\end{tikzpicture}
+
+\ref{leg}
+\caption{Stylised model: change in each industry against the industry's own shock.
+Changes are 100 times the log change.}
+\label{fig:toy}
+\end{figure}
+
+Figure~\ref{fig:toy} shows the result. Under the ForeignClosure the picture is the one
+described in Table~\ref{tab:findings}. Output rises by between 10.5 and 13.8 per cent in every
+industry although the shocks range from 0 to 25 per cent, and employment, efficiency labour
+and capital lie on lines. The wage and final demand both rise by 12.0 per cent,
+against an employment-weighted average shock of 12.1 per cent, and the employment line crosses
+zero at a shock of 12.0 per cent. Under the standard closure output changes range from $-1.7$
+to $23.1$ per cent and the points form clouds.
+
+\begin{table}[ht]
+\centering
+\caption{Stylised model: slope from a regression of the change on the industry's own shock
+($R^2$ in parentheses), and the average slope predicted by Table~\ref{tab:slopes}}
+\label{tab:toy}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{ForeignClosure} & \multicolumn{4}{c}{Standard closure} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-7}
+ & & & & & \multicolumn{2}{c}{Exposed} \\
+\cmidrule(l){6-7}
+ & Simulated & Predicted & All & Sheltered & Simulated & Predicted \\
+\midrule
+Price & $-0.32$ (0.89) & & $-0.31$ (0.88) & & & \\
+Output & $\phantom{-}0.10$ (0.86) & $\phantom{-}0.10$ & $\phantom{-}0.38$ (0.56) &
+  $\phantom{-}0.15$ (0.90) & $\phantom{-}0.61$ (0.76) & $\phantom{-}0.64$ \\
+Employment (heads) & $-0.62$ (1.00) & $-0.62$ & $-0.34$ (0.54) & $-0.57$ (1.00) &
+  $-0.11$ (0.11) & $-0.08$ \\
+Efficiency labour & $\phantom{-}0.38$ (0.99) & $\phantom{-}0.38$ & $\phantom{-}0.66$ (0.82) &
+  $\phantom{-}0.43$ & $\phantom{-}0.89$ & $\phantom{-}0.92$ \\
+Capital & $-0.12$ (0.94) & $-0.12$ & $\phantom{-}0.16$ (0.21) & $-0.07$ & $\phantom{-}0.39$ &
+  $\phantom{-}0.42$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:toy} compares the simulated slopes with the formulas. Under the ForeignClosure
+they agree to two decimals, and the two relations in \eqref{eq:exact} hold to machine
+precision in both closures. Under the standard closure the sheltered industries stay close to
+the ForeignClosure lines, while in the trade-exposed industries employment is almost unrelated
+to the shock ($R^2 = 0.11$) and capital rises with the shock. The price changes in the two
+closures have a correlation above 0.99 across industries. The main difference is that the
+consumer price index falls by 1.5 per cent under the standard closure, because domestic goods
+must become cheaper relative to foreign goods to sell the additional output.
+
+Two further runs support the role of the domestic elasticities. When all domestic demand is
+in fixed proportions, output rises by the same 12.0 per cent in every industry under the
+ForeignClosure. When the elasticity in final demand is raised from 0.5 to 0.9, the output
+slope rises from 0.10 to 0.14. Two other random draws of the economy give the same picture.
+
+The stylised model does not reproduce one feature fully. Under the standard closure the
+relation between the shock and the quantities is much noisier than under the ForeignClosure,
+but it is not absent: $R^2$ is 0.56 for output and 0.54 for employment. How weak the relation
+becomes depends on how much trade shares and labour shares differ across industries, and the
+random economy used here may have less of this variation than the data of the full model.
+
+\section{Related literature}
+\label{sec:lit}
+
+\paragraph{Unbalanced growth.}
+The ForeignClosure result is the many-industry version of \citet{Baumol1967}. In his model
+labour is the only input and productivity grows in a progressive sector only. If the
+proportions of real output are to stay constant, labour must move steadily from the
+progressive to the stagnant sector, and the relative price of the stagnant sector rises.
+\citet{BaumolBlackmanWolff1985} find for the United States that the shares of real output
+stayed fairly constant while employment and nominal expenditure shifted towards the stagnant
+sectors. \citet{NgaiPissarides2007}
+show in a multi-sector growth model that employment moves towards sectors with low
+productivity growth precisely when the elasticity of substitution between goods is below one,
+and \citet{AcemogluGuerrieri2008} obtain related results from differences in capital
+intensity. \citet{HerrendorfRogersonValentinyi2014} survey this literature.
+\citet{Oulton2001} adds that many slow-growing industries sell to other industries and not to
+final demand, in which case the shift of resources towards them need not lower aggregate
+growth.
+
+\paragraph{The role of the demand elasticity and of openness.}
+\citet{Nordhaus2008} tests Baumol's hypotheses on US industry data for 1948--2001. Differences
+in productivity growth are passed almost fully into relative prices, and industries with
+faster productivity growth have slower growth in hours and employment. Within manufacturing
+the sign is reversed, which he suggests is due to openness making the demand for domestic
+production more price elastic. This is the difference between the two closures.
+\citet{Bessen2019} shows for individual industries that labour-saving technology raises the
+industry's employment when demand is sufficiently elastic and lowers it when demand is
+inelastic. \citet{Matsuyama2009} makes the point that the closed-economy prediction, according
+to which faster productivity growth shrinks a sector's employment, applies to the world as a
+whole and not to a single trading country, where faster productivity growth can raise the
+sector's employment. \citet{UyYiZhang2013} quantify this for South Korea. The price pattern
+under the standard closure, where the wage follows average productivity and industries with
+low productivity growth become more expensive, is that of \citet{Balassa1964} and
+\citet{Samuelson1964}.
+
+\paragraph{Prices independent of demand.}
+The result that prices depend only on technology and factor prices is the non-substitution
+theorem of \citet{Samuelson1951}, extended to capital goods and a given interest rate by
+\citet{Mirrlees1969}. The method of relative changes used in Section~\ref{sec:model} follows
+\citet{Jones1965}.
+
+\paragraph{Production networks.}
+\citet{Hulten1978} shows that the first-order effect of industry productivity shocks on
+aggregate output is a weighted sum of the shocks. \citet{AcemogluEtAl2012} and
+\citet{CarvalhoTahbazSalehi2019} analyse how input-output linkages propagate shocks, and
+\citet{BaqaeeFarhi2019} go beyond the first order. With elasticities below one the sales
+shares of slow-growing sectors rise over time, which they link to Baumol's cost disease.
+\citet{Atalay2017}
+estimates strong complementarity between intermediate inputs. For open economies,
+\citet{BaqaeeFarhi2024} give the corresponding results, and \citet{AndradeEtAl2023} compare
+domestic and global sectoral shocks. They note that a global shock leaves the relative price
+of domestic and foreign inputs unchanged when linkages are symmetric, which is the assumption
+that the ForeignClosure imposes.
+
+\paragraph{Closures.}
+That results in CGE models depend on the closure goes back to \citet{Sen1963}; see also
+\citet{DewatripontMichel1987}. \citet{SchreiberMartenWolverton2024} relax the small-country
+assumption in single-country models with export demand and import supply curves calibrated to
+a global model. The ForeignClosure takes a different route: it does not make foreign demand
+less elastic but lets the rest of the world replicate the domestic economy. A published
+description of this exact closure was not found in the search for this note.
+
+\paragraph{Automation.}
+\citet{AghionJonesJones2019} apply Baumol's argument to artificial intelligence: when tasks
+are complements, growth is held back by the tasks that are hard to improve.
+\citet{Acemoglu2025} uses Hulten's theorem to translate task-level
+productivity gains into aggregate effects.
+
+\section{Checks in the full model and caveats}
+\label{sec:checks}
+
+The explanation can be tested in the full model:
+\begin{enumerate}
+\item Plot $\h E_j - \h K_j$ against the shock. By \eqref{eq:exact} the slope equals the
+elasticity of substitution between capital and labour in both closures, if capital and labour
+are in the same nest.
+\item Under the ForeignClosure, plot the output change against the price change. The slope is
+minus the domestic demand elasticity and should be well below one in absolute value.
+\item Lower the domestic substitution elasticities towards zero. Output growth should become
+uniform under the ForeignClosure. Raising them should spread it out.
+\item Under the standard closure, split the industries by trade exposure. Industries with
+small export and import shares should lie close to the ForeignClosure lines. Lowering the trade
+elasticities should move the other industries towards them.
+\item Check that the employment line crosses zero near the employment-weighted average shock.
+\end{enumerate}
+
+Four features of the full model can make industries deviate from the lines under the
+ForeignClosure. First, consumption with income elasticities different from one makes final
+demand grow at different rates across goods. Second, government consumption or investment
+that does not grow in line with the economy moves the industries that mainly supply them,
+such as public services and construction. Third, a change in the interest rate affects the
+user cost differently for capital with different depreciation rates. Fourth, several types of
+capital in different nests give other slopes for capital than in Table~\ref{tab:slopes}. In
+addition, the ForeignClosure is not literally a closed economy: the trade balance is free to
+change, which affects incomes.
+
+\begin{thebibliography}{99}
+\setlength{\itemsep}{0.2em}
+
+\bibitem[Acemoglu(2025)]{Acemoglu2025}
+Acemoglu, D. (2025). The simple macroeconomics of AI. \emph{Economic Policy}, 40(121), 13--58.
+
+\bibitem[Acemoglu et~al.(2012)]{AcemogluEtAl2012}
+Acemoglu, D., Carvalho, V. M., Ozdaglar, A., and Tahbaz-Salehi, A. (2012). The network origins
+of aggregate fluctuations. \emph{Econometrica}, 80(5), 1977--2016.
+
+\bibitem[Acemoglu and Guerrieri(2008)]{AcemogluGuerrieri2008}
+Acemoglu, D. and Guerrieri, V. (2008). Capital deepening and nonbalanced economic growth.
+\emph{Journal of Political Economy}, 116(3), 467--498.
+
+\bibitem[Aghion et~al.(2019)]{AghionJonesJones2019}
+Aghion, P., Jones, B. F., and Jones, C. I. (2019). Artificial intelligence and economic growth.
+In A. Agrawal, J. Gans, and A. Goldfarb (eds.), \emph{The Economics of Artificial
+Intelligence: An Agenda}, 237--282. University of Chicago Press.
+
+\bibitem[Andrade et~al.(2023)]{AndradeEtAl2023}
+Andrade, P., Arazi, M., and Sheremirov, V. (2023). The aggregate effects of sectoral shocks in
+an open economy. Working Paper 23-13, Federal Reserve Bank of Boston.
+
+\bibitem[Armington(1969)]{Armington1969}
+Armington, P. S. (1969). A theory of demand for products distinguished by place of production.
+\emph{IMF Staff Papers}, 16(1), 159--178.
+
+\bibitem[Atalay(2017)]{Atalay2017}
+Atalay, E. (2017). How important are sectoral shocks? \emph{American Economic Journal:
+Macroeconomics}, 9(4), 254--280.
+
+\bibitem[Balassa(1964)]{Balassa1964}
+Balassa, B. (1964). The purchasing-power parity doctrine: a reappraisal. \emph{Journal of
+Political Economy}, 72(6), 584--596.
+
+\bibitem[Baqaee and Farhi(2019)]{BaqaeeFarhi2019}
+Baqaee, D. R. and Farhi, E. (2019). The macroeconomic impact of microeconomic shocks: beyond
+Hulten's theorem. \emph{Econometrica}, 87(4), 1155--1203.
+
+\bibitem[Baqaee and Farhi(2024)]{BaqaeeFarhi2024}
+Baqaee, D. R. and Farhi, E. (2024). Networks, barriers, and trade. \emph{Econometrica}, 92(2),
+505--541.
+
+\bibitem[Baumol(1967)]{Baumol1967}
+Baumol, W. J. (1967). Macroeconomics of unbalanced growth: the anatomy of urban crisis.
+\emph{American Economic Review}, 57(3), 415--426.
+
+\bibitem[Baumol et~al.(1985)]{BaumolBlackmanWolff1985}
+Baumol, W. J., Blackman, S. A. B., and Wolff, E. N. (1985). Unbalanced growth revisited:
+asymptotic stagnancy and new evidence. \emph{American Economic Review}, 75(4), 806--817.
+
+\bibitem[Bessen(2019)]{Bessen2019}
+Bessen, J. (2019). Automation and jobs: when technology boosts employment. \emph{Economic
+Policy}, 34(100), 589--626.
+
+\bibitem[Carvalho and Tahbaz-Salehi(2019)]{CarvalhoTahbazSalehi2019}
+Carvalho, V. M. and Tahbaz-Salehi, A. (2019). Production networks: a primer. \emph{Annual
+Review of Economics}, 11, 635--663.
+
+\bibitem[Dewatripont and Michel(1987)]{DewatripontMichel1987}
+Dewatripont, M. and Michel, G. (1987). On closure rules, homogeneity and dynamics in applied
+general equilibrium models. \emph{Journal of Development Economics}, 26(1), 65--76.
+
+\bibitem[Herrendorf et~al.(2014)]{HerrendorfRogersonValentinyi2014}
+Herrendorf, B., Rogerson, R., and Valentinyi, \'A. (2014). Growth and structural
+transformation. In P. Aghion and S. N. Durlauf (eds.), \emph{Handbook of Economic Growth},
+vol.~2, 855--941. Elsevier.
+
+\bibitem[Hulten(1978)]{Hulten1978}
+Hulten, C. R. (1978). Growth accounting with intermediate inputs. \emph{Review of Economic
+Studies}, 45(3), 511--518.
+
+\bibitem[Jones(1965)]{Jones1965}
+Jones, R. W. (1965). The structure of simple general equilibrium models. \emph{Journal of
+Political Economy}, 73(6), 557--572.
+
+\bibitem[Matsuyama(2009)]{Matsuyama2009}
+Matsuyama, K. (2009). Structural change in an interdependent world: a global view of
+manufacturing decline. \emph{Journal of the European Economic Association}, 7(2--3), 478--486.
+
+\bibitem[Mirrlees(1969)]{Mirrlees1969}
+Mirrlees, J. A. (1969). The dynamic nonsubstitution theorem. \emph{Review of Economic
+Studies}, 36(1), 67--76.
+
+\bibitem[Ngai and Pissarides(2007)]{NgaiPissarides2007}
+Ngai, L. R. and Pissarides, C. A. (2007). Structural change in a multisector model of growth.
+\emph{American Economic Review}, 97(1), 429--443.
+
+\bibitem[Nordhaus(2008)]{Nordhaus2008}
+Nordhaus, W. D. (2008). Baumol's diseases: a macroeconomic perspective. \emph{The B.E. Journal
+of Macroeconomics}, 8(1) (Contributions), Article~9.
+
+\bibitem[Oulton(2001)]{Oulton2001}
+Oulton, N. (2001). Must the growth rate decline? Baumol's unbalanced growth revisited.
+\emph{Oxford Economic Papers}, 53(4), 605--627.
+
+\bibitem[Samuelson(1951)]{Samuelson1951}
+Samuelson, P. A. (1951). Abstract of a theorem concerning substitutability in open Leontief
+models. In T. C. Koopmans (ed.), \emph{Activity Analysis of Production and Allocation},
+142--146. Wiley.
+
+\bibitem[Samuelson(1964)]{Samuelson1964}
+Samuelson, P. A. (1964). Theoretical notes on trade problems. \emph{Review of Economics and
+Statistics}, 46(2), 145--154.
+
+\bibitem[Schreiber et~al.(2024)]{SchreiberMartenWolverton2024}
+Schreiber, A., Marten, A., and Wolverton, A. (2024). Approximating terms of trade effects in
+single country CGE models. \emph{Journal of Global Economic Analysis}, 9(2).
+\href{https://doi.org/10.21642/JGEA.090202AF}{doi:10.21642/JGEA.090202AF}.
+
+\bibitem[Sen(1963)]{Sen1963}
+Sen, A. (1963). Neo-classical and neo-Keynesian theories of distribution. \emph{Economic
+Record}, 39(85), 53--64.
+
+\bibitem[Uy et~al.(2013)]{UyYiZhang2013}
+Uy, T., Yi, K.-M., and Zhang, J. (2013). Structural change in an open economy. \emph{Journal of
+Monetary Economics}, 60(6), 667--682.
+
+\end{thebibliography}
+
+\end{document}

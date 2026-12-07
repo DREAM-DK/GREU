@@ -1,0 +1,762 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[danish]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{pgfplots}
+\usepackage{pgfplotstable}
+\usepgfplotslibrary{groupplots}
+\usetikzlibrary{babel}
+\pgfplotsset{compat=1.18}
+\usepackage[hidelinks]{hyperref}
+
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\belowcaptionskip}{6pt}
+\setlength{\parskip}{4pt plus 1pt}
+\setlength{\parindent}{0pt}
+
+% Farver og stil i figurerne. Orange er standardlukningen. Blå er udlandslukningen.
+\definecolor{fcblue}{RGB}{0,84,159}
+\definecolor{fcorange}{RGB}{217,95,2}
+\definecolor{fcgrey}{RGB}{110,110,110}
+\definecolor{fcgreen}{RGB}{27,158,119}
+\definecolor{fcpurple}{RGB}{117,112,179}
+\pgfplotsset{
+  da/.style={
+    /pgf/number format/use comma,
+    /pgf/number format/1000 sep={.},
+    x tick label style={/pgf/number format/fixed},
+    y tick label style={/pgf/number format/fixed},
+    scaled ticks=false,
+    tick label style={font=\footnotesize},
+    title style={font=\small, yshift=-1ex},
+    label style={font=\footnotesize},
+    grid=major, grid style={gray!25},
+    legend style={font=\footnotesize, draw=none, /tikz/every even column/.append style={column sep=0.8em}},
+  },
+  standardmark/.style={only marks, mark=*, mark size=1.6pt, fcorange},
+  foreignmark/.style={only marks, mark=square*, mark size=1.5pt, fcblue},
+  zero/.style={black, line width=0.4pt, forget plot},
+}
+
+% Figurdata og tabelrækker: \dind, \dgroup, \dudd, \dfaktor og \dtable...-makroerne.
+\input{da_produktivitetsstoed_data}
+
+\title{Et produktivitetsløft i REFORM 2.0:\\ brancher, beskæftigelse og løn fordelt på uddannelse}
+\author{}
+\date{4. december 2026}
+
+\begin{document}
+\maketitle
+
+\section{Sammenfatning}
+
+Notatet viser virkningerne af et løft i arbejdskraftens produktivitet i modellen REFORM 2.0. Løftet er forskelligt for 63 brancher og tre uddannelsesgrupper. Sammen med løftet betaler arbejdsgiverne en AI-pris til udlandet. AI-prisen er 10.000 kr. for hver beskæftiget, der arbejder med AI. Ikke alle beskæftigede arbejder med AI, så AI-prisen er i gennemsnit 2.090 kr. pr. beskæftiget.
+
+Alle resultater gælder langsigtsligevægten. De er vist som afvigelser fra ligevægten uden stødet, som notatet kalder udgangspunktet. Beregningen er lavet i to lukninger af modellen. De adskiller sig ved, hvad der sker i udlandet.
+
+\begin{itemize}
+\item \textbf{Stødet.} Arbejdskraftens produktivitet stiger mellem 2,0 og 19,3 pct. Gennemsnittet er 8,9 pct.: 6,8 pct. for ufaglærte, 7,4 pct. for faglærte og 10,4 pct. for personer med videregående uddannelse. Løftet er størst i finansiering og forsikring og mindst i fødevareindustri og personlig service. AI-prisen udgør i alt 0,21 pct. af BNP.
+\item \textbf{To lukninger.} I standardlukningen får kun Danmark løftet: udlandets priser, udlandets markeder og renten er uændrede. I udlandslukningen følger udlandet med: den udenlandske pris på hvert produkt følger den danske pris, og eksportmarkederne vokser i takt med den danske import. Økonomien opfører sig da som en lukket økonomi.
+\item \textbf{Hele økonomien.} BNP stiger 8,2 pct. i standardlukningen og 8,4 pct. i udlandslukningen. Reallønnen stiger 7,2 og 7,9 pct. Forskellen kommer fra bytteforholdet. I standardlukningen skal den ekstra produktion sælges på uændrede markeder i udlandet, og eksportprisen falder 1,2 pct. i forhold til importprisen. I udlandslukningen er bytteforholdet næsten uændret.
+\end{itemize}
+
+Tre trin forklarer, hvad der sker i brancherne:
+
+\begin{itemize}
+\item \textbf{Trin 1: Priserne følger omkostningerne.} Et større løft giver en lavere pris. Lønnen er under en tredjedel af en branches omkostninger, så prisen falder kun med en tredjedel af det ekstra løft. Priserne er næsten de samme i de to lukninger.
+\item \textbf{Trin 2: Afsætningen afgør produktionen.} I udlandslukningen kan ingen branche vinde markedsandele fra udlandet, og efterspørgslen i Danmark flytter sig kun lidt, når priserne ændres. Produktionen stiger derfor næsten lige meget i alle brancher: 61 af 63 brancher ligger mellem 7,5 og 9,1 pct. I standardlukningen sælger brancher med faldende priser mere til udlandet, og produktionen stiger mellem 2,1 og 12,0 pct.
+\item \textbf{Trin 3: Produktion og løft afgør beskæftigelsen.} En branche får flere beskæftigede, når produktionen stiger mere, end løftet sparer arbejdskraft. I udlandslukningen stiger produktionen ens, så brancher med store løft afgiver arbejdskraft til brancher med små løft. Det er mønstret i Baumols (1967) model for ubalanceret vækst. Erhvervsservice afgiver 7.100 personer, og industri samt bygge og anlæg får 4.000. I standardlukningen opvejer det ekstra salg til udlandet besparelsen, og erhvervsservice får 1.600 personer.
+\end{itemize}
+
+For uddannelsesgrupperne betyder det:
+
+\begin{itemize}
+\item \textbf{Få flytter.} Arbejdsudbuddet er givet for hver uddannelsesgruppe. Stødet flytter personer mellem brancher, men ændrer ikke den samlede beskæftigelse. I standardlukningen arbejder 11.300 personer (0,40 pct.) i en anden branche end i udgangspunktet. I udlandslukningen er det 15.600 personer (0,55 pct.).
+\item \textbf{Der er job til alle.} Løftet sparer mest arbejdskraft blandt personer med videregående uddannelse: 9,3 pct. af gruppen mod 6,2 pct. af de ufaglærte. Produktionen stiger, og virksomhederne erstatter anden arbejdskraft med personer med videregående uddannelse, fordi de bliver billige i forhold til deres produktivitet.
+\item \textbf{Lønforskellene ændres lidt.} Reallønnen stiger 6,9, 6,9 og 7,5 pct. for de tre grupper i standardlukningen og 7,8, 7,8 og 7,9 pct. i udlandslukningen. Lønnen for personer med videregående uddannelse stiger kun 0,6 og 0,1 pct. mere end lønnen for ufaglærte, selv om løftet er 3,6 pct.point større. Inden for den samme branche er forskellen i løft kun 1,9 pct.point. Og personer med videregående uddannelse arbejder i de brancher, der afgiver arbejdskraft i udlandslukningen.
+\item \textbf{Hvem flytter hvorhen.} I udlandslukningen forlader 4.800 personer med videregående uddannelse erhvervsservice. De går til industri, offentlige tjenester, handel og transport, øvrige tjenester samt bygge og anlæg. I standardlukningen afgiver handel og transport personer fra alle grupper, og offentlige tjenester afgiver 700 med videregående uddannelse.
+\item \textbf{AI-prisen} ændrer lidt. I standardlukningen er det private forbrug 0,4 pct. lavere med AI-prisen, og BNP er 0,06 pct. lavere. AI-prisen ændrer ikke mønstret på tværs af brancher.
+\end{itemize}
+
+\section{Modellen og data}
+\label{sec:model}
+
+\subsection{Modellen}
+
+REFORM 2.0 er en generel ligevægtsmodel for dansk økonomi. I dette notat er modellen statisk. Den beskriver langsigtsligevægten i en dynamisk model: den situation, hvor priser, lønninger og kapitalapparat har tilpasset sig helt. Notatet sammenligner to ligevægte: udgangspunktet uden stødet og ligevægten med stødet.
+
+Tabel~\ref{tab:model} viser de dele af modellen, som betyder mest for resultaterne.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Modellen i hovedtræk}
+\label{tab:model}
+\begin{tabular}{@{}lp{11.8cm}@{}}
+\toprule
+Del & Beskrivelse \\
+\midrule
+Brancher & 63 brancher (NACE). Hver branche sælger til andre brancher, forbrug, investeringer, offentligt forbrug og eksport. \\ \addlinespace[3pt]
+Produktion & Hver branche bruger tre typer arbejdskraft, to typer kapital (maskiner mv. og bygninger), energi og materialer. Virksomhederne vælger den billigste kombination. Valget følger CES-funktioner i flere lag. \\ \addlinespace[3pt]
+Arbejdskraft & Substitutionselasticiteten er 1,5 mellem ufaglærte og faglærte og 1,5 mellem disse to og personer med videregående uddannelse. Elasticiteten mellem arbejdskraft og maskiner med energi er 1,17 i serviceerhverv, 0,82 i bygge og anlæg, 0,67 i landbrug, 0,51 i industri og 0,10 i fast ejendom og energiforsyning. Elasticiteterne er fra GrønREFORM. \\ \addlinespace[3pt]
+Materialer & Hvert produkt er en fast andel af branchens materialer og af dens energi. Virksomhederne skifter altså ikke mellem produkter, når de relative priser ændres. \\ \addlinespace[3pt]
+Priser & Prisen i en branche er omkostningen ved en ekstra enhed plus en fast avance. Hver branche har desuden en fast omkostning, som følger produktionen. Den er i gennemsnit 3,2 pct. af alle input. \\ \addlinespace[3pt]
+Arbejdsmarked & Antallet af beskæftigede i hver uddannelsesgruppe er givet. Modellen har ingen ledighed. Hver gruppe har én løn, som er den samme i alle brancher og sikrer, at alle i gruppen er i arbejde. Personer flytter mellem brancher uden omkostninger. \\ \addlinespace[3pt]
+Kapital & Virksomhederne investerer, til afkastet af kapitalen svarer til afkastkravet. Afkastkravet følger renten. På langt sigt er udbuddet af kapital altså ubegrænset til den givne rente. \\ \addlinespace[3pt]
+Husholdninger & Husholdningerne vælger mellem forbrug og formue. De fordeler forbruget på varegrupper efter priserne. Elasticiteterne mellem varegrupperne er 0,3 til 1,04. \\ \addlinespace[3pt]
+Udenrigshandel & Udlandet køber mere af et dansk produkt, når den danske pris falder i forhold til den udenlandske. Elasticiteten er 5. Elasticiteten mellem danske og importerede produkter på hjemmemarkedet er 2. \\ \addlinespace[3pt]
+Offentlig sektor & Det offentlige forbrug af hvert produkt er en fast andel af BNP i løbende priser. En overførsel til husholdningerne holder den primære offentlige saldo uændret. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Data}
+
+\begin{itemize}
+\item \textbf{Nationalregnskab.} Modellen bygger på Eurostats nationalregnskab for Danmark for 2019: tilgangs- og anvendelsestabeller, bruttoværditilvækst, kapitalapparat og investeringer fordelt på brancher, sektorregnskaber og de offentlige finanser. Modellens parametre er sat, så modellen genskaber disse data.
+\item \textbf{Beskæftigelse og løn.} Beskæftigelsen er lønmodtagere fordelt på brancher, og lønnen er aflønning af ansatte. Begge dele er fra nationalregnskabet.
+\item \textbf{Uddannelse.} Hver branches beskæftigelse og lønsum er delt på tre grupper: ufaglærte, faglærte og personer med videregående uddannelse. Delingen bruger gruppernes andele af løntimer og lønsum i hver branche. Andelene gælder ét år.
+\item \textbf{Udgangspunktet.} I ligevægten uden stødet er der 2,82 mio. beskæftigede: 680.000 ufaglærte, 914.000 faglærte og 1.229.000 med videregående uddannelse. De tre grupper får 18, 30 og 52 pct. af lønsummen. Lønsummen pr. beskæftiget er 26,5 pct. højere for faglærte end for ufaglærte og 60,9 pct. højere for personer med videregående uddannelse.
+\end{itemize}
+
+\section{Stødet}
+\label{sec:shock}
+
+\subsection{Produktivitet}
+
+Stødet hæver produktiviteten for hver uddannelsesgruppe i hver branche. Et løft på 10 pct. betyder, at en person yder det samme som 1,1 personer før. Løftet virker altså, som om der er kommet mere arbejdskraft af den type i den branche. Løftets størrelse er fra et datasæt fra Dansk Arbejdsgiverforening (DA). Datasættet har flere brancher end modellen. En modelbranche får det simple gennemsnit af sine underbrancher.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Løftet i produktiviteten fordelt på branchegrupper og uddannelse. Pct., vægtet med lønsummen i udgangspunktet}
+\label{tab:shock}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+ & Beskæftigede, & & & Videre- & \\
+Branchegruppe & 1.000 & Ufaglærte & Faglærte & gående & Alle \\
+\midrule
+\dtableshock
+\bottomrule
+\end{tabular}
+
+\smallskip
+\parbox{13.5cm}{\footnotesize Landbrug mv.: A. Råstoffer og forsyning: B, D, E. Industri: C. Bygge og anlæg: F. Handel og transport: G, H, I. Erhvervsservice: J, K, M, N (information og kommunikation, finansiering og forsikring, videnservice, rejsebureauer, rengøring mv.). Fast ejendom: L. Offentlige tjenester: O, P, Q (offentlig administration, undervisning, sundhed og socialvæsen). Øvrige tjenester: R, S, T. Bogstaverne er NACE-hovedafdelinger. Beskæftigede er beskæftigelsen i udgangspunktet.}
+\end{table}
+
+\begin{itemize}
+\item Løftet er størst i banker og finansiering, forsikring og pension samt finansiel hjælpevirksomhed: 18 til 19 pct. Det er mindst i fødevareindustri og i anden personlig service: 3,4 pct.
+\item I 50 af de 63 brancher er løftet størst for personer med videregående uddannelse og mindst for ufaglærte.
+\item Forskellen mellem grupperne har to kilder. Personer med videregående uddannelse får et større løft end andre i den samme branche. Og de arbejder oftere i brancher, hvor løftet er stort for alle. Den anden kilde betyder meget for lønnen (afsnit~\ref{sec:wages}).
+\end{itemize}
+
+\subsection{AI-prisen}
+
+Arbejdsgiveren betaler en AI-pris til udlandet. AI-prisen er 10.000 kr. for hver beskæftiget, der arbejder med AI. Ikke alle beskæftigede arbejder med AI. Andelen, der gør det, afhænger af branche og uddannelse og er mellem 2,7 og 52 pct. Den er også fra DA's datasæt. Målt pr. beskæftiget er AI-prisen derfor mellem 266 og 5.198 kr. og i gennemsnit 2.089 kr. Beløbene er i 2026-kroner.
+
+\begin{table}[H]
+\centering
+\small
+\caption{AI-prisen fordelt på branchegrupper og uddannelse. Kr. pr. beskæftiget, vægtet med beskæftigelsen i udgangspunktet}
+\label{tab:fee}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+ & & & Videre- & & Pct. af \\
+Branchegruppe & Ufaglærte & Faglærte & gående & Alle & lønsummen \\
+\midrule
+\dtablefeegroups
+\bottomrule
+\end{tabular}
+
+\smallskip
+\parbox{12.5cm}{\footnotesize Kr. pr. beskæftiget: gennemsnit over alle beskæftigede, også dem, der ikke arbejder med AI. Pct. af lønsummen: AI-prisen i standardlukningen i forhold til gruppens lønsum i udgangspunktet.}
+\end{table}
+
+\begin{itemize}
+\item AI-prisen er i gennemsnit 2.089 kr. pr. beskæftiget: 1.471 kr. for ufaglærte, 1.679 kr. for faglærte og 2.736 kr. for personer med videregående uddannelse. Det svarer til, at 21 pct. af de beskæftigede arbejder med AI: 15 pct. af de ufaglærte, 17 pct. af de faglærte og 27 pct. af personerne med videregående uddannelse.
+\item AI-prisen pr. beskæftiget er lavest for ufaglærte i træindustri (266 kr.) og højest for personer med videregående uddannelse i forsikring (5.198 kr.).
+\item AI-prisen er høj, hvor løftet er stort. Korrelationen mellem AI-pris pr. beskæftiget og løft er 0,72 over de 63 brancher.
+\item I alt er AI-prisen 0,21 pct. af BNP og 0,40 pct. af lønsummen. Ikke-finansielle selskaber betaler 0,13 pct. af BNP, det offentlige 0,05 pct., og husholdninger og finansielle selskaber 0,01 pct. hver.
+\item AI-prisen er en indkomst for udlandet. Den del, det offentlige betaler, er en offentlig udgift.
+\item I modellen regner virksomheden ikke AI-prisen med i omkostningen ved en ekstra medarbejder. AI-prisen påvirker derfor ikke direkte efterspørgslen efter arbejdskraft. Den virker som en fast betaling til udlandet.
+\end{itemize}
+
+\subsection{Offentlige finanser}
+
+Højere produktivitet giver højere skatteindtægter. En overførsel til husholdningerne holder den primære offentlige saldo på niveauet i udgangspunktet. Overførslen er et fast beløb, som ikke afhænger af modtagerens adfærd.
+
+\section{De to lukninger}
+\label{sec:closures}
+
+Virkningen af et produktivitetsløft i Danmark afhænger af, om udlandet får det samme løft. Notatet viser to yderpunkter.
+
+\begin{description}[leftmargin=0.6cm, itemsep=3pt]
+\item[Standardlukningen: kun Danmark.] Udlandets priser og markeder er uændrede, og renten er 4 pct. Dansk produktion bliver billigere i forhold til udenlandsk, og udlandet køber mere. Det er den sædvanlige antagelse for en lille åben økonomi.
+\item[Udlandslukningen: udlandet følger med.] Den udenlandske pris på hvert produkt ændres som den danske pris på det samme produkt. Udlandets efterspørgsel efter hvert produkt vokser som den danske import af produktet. Det svarer til, at handelspartnerne får et tilsvarende løft, branche for branche.
+\end{description}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Udlandet i de to lukninger}
+\label{tab:closures}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{6.9cm}@{}}
+\toprule
+ & Standardlukning & Udlandslukning \\
+\midrule
+Importprisen på hvert produkt & Uændret & Følger den danske pris på produktet \\ \addlinespace[3pt]
+Konkurrenternes pris på hvert eksportmarked & Uændret & Følger den danske eksportpris på produktet \\ \addlinespace[3pt]
+Eksportmarkedets størrelse for hvert produkt & Uændret & Følger den danske import af produktet \\ \addlinespace[3pt]
+Turister fra udlandet & Udenlandsk pris og marked er uændrede & Den udenlandske pris følger den danske turistpris, og markedet følger husholdningernes forbrug \\ \addlinespace[3pt]
+Rente & Uændret, 4 pct. & Tilpasser sig, så forbrugerprisen er uændret \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Som en lukket økonomi.} I udlandslukningen ændres prisen på et dansk produkt ikke i forhold til det tilsvarende udenlandske produkt, hverken på hjemmemarkedet eller på eksportmarkedet. Ingen branche kan derfor vinde eller tabe markedsandele til udlandet, og eksporten af et produkt følger importen af det. Hver branches produktion følger dermed den danske anvendelse af dens produkt. Økonomien opfører sig, som om den var lukket. Udlandslukningen er det relevante tilfælde, hvis teknologien bag løftet bliver brugt i alle lande. Standardlukningen er det relevante tilfælde, hvis Danmark får løftet alene.
+
+\paragraph{Prisniveauet.} I standardlukningen ligger udlandets priser fast, og danske priser måles i forhold til dem. I udlandslukningen følger udlandets priser de danske, så modellen har brug for et andet anker for prisniveauet. Her tilpasser renten sig, så forbrugerprisen er den samme som i udgangspunktet.
+
+\paragraph{Et eksempel.} Forsikring og pension får et løft på 19 pct. Branchens omkostninger falder, og dens pris falder 5,4 pct. i forhold til forbrugerprisen i begge lukninger. I standardlukningen er de udenlandske selskabers priser uændrede. Den danske branche vinder markedsandele, og dens eksport stiger 41 pct. I udlandslukningen falder konkurrenternes priser lige så meget. Branchen vinder ingen markedsandele, og dens eksport stiger 8,7 pct., som er tæt på væksten i hele økonomien.
+
+\section{Hele økonomien}
+\label{sec:macro}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Hovedtal i langsigtsligevægten. Afvigelse fra udgangspunktet i pct., når andet ikke er nævnt}
+\label{tab:macro}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+ & Standardlukning & Udlandslukning \\
+\midrule
+\dtablemakro
+\bottomrule
+\end{tabular}
+
+\smallskip
+\parbox{12.5cm}{\footnotesize Realløn: gruppens løn i forhold til forbrugerprisen. Bytteforhold: eksportpris i forhold til importpris. Rente: niveau. Overførsel og AI-pris: pct. af BNP i udgangspunktet. Nettoeksport: ændring i forholdet til BNP, pct.point.}
+\end{table}
+
+\paragraph{En tommelfingerregel.} Antallet af personer er givet, så arbejdskraften målt i effektive enheder stiger med det gennemsnitlige løft. Hvis kapitalen følger med, stiger produktionen lige så meget. Det er resultatet hos Hulten (1978), når kapitalen kan tilpasse sig: virkningen på hele økonomien er et vejet gennemsnit af løftene i brancherne. Arbejdskraften i effektive enheder stiger 8,8 pct. i begge lukninger. BNP stiger lidt mindre, fordi kapitalen ikke følger helt med.
+
+\paragraph{Standardlukningen.}
+\begin{itemize}
+\item BNP stiger 8,2 pct. Det er lidt mindre end det gennemsnitlige løft på 8,9 pct.
+\item Kapitalapparatet stiger 7,2 pct., altså mindre end produktionen. Investeringsgoder bliver 1,1 pct. dyrere i forhold til det, virksomhederne selv producerer. Investeringsgoder indeholder import, hvis pris ikke falder, og byggeri, hvor løftet er lille.
+\item Eksporten stiger 5,3 pct. For at sælge mere på uændrede markeder må eksportprisen falde 1,2 pct. i forhold til importprisen. Det er et tab i bytteforholdet: hver enhed dansk produktion kan købe færre udenlandske varer.
+\item Tabet i bytteforholdet holder reallønnen (7,2 pct.) og det private forbrug (7,9 pct.) under BNP. Målt i virksomhedernes egne priser stiger lønnen 8,1 pct., og lønandelen af værditilvæksten er uændret. Men prisen på værditilvæksten falder 0,8 pct. i forhold til forbrugerprisen, fordi forbruget også indeholder import.
+\end{itemize}
+
+\paragraph{Udlandslukningen.}
+\begin{itemize}
+\item Alle dele af efterspørgslen stiger 7,7 til 8,7 pct. Eksport og import stiger begge 8,4 pct., og bytteforholdet falder kun 0,2 pct.
+\item BNP stiger 8,4 pct., tæt på standardlukningen. Uden et tab i bytteforholdet stiger reallønnen mere: 7,9 pct. mod 7,2 pct.
+\item Renten er 4,35 pct. i ligevægten, og virksomhedernes afkastkrav er 0,12 pct.point højere. Kapitalapparatet stiger derfor 7,8 pct., mindre end produktionen, og lønandelen af værditilvæksten falder 0,2 pct.point. Reallønnen stiger derfor mindre end BNP.
+\end{itemize}
+
+\paragraph{Overførslen.}
+Overførslen til husholdningerne er 0,38 pct. af BNP i standardlukningen og 0,35 pct. i udlandslukningen. Den er lille, fordi det meste af de ekstra indtægter går til udgifter, som følger BNP. I standardlukningen stiger de primære indtægter med 3,4 pct. af BNP i udgangspunktet. Det offentlige forbrug alene tager 1,5 pct., og det offentliges AI-pris tager 0,05 pct.
+
+\section{Brancherne: tre trin}
+\label{sec:industries}
+
+Figur~\ref{fig:scatter} viser sammenhængen mellem løftet og virkningen i de 63 brancher. Tabel~\ref{tab:groups} viser ni branchegrupper. Bilag~\ref{sec:all} har tallene for alle brancher.
+
+Tre trin forklarer mønstret. Løftet bestemmer prisen. Prisen og udlandet bestemmer produktionen. Produktionen og løftet bestemmer beskæftigelsen. De to lukninger er ens i det første trin og forskellige i det andet.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[da, width=5.7cm, height=5.4cm, xmin=2, xmax=20, xtick={5,10,15,20},
+  group style={group size=3 by 1, horizontal sep=1.1cm}, xlabel={Løft, pct.}]
+\nextgroupplot[title={Trin 1: Pris}, ylabel={Pct.}, legend to name=dalegendscatter, legend columns=-1]
+\addplot[zero, domain=2:20, samples=2] {0};
+\addplot[standardmark] table[x=shock, y=pS]{\dind};
+\addplot[foreignmark] table[x=shock, y=pF]{\dind};
+\legend{Standardlukning, Udlandslukning}
+\nextgroupplot[title={Trin 2: Produktion}]
+\addplot[standardmark] table[x=shock, y=yS]{\dind};
+\addplot[foreignmark] table[x=shock, y=yF]{\dind};
+\nextgroupplot[title={Trin 3: Beskæftigede}]
+\addplot[zero, domain=2:20, samples=2] {0};
+\addplot[standardmark] table[x=shock, y=nS]{\dind};
+\addplot[foreignmark] table[x=shock, y=nF]{\dind};
+\end{groupplot}
+\end{tikzpicture}
+
+\ref{dalegendscatter}
+\caption{Pris, produktion og beskæftigede i forhold til løftets størrelse. Hvert punkt er en branche. Afvigelse fra udgangspunktet i pct. Prisen er målt i forhold til forbrugerprisen}
+\label{fig:scatter}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Branchegrupper i langsigtsligevægten. Afvigelse fra udgangspunktet}
+\label{tab:groups}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+ & Løft, & \multicolumn{2}{c}{Produktion, pct.} & \multicolumn{2}{c}{Beskæftigede, pct.} & \multicolumn{2}{c}{Beskæftigede, personer} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
+ & pct. & Standard & Udland & Standard & Udland & Standard & Udland \\
+\midrule
+\dtablegroups
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Trin 1: Priserne følger omkostningerne}
+
+En branches pris følger dens omkostninger. Løftet sænker lønomkostningen pr. produceret enhed.
+
+\begin{itemize}
+\item \textbf{Lønnen følger det gennemsnitlige løft.} Hver uddannelsesgruppe har én løn i hele økonomien, og den stiger med produktiviteten i gennemsnit. En branche med et lille løft får derfor højere omkostninger, og en branche med et stort løft får lavere. Prisen stiger i forhold til forbrugerprisen i 35 af de 41 brancher med et løft under 9 pct. Den falder i 20 af de 22 brancher med et løft over 9 pct. i standardlukningen og i 18 i udlandslukningen.
+\item \textbf{Prisen flytter sig med en tredjedel af løftet.} Lønnen er i gennemsnit 29 pct. af en branches produktionsværdi. Resten er kapital og materialer. Et pct.point større løft sænker derfor kun prisen med 0,34 pct. (en ret linje gennem de 63 brancher). Prisen på forsikring falder 5,4 pct. i forhold til forbrugerprisen, og prisen på bankernes tjenester falder 4,1 pct. Prisen på skibsfart stiger 1,0 pct.
+\item \textbf{Efterspørgslen betyder næsten intet for de relative priser.} En branche kan producere mere til den samme omkostning pr. enhed. Priserne er derfor næsten ens i de to lukninger: korrelationen mellem dem er 0,98 over de 63 brancher.
+\end{itemize}
+
+\subsection{Trin 2: Afsætningen afgør produktionen}
+
+\paragraph{Udlandslukningen.}
+\begin{itemize}
+\item \textbf{Ingen vinder markedsandele.} Den udenlandske pris på det samme produkt følger den danske. Eksporten af hvert produkt stiger mellem 7,4 og 9,1 pct. Produktionen i en branche følger derfor den danske anvendelse af dens produkt.
+\item \textbf{Den danske efterspørgsel flytter sig kun lidt med priserne.} Forbrugerne skifter kun lidt mellem varegrupper. Virksomhederne bruger materialer i faste forhold. Det offentlige forbrug er en fast andel af BNP. Og priserne flytter sig kun med en tredjedel af løftet. En pris, der er 1 pct. lavere, følges kun af 0,05 pct. mere produktion.
+\item \textbf{Produktionen stiger derfor næsten ens.} 61 af de 63 brancher ligger mellem 7,5 og 9,1 pct. Løftets størrelse har ingen betydning for produktionen (korrelationen er $-$0,05).
+\item \textbf{Undtagelserne} er husholdninger med ansatte (5,2 pct.) samt plejehjem og sociale tilbud (7,4 pct.). Sundhedsvæsen ligger på 7,8 pct. I pleje og sundhed er løftet lille, og prisen stiger 1,1 og 0,6 pct. Det offentlige forbrug er en fast andel af BNP i løbende priser, så en højere pris giver en mindre mængde.
+\end{itemize}
+
+\paragraph{Standardlukningen.}
+\begin{itemize}
+\item \textbf{Brancher med faldende priser vinder markedsandele.} Udlandets priser er uændrede. Udlandet køber 5 pct. mere af et dansk produkt, når dets pris falder 1 pct., og danske produkter erstatter import på hjemmemarkedet. En pris, der er 1 pct. lavere, følges af 1,05 pct. mere produktion (korrelationen er $-$0,74).
+\item \textbf{Produktionen følger derfor løftet.} Den stiger mellem 2,1 pct. (skibsfart) og 12,0 pct. (jura, revision og rådgivning). Et pct.point større løft giver 0,37 pct.point mere produktion (korrelationen er 0,70).
+\item \textbf{Handlen med udlandet afgør, hvor meget.} Jo mere en branche eksporterer, og jo mere dens pris falder, jo mere stiger dens produktion i forhold til udlandslukningen. Forskellen mellem de to lukninger følger eksportandelen gange prisfaldet (korrelationen er 0,91). Eksporten stiger 41 pct. i forsikring, 31 pct. i banker og finansiering, 28 pct. i finansiel hjælpevirksomhed og 27 pct. i jura, revision og rådgivning.
+\item \textbf{Brancher med stigende priser taber.} Skibsfart sælger 89 pct. af sin produktion i udlandet, og lønnen er kun 3,9 pct. af produktionsværdien. Løftet sænker derfor ikke branchens omkostninger ret meget. Dens pris stiger 1,0 pct. i forhold til forbrugerprisen, og dens eksport stiger kun 1,5 pct.
+\item \textbf{Brancher uden handel ligner udlandslukningen.} 12 brancher har en eksportandel og en importandel under 5 pct., blandt andre detailhandel, fast ejendom, undervisning og sundhedsvæsen. Deres produktion afviger i gennemsnit 0,6 pct.point fra udlandslukningen. For de øvrige 51 brancher er afvigelsen 2,0 pct.point.
+\end{itemize}
+
+\subsection{Trin 3: Produktion og løft afgør beskæftigelsen}
+\label{sec:step3}
+
+En branche får flere beskæftigede, når produktionen stiger mere, end løftet sparer arbejdskraft.
+
+\paragraph{Udlandslukningen: ubalanceret vækst.}
+\begin{itemize}
+\item \textbf{Løftet afgør retningen.} Produktionen stiger omkring 8 pct. i alle brancher. En branche med et stort løft kan levere den stigning med færre personer, og en branche med et lille løft har brug for flere. Et pct.point større løft giver 0,47 pct. færre beskæftigede (korrelationen er $-$0,95).
+\item \textbf{Skillelinjen er det gennemsnitlige løft.} Linjen i figur~\ref{fig:scatter} krydser nul ved et løft på 8,4 pct. Af de 22 brancher med et løft over 9 pct. afgiver 21 arbejdskraft. Af de 41 brancher under 9 pct. får 38 flere beskæftigede.
+\item \textbf{Mønstret er kendt.} Baumol (1967) viser, at når produktionen i brancherne vokser i takt, flytter arbejdskraften fra brancher med høj produktivitetsvækst til brancher med lav. Ngai og Pissarides (2007) viser, at det sker, når varerne er svære at erstatte med hinanden. Nordhaus (2008) finder mønstret i amerikanske brancher fra 1948 til 2001: højere produktivitetsvækst giver lavere priser og lavere vækst i beskæftigelsen. Aghion, Jones og Jones (2019) bruger samme argument på kunstig intelligens.
+\item \textbf{Brancherne.} Erhvervsservice afgiver 7.100 personer. De største fald er i engroshandel (2.500), jura, revision og rådgivning (2.300), banker og finansiering (2.000) samt it- og informationstjenester (1.400). De største stigninger er i hoteller og restauranter (3.200), fødevareindustri (1.700), bygge og anlæg (1.500) samt plejehjem og sociale tilbud (1.400).
+\end{itemize}
+
+\paragraph{Standardlukningen: salget til udlandet opvejer besparelsen.}
+\begin{itemize}
+\item \textbf{Lavere priser giver mere salg.} Hvor løftet er stort, stiger produktionen mere, og det opvejer en del af besparelsen. Et pct.point større løft giver kun 0,13 pct. færre beskæftigede (korrelationen er $-$0,34).
+\item \textbf{Efterspørgslens prisfølsomhed er afgørende.} Bessen (2019) viser, at teknologi, der sparer arbejdskraft, øger en branches beskæftigelse, når efterspørgslen er følsom nok over for prisen, og sænker den, når den ikke er. Nordhaus (2008) finder det modsatte fortegn inden for industrien og peger på handlen med udlandet som forklaring. Matsuyama (2009) viser, at forudsigelsen fra en lukket økonomi gælder verden som helhed og ikke et enkelt land, der handler med andre.
+\item \textbf{Brancher uden handel følger stadig løftet.} I de 12 brancher uden handel med udlandet giver et pct.point større løft 0,43 pct. færre beskæftigede (korrelationen er $-$0,79). Det er tæt på udlandslukningen. I de øvrige 51 brancher er tallet 0,11 pct. (korrelationen er $-$0,28).
+\item \textbf{Brancherne.} Erhvervsservice får 1.600 personer: it- og informationstjenester får 500, og banker og finansiering afgiver 1.000. De største fald er i engroshandel (2.200), detailhandel (1.900), fast ejendom (1.500) og skibsfart (800). Detailhandel og fast ejendom sælger kun på hjemmemarkedet og får intet ud af lavere priser i forhold til udlandet. De største stigninger er i hoteller og restauranter (2.700), vagt, rengøring og kontorservice (1.300), bygge og anlæg (1.100) samt plejehjem og sociale tilbud (1.000).
+\end{itemize}
+
+\paragraph{Omfanget.} Ændringen i en branches beskæftigelse er mellem $-$4,4 og $+$3,6 pct. i standardlukningen og mellem $-$5,0 og $+$3,8 pct. i udlandslukningen. I alt arbejder 11.300 og 15.600 personer i en anden branche end i udgangspunktet. Det er 0,40 og 0,55 pct. af de beskæftigede.
+
+\subsection{Kapital og effektiv arbejdskraft}
+\label{sec:factors}
+
+Figur~\ref{fig:factors} viser produktionen sammen med kapitalapparatet og beskæftigelsen i effektive enheder. Beskæftigelsen i effektive enheder er antallet af personer gange deres produktivitet, vejet sammen over de tre uddannelsesgrupper.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[da, width=5.9cm, height=5.6cm, xmin=2, xmax=20, xtick={5,10,15,20}, ymin=0, ymax=20, ytick={0,5,10,15,20},
+  group style={group size=3 by 1, horizontal sep=0.35cm, y descriptions at=edge left}, xlabel={Løft, pct.},
+  unbounded coords=discard, filter discard warning=false]
+\nextgroupplot[title={Produktion}, ylabel={Pct.}, legend to name=dalegendfactors, legend columns=-1]
+\addplot[standardmark] table[x=shock, y=yS]{\dfaktor};
+\addplot[foreignmark] table[x=shock, y=yF]{\dfaktor};
+\legend{Standardlukning, Udlandslukning}
+\nextgroupplot[title={Kapitalapparat}]
+\addplot[standardmark] table[x=shock, y=kS]{\dfaktor};
+\addplot[foreignmark] table[x=shock, y=kF]{\dfaktor};
+\nextgroupplot[title={Beskæftigelse i effektive enheder}]
+\addplot[standardmark] table[x=shock, y=lS]{\dfaktor};
+\addplot[foreignmark] table[x=shock, y=lF]{\dfaktor};
+\end{groupplot}
+\end{tikzpicture}
+
+\ref{dalegendfactors}
+\caption{Produktion, kapitalapparat og beskæftigelse i effektive enheder i forhold til løftets størrelse. Hvert punkt er en branche. Afvigelse fra udgangspunktet i pct. Husholdninger med ansatte har ingen kapital og er ikke med i det midterste panel}
+\label{fig:factors}
+\end{figure}
+
+\begin{itemize}
+\item \textbf{Billig arbejdskraft erstatter kapital.} Hvor løftet er stort, bliver en effektiv enhed arbejdskraft billig i forhold til kapital. Virksomhederne bruger da mere effektiv arbejdskraft og mindre kapital til den samme produktion. Derfor falder beskæftigelsen i trin 3 kun med omkring halvdelen af det ekstra løft.
+\item \textbf{Udlandslukningen.} Produktionen stiger næsten ens, men de to input gør ikke. Et pct.point større løft giver 0,47 pct. mere effektiv arbejdskraft (korrelationen er 0,94) og 0,35 pct. mindre kapital (korrelationen er $-$0,80). I forsikring og pension stiger produktionen 8,8 pct., den effektive arbejdskraft 13,3 pct. og kapitalapparatet 2,2 pct. I bygge og anlæg, hvor løftet er lille, er tallene 8,1, 6,2 og 8,1 pct.
+\item \textbf{Standardlukningen.} Produktionen stiger også mest, hvor løftet er størst. Et pct.point større løft giver 0,85 pct. mere effektiv arbejdskraft (korrelationen er 0,91). For kapitalen ophæver de to virkninger hinanden: mere produktion trækker op, og substitution trækker ned. Kapitalapparatet afhænger ikke af løftet (korrelationen er 0,04).
+\item \textbf{I alt.} Beskæftigelsen i effektive enheder stiger 8,8 pct. i begge lukninger. Kapitalapparatet stiger 7,2 og 7,8 pct.
+\end{itemize}
+
+\section{Beskæftigelse og løn fordelt på uddannelse}
+\label{sec:employment}
+
+\subsection{Der er job til alle}
+
+Arbejdsudbuddet er givet for hver uddannelsesgruppe. Tre kræfter ændrer behovet for personer i en gruppe. Gruppens løn tilpasser sig, til de tre kræfter går op.
+
+\begin{description}[itemsep=1pt, leftmargin=3.3cm, style=nextline]
+\item[Arbejdsbesparelse] Løftet selv. Den samme indsats kræver færre personer.
+\item[Produktion] Mere produktion kræver mere af alle input.
+\item[Substitution] Virksomhederne bruger mere af den arbejdskraft, der bliver billig i forhold til sin produktivitet. Den erstatter kapital, materialer og de andre uddannelsesgrupper.
+\end{description}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[da,
+  group style={group size=2 by 1, horizontal sep=0.6cm, y descriptions at=edge left},
+  ybar=1pt, /pgf/bar width=9pt, area legend, width=7.9cm, height=6.2cm,
+  xmin=0.5, xmax=3.5, xtick=data, xticklabels={Ufaglærte, Faglærte, Videregående}, xmajorgrids=false,
+  ymin=-10.5, ymax=9.5, x tick label style={font=\footnotesize}, xtick style={draw=none}]
+\nextgroupplot[title={Standardlukning}, ylabel={Pct. af gruppens beskæftigede}, legend to name=dalegendsplit, legend columns=-1]
+\addplot[fill=fcgrey, draw=none] table[x=row, y=savS]{\dudd};
+\addplot[fill=fcblue, draw=none] table[x=row, y=outS]{\dudd};
+\addplot[fill=fcgreen, draw=none] table[x=row, y=subS]{\dudd};
+\legend{Arbejdsbesparelse, Produktion, Substitution}
+\draw[black, line width=0.4pt] (axis cs:0.5,0) -- (axis cs:3.5,0);
+\nextgroupplot[title={Udlandslukning}]
+\addplot[fill=fcgrey, draw=none] table[x=row, y=savF]{\dudd};
+\addplot[fill=fcblue, draw=none] table[x=row, y=outF]{\dudd};
+\addplot[fill=fcgreen, draw=none] table[x=row, y=subF]{\dudd};
+\draw[black, line width=0.4pt] (axis cs:0.5,0) -- (axis cs:3.5,0);
+\end{groupplot}
+\end{tikzpicture}
+
+\ref{dalegendsplit}
+\caption{De tre kræfter for hver uddannelsesgruppe. Pct. af gruppens beskæftigede. Tallene står i tabel~\ref{tab:splitpct} i bilag~\ref{sec:split}}
+\label{fig:splitpct}
+\end{figure}
+
+\begin{itemize}
+\item \textbf{Arbejdsbesparelsen er størst for personer med videregående uddannelse.} Den er 9,3 pct. af gruppen mod 6,2 pct. af de ufaglærte og 6,8 pct. af de faglærte.
+\item \textbf{Produktionen giver omtrent det samme til alle grupper.} I udlandslukningen er det 8,0 pct. for hver gruppe. I standardlukningen er det 7,8 pct. for personer med videregående uddannelse og 7,3 pct. for ufaglærte, fordi produktionen stiger mest i de brancher, der bruger mange med videregående uddannelse.
+\item \textbf{Substitution lukker hullet.} Besparelse og produktion alene ville efterlade 1,5 pct. af personerne med videregående uddannelse uden job i standardlukningen og 1,3 pct. i udlandslukningen. Samtidig ville der mangle ufaglærte. Virksomhederne erstatter derfor ufaglærte og faglærte med personer med videregående uddannelse.
+\item \textbf{Det kræver ikke, at lønnen falder.} Virksomheden ser på lønnen i forhold til produktiviteten. For personer med videregående uddannelse stiger produktiviteten 10,4 pct. og reallønnen 7,9 pct. i udlandslukningen. I forhold til deres produktivitet bliver de altså 2,5 pct. billigere. For ufaglærte stiger produktiviteten 6,8 pct. og reallønnen 7,8 pct., så de bliver 1,0 pct. dyrere. Personer med videregående uddannelse bliver dermed billigere i forhold til ufaglærte, selv om deres løn stiger mest.
+\end{itemize}
+
+\subsection{Løn og lønforskelle}
+\label{sec:wages}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Løn fordelt på uddannelse}
+\label{tab:wages}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+ & Beskæf- & Løft, & \multicolumn{2}{c}{Realløn, pct.} & \multicolumn{3}{c}{Relativ løn, ufaglærte = 100} \\
+\cmidrule(lr){4-5}\cmidrule(l){6-8}
+ & tigede & pct. & Standard & Udland & Udgangspunkt & Standard & Udland \\
+\midrule
+\dtableloen
+\bottomrule
+\end{tabular}
+
+\smallskip
+\parbox{14cm}{\footnotesize Beskæftigede: 1.000 personer i udgangspunktet. Realløn: afvigelse fra udgangspunktet i pct. Relativ løn: gruppens lønsum pr. beskæftiget i forhold til de ufaglærtes.}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[da, ybar=1pt, /pgf/bar width=13pt, area legend, width=11cm, height=6.2cm,
+  xmin=0.5, xmax=3.5, xtick=data, xticklabels={Ufaglærte, Faglærte, Videregående}, xmajorgrids=false, xtick style={draw=none},
+  ymin=0, ymax=12, ylabel={Pct.}, legend to name=dalegendwages, legend columns=-1,
+  nodes near coords={\pgfmathprintnumber[fixed, fixed zerofill, precision=1, use comma]{\pgfplotspointmeta}},
+  every node near coord/.append style={font=\scriptsize, black}]
+\addplot[fill=fcgrey, draw=none] table[x=row, y=shock]{\dudd};
+\addplot[fill=fcorange, draw=none] table[x=row, y=wS]{\dudd};
+\addplot[fill=fcblue, draw=none] table[x=row, y=wF]{\dudd};
+\legend{Løft i produktiviteten, Realløn i standardlukningen, Realløn i udlandslukningen}
+\end{axis}
+\end{tikzpicture}
+
+\ref{dalegendwages}
+\caption{Løftet i produktiviteten og stigningen i reallønnen for hver uddannelsesgruppe. Pct.}
+\label{fig:wages}
+\end{figure}
+
+\paragraph{Lønnen stiger næsten lige meget for alle.}
+\begin{itemize}
+\item Løftet er 3,6 pct.point større for personer med videregående uddannelse end for ufaglærte. Deres realløn stiger kun 0,6 pct. mere i standardlukningen og 0,1 pct. mere i udlandslukningen.
+\item I udgangspunktet er lønnen pr. beskæftiget 60,9 pct. højere for personer med videregående uddannelse end for ufaglærte. Forspringet vokser til 61,8 pct. i standardlukningen og 61,1 pct. i udlandslukningen.
+\item Faglærtes forspring til ufaglærte er 26,5 pct. i udgangspunktet og 26,6 pct. i begge lukninger.
+\item Gevinsten ved løftet deles altså bredt. Ufaglærte får en reallønsstigning, som er lige så stor som deres eget løft i standardlukningen og større i udlandslukningen.
+\end{itemize}
+
+\paragraph{Hvorfor vokser lønforskellen så lidt?}
+To kræfter trækker hver sin vej. Bilag~\ref{sec:gap} viser regnestykket.
+\begin{itemize}
+\item \textbf{Et større løft i den samme branche trækker lønnen op.} Når personer med videregående uddannelse får et større løft end deres ufaglærte kolleger, vil virksomheden have flere af dem. Men i den samme branche er deres løft i gennemsnit kun 1,9 pct.point større. Resten af forskellen på 3,6 pct.point kommer af, at de arbejder i brancher, hvor løftet er stort for alle. Og kun en tredjedel af forspringet går til lønnen. Resten går til, at gruppen bliver billigere i forhold til sin produktivitet. Det giver 0,64 pct. højere relativ løn i begge lukninger.
+\item \textbf{Brancherne trækker lønnen ned.} Det er trin 3 i afsnit~\ref{sec:step3}. Erhvervsservice har det største løft og 22 pct. af alle med videregående uddannelse, men kun 13 pct. af de ufaglærte. I udlandslukningen afgiver erhvervsservice 7.100 personer. De må finde job i andre brancher, og det sker kun, hvis gruppen bliver billigere. Det trækker 0,51 pct. fra. I standardlukningen sælger erhvervsservice mere og får flere beskæftigede, og fradraget er kun 0,11 pct.
+\item \textbf{Resultatet.} Lønforskellen til ufaglærte vokser 0,57 pct. i standardlukningen og 0,13 pct. i udlandslukningen. For faglærte er de to kræfter lige store, og lønforskellen til ufaglærte vokser 0,06 pct. i begge lukninger.
+\end{itemize}
+
+Lukningen har altså stor betydning for lønforskellen. Jo mere efterspørgslen flytter sig mod de brancher, der får de største løft, jo mere vinder den gruppe, der arbejder der.
+
+\subsection{Hvem flytter hvorhen?}
+\label{sec:moves}
+
+Figur~\ref{fig:bars} viser ændringen i beskæftigelsen for hver uddannelsesgruppe i hver branchegruppe. Antallet af personer i hver uddannelsesgruppe er givet, så søjlerne i én farve summer til nul over de ni branchegrupper. Tabel~\ref{tab:grouptype} har tallene.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[da,
+  group style={group size=2 by 1, horizontal sep=0.5cm, y descriptions at=edge left},
+  xbar=0pt, /pgf/bar width=3.6pt, area legend, scale only axis, width=5.4cm, height=8.4cm,
+  ymin=0.4, ymax=9.6, ytick=data, yticklabels from table={\dgroup}{label},
+  xmin=-5200, xmax=2400, xtick={-4000,-2000,0,2000},
+  y tick label style={font=\footnotesize}, ymajorgrids=false, ytick style={draw=none}]
+\nextgroupplot[title={Standardlukning}, legend to name=dalegendbars, legend columns=-1]
+\addplot[fill=fcgrey, draw=none] table[x=uS, y=row]{\dgroup};
+\addplot[fill=fcgreen, draw=none] table[x=sS, y=row]{\dgroup};
+\addplot[fill=fcpurple, draw=none] table[x=tS, y=row]{\dgroup};
+\legend{Ufaglærte, Faglærte, Videregående uddannelse}
+\nextgroupplot[title={Udlandslukning}]
+\addplot[fill=fcgrey, draw=none] table[x=uF, y=row]{\dgroup};
+\addplot[fill=fcgreen, draw=none] table[x=sF, y=row]{\dgroup};
+\addplot[fill=fcpurple, draw=none] table[x=tF, y=row]{\dgroup};
+\end{groupplot}
+\end{tikzpicture}
+
+\ref{dalegendbars}
+\caption{Ændring i beskæftigelsen fordelt på branchegrupper og uddannelse. Personer}
+\label{fig:bars}
+\end{figure}
+
+To ting bestemmer en søjle i figuren:
+
+\begin{description}[itemsep=1pt, leftmargin=0.6cm, style=nextline]
+\item[Branchens samlede beskæftigelse.] Det er trin 3: produktionen i forhold til løftet. Den flytter de tre søjler i en branchegruppe i samme retning.
+\item[Blandingen af uddannelser i branchen.] En branche ansætter flere fra en gruppe i forhold til en anden, når gruppens løft er tilstrækkeligt meget større end den andens. Grænsen afhænger af, hvor meget gruppens løn stiger i forhold til den andens. Den flytter søjlerne i en branchegruppe i hver sin retning.
+\end{description}
+
+\paragraph{Udlandslukningen.}
+\begin{itemize}
+\item \textbf{Erhvervsservice afgiver alle grupper.} Gruppen har det største løft (12,5 pct.), og produktionen stiger som i resten af økonomien. Den afgiver 4.800 med videregående uddannelse, 1.400 faglærte og 900 ufaglærte. To ud af tre er personer med videregående uddannelse. De er 57 pct. af de beskæftigede i erhvervsservice, og deres løft (13,5 pct.) er større end de faglærtes (11,3 pct.) og de ufaglærtes (9,8 pct.).
+\item \textbf{De andre brancher tager imod.} Industri får 2.500 personer, øvrige tjenester 2.100, bygge og anlæg 1.500, handel og transport 1.000, offentlige tjenester 900 og landbrug 800. Løftet er 7,0 pct. i industri, 5,2 pct. i øvrige tjenester og 4,9 pct. i bygge og anlæg.
+\item \textbf{Modtagerne ansætter mest med videregående uddannelse.} Lønnen for personer med videregående uddannelse stiger kun 0,13 pct. mere end lønnen for ufaglærte. En branche ansætter derfor flere af dem i forhold til ufaglærte, når deres løft er mere end 0,4 pct.point større end de ufaglærtes. Det er det i 62 af de 63 brancher. I industrien er 35 pct. af de beskæftigede personer med videregående uddannelse, men de er 55 pct. af tilgangen (1.400 af 2.500). I bygge og anlæg er de 17 pct. af de beskæftigede og 47 pct. af tilgangen (700 af 1.500).
+\item \textbf{Offentlige tjenester samt handel og transport skifter blanding.} Offentlige tjenester får 1.100 med videregående uddannelse og afgiver 200 ufaglærte. Handel og transport får 900 med videregående uddannelse og 300 ufaglærte og afgiver 300 faglærte.
+\end{itemize}
+
+\paragraph{Standardlukningen.}
+\begin{itemize}
+\item \textbf{Erhvervsservice får alle grupper.} Salget til udlandet opvejer besparelsen. Gruppen får 400 til 600 personer fra hver uddannelsesgruppe.
+\item \textbf{Brancher, der sælger hjemme, afgiver alle grupper.} Handel og transport afgiver 500 ufaglærte, 1.100 faglærte og 800 med videregående uddannelse. De største fald er i engroshandel, detailhandel og skibsfart. Detailhandel sælger kun på hjemmemarkedet, og skibsfart bliver dyrere i forhold til udlandet. Fast ejendom, råstoffer og forsyning samt landbrug afgiver også alle grupper.
+\item \textbf{Brancher med små løft tager imod.} Øvrige tjenester får 600 til 700 personer fra hver gruppe. Bygge og anlæg får 500 faglærte og 500 med videregående uddannelse.
+\item \textbf{Blandingen skifter i industrien og i offentlige tjenester.} Lønnen for personer med videregående uddannelse stiger 0,57 pct. mere end lønnen for ufaglærte. En branche ansætter derfor kun flere af dem i forhold til ufaglærte, når deres løft er mere end 1,6 pct.point større. Det er det i 44 af de 63 brancher. I industrien er forskellen 4,4 pct.point: industrien får 600 med videregående uddannelse og afgiver 400 ufaglærte og faglærte. I offentlige tjenester er forskellen 1,4 pct.point: de afgiver 700 med videregående uddannelse og får 500 ufaglærte og faglærte. Offentlige tjenester har 44 pct. af alle beskæftigede med videregående uddannelse.
+\end{itemize}
+
+\paragraph{Omfanget.} I standardlukningen arbejder 3.200 ufaglærte, 3.700 faglærte og 4.900 med videregående uddannelse i en anden branche end i udgangspunktet. I udlandslukningen er tallene 3.900, 4.800 og 7.400. Det er 0,4 til 0,6 pct. af hver gruppe.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Ændring i beskæftigelsen fordelt på branchegrupper og uddannelse. Personer}
+\label{tab:grouptype}
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+ & \multicolumn{4}{c}{Standardlukning} & \multicolumn{4}{c}{Udlandslukning} \\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+ & Ufagl. & Fagl. & Videreg. & Alle & Ufagl. & Fagl. & Videreg. & Alle \\
+\midrule
+\dtablegrouptype
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{AI-prisens betydning}
+\label{sec:fee}
+
+Stødet har to dele: løftet i produktiviteten og AI-prisen. AI-prisen er 10.000 kr. for hver beskæftiget, der arbejder med AI. Ikke alle beskæftigede arbejder med AI, så den er i gennemsnit 2.090 kr. pr. beskæftiget og i alt 0,21 pct. af BNP. For at skille de to dele ad er modellen også regnet med løftet alene, uden AI-pris, i hver af de to lukninger. Tabel~\ref{tab:feeeffect} viser resultatet med AI-pris minus resultatet uden. Forskellen er virkningen af AI-prisen. I standardlukningen stiger BNP for eksempel 0,06 pct.point mindre med AI-pris end uden.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Virkningen af AI-prisen i langsigtsligevægten. Pct.point af afvigelsen fra udgangspunktet, når andet ikke er nævnt}
+\label{tab:feeeffect}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+ & Standardlukning & Udlandslukning \\
+\midrule
+\dtableaipris
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item \textbf{Standardlukningen.} Økonomien betaler AI-prisen med mindre forbrug og mere nettoeksport. Det private forbrug er 0,4 pct. lavere med AI-prisen. Eksporten er 0,2 pct. højere, og nettoeksporten er 0,13 pct. af BNP højere. BNP er 0,06 pct. lavere og reallønnen 0,07 pct. lavere. Overførslen til husholdningerne er 0,08 pct. af BNP lavere, hvoraf det offentliges egen AI-pris er 0,05 pct.
+\item \textbf{Udlandslukningen.} Renten er 0,2 pct.point lavere med AI-prisen: 4,35 pct. mod 4,56 pct. uden. Investeringerne er derfor 0,6 pct. højere, kapitalapparatet 0,6 pct., reallønnen 0,6 pct. og BNP 0,2 pct. En sandsynlig forklaring er, at AI-prisen tager indkomst fra husholdningerne, så en lavere rente er nok til at holde forbrugerprisen uændret.
+\item \textbf{Brancherne.} Mønstret er det samme. Korrelationen mellem ændringen i branchernes beskæftigelse med og uden AI-pris er 0,99 i begge lukninger. Den største forskel for en enkelt branche er 500 personer i standardlukningen og 400 i udlandslukningen. Årsagen er, at AI-prisen ikke indgår i omkostningen ved en ekstra medarbejder.
+\end{itemize}
+
+\section*{Litteratur}
+
+{\small
+\begin{list}{}{\setlength{\leftmargin}{1.5em}\setlength{\itemindent}{-1.5em}\setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}}
+\item Aghion, P., Jones, B. F. og Jones, C. I. (2019). Artificial intelligence and economic growth. I A. Agrawal, J. Gans og A. Goldfarb (red.), \emph{The Economics of Artificial Intelligence: An Agenda}, 237--282. University of Chicago Press.
+\item Baumol, W. J. (1967). Macroeconomics of unbalanced growth: the anatomy of urban crisis. \emph{American Economic Review}, 57(3), 415--426.
+\item Bessen, J. (2019). Automation and jobs: when technology boosts employment. \emph{Economic Policy}, 34(100), 589--626.
+\item Hulten, C. R. (1978). Growth accounting with intermediate inputs. \emph{Review of Economic Studies}, 45(3), 511--518.
+\item Matsuyama, K. (2009). Structural change in an interdependent world: a global view of manufacturing decline. \emph{Journal of the European Economic Association}, 7(2--3), 478--486.
+\item Ngai, L. R. og Pissarides, C. A. (2007). Structural change in a multisector model of growth. \emph{American Economic Review}, 97(1), 429--443.
+\item Nordhaus, W. D. (2008). Baumol's diseases: a macroeconomic perspective. \emph{The B.E. Journal of Macroeconomics}, 8(1), artikel 9.
+\end{list}}
+
+\clearpage
+\appendix
+\section{Opdelingen af beskæftigelse og lønforskel}
+
+\subsection{De tre kræfter}
+\label{sec:split}
+
+Antallet af beskæftigede med en given uddannelse i en branche kan skrives som et produkt:
+\begin{equation}
+\text{beskæftigede} \;=\; \text{produktion} \;\times\; \frac{\text{effektiv arbejdskraft}}{\text{produktion}} \;\times\; \frac{\text{beskæftigede}}{\text{effektiv arbejdskraft}} .
+\label{eq:split}
+\end{equation}
+Effektiv arbejdskraft er antallet af personer gange deres produktivitet. Ændringen i beskæftigelsen er summen af ændringerne i de tre led. Det første led er produktionen, det midterste er substitutionen, og det sidste er arbejdsbesparelsen. Summen over alle brancher er nul for hver uddannelsesgruppe.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Ændringen i beskæftigelsen delt på de tre kræfter. Personer}
+\label{tab:split}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+ & Arbejds- & & Sub- & & \\
+ & besparelse & Produktion & stitution & Øvrigt & I alt \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{Standardlukning}} \\
+\dtablesplitS
+\midrule
+\multicolumn{6}{@{}l}{\emph{Udlandslukning}} \\
+\dtablesplitF
+\bottomrule
+\end{tabular}
+
+\smallskip
+\parbox{12.5cm}{\footnotesize Øvrigt: en faktor i modellen, som holder gruppens gennemsnitlige arbejdsindsats pr. person uændret, når personer flytter mellem brancher med forskellig løn pr. person.}
+\end{table}
+
+\begin{itemize}
+\item \textbf{Arbejdsbesparelsen} fjerner behovet for 218.000 personer i begge lukninger. Det er 7,7 pct. af de beskæftigede.
+\item \textbf{Produktionen} skaber behov for 212.000 personer i standardlukningen og 226.000 i udlandslukningen.
+\item \textbf{Substitution} giver 10.000 personer i standardlukningen, fordi reallønnen stiger mindre end produktiviteten (7,2 mod 8,9 pct.). I udlandslukningen er substitutionen tæt på nul i alt. Den giver 19.000 flere med videregående uddannelse og 20.000 færre ufaglærte og faglærte.
+\item \textbf{Erhvervsservice.} Arbejdsbesparelsen er 50.000 personer, som er 11 pct. af gruppens beskæftigede. Produktionen giver 44.000 personer i standardlukningen og 37.000 i udlandslukningen, og substitution giver 8.900 og 6.800.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{3.8pt}
+\caption{Ændringen i beskæftigelsen for hver uddannelsesgruppe delt på de tre kræfter. Pct. af gruppens beskæftigede}
+\label{tab:splitpct}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+ & \multicolumn{4}{c}{Standardlukning} & \multicolumn{4}{c}{Udlandslukning} \\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+ & Arbejds- & Produk- & Substi- & & Arbejds- & Produk- & Substi- & \\
+ & besparelse & tion & tution & Øvrigt & besparelse & tion & tution & Øvrigt \\
+\midrule
+\dtablesplitpct
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Lønforskellen}
+\label{sec:gap}
+
+I hver branche vælger virksomheden mellem to grupper $a$ og $b$ efter deres løn i forhold til deres produktivitet. Med substitutionselasticiteten $\sigma$ og en given samlet beskæftigelse i hver gruppe følger ændringen i den relative løn af
+\begin{equation}
+\Delta \ln \frac{w_a}{w_b} \;=\; \frac{\sigma-1}{\sigma}\;\overline{\left(z_{a,i}-z_{b,i}\right)} \;+\; \frac{1}{\sigma}\;\overline{\Delta \ln n_{b,i}} \;+\; \text{rest} .
+\label{eq:gap}
+\end{equation}
+Her er $w$ lønnen, $z_{a,i}$ løftet for gruppe $a$ i branche $i$ og $n_{b,i}$ antallet af beskæftigede fra gruppe $b$ i branche $i$. Stregen er et gennemsnit over brancherne, vægtet med hvor gruppe $a$ arbejder. I modellen er $\sigma = 1{,}5$. Det første led er det større løft i den samme branche. Det andet led er beskæftigelsen i de brancher, hvor gruppe $a$ arbejder.
+
+I en enkelt branche stiger antallet af personer fra gruppe $a$ i forhold til gruppe $b$, når $(\sigma-1)(z_{a,i}-z_{b,i})$ er større end $\sigma$ gange ændringen i den relative løn. Med en lille korrektion for faktoren i tabel~\ref{tab:split} giver det grænserne på 1,6 og 0,4 pct.point i afsnit~\ref{sec:moves}.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Ændringen i lønforskellen til ufaglærte delt på de to led i ligning~(\ref{eq:gap}). Pct.}
+\label{tab:gap}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Videregående uddannelse} & \multicolumn{2}{c}{Faglærte} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+ & Standard & Udland & Standard & Udland \\
+\midrule
+\dtableloengab
+\bottomrule
+\end{tabular}
+
+\smallskip
+\parbox{12.5cm}{\footnotesize Øvrigt: faktoren i tabel~\ref{tab:split} og en lille afvigelse fra tilnærmelsen. Ligningen er regnet for de 63 brancher.}
+\end{table}
+
+\begin{itemize}
+\item For personer med videregående uddannelse står erhvervsservice alene for $-$0,25 pct. af det andet led på $-$0,51 pct. i udlandslukningen.
+\item For faglærte er løftet i den samme branche 0,5 pct.point større end for ufaglærte. Det giver 0,17 pct. Det andet led er $-$0,15 og $-$0,18 pct., især fordi handel og transport har 41 pct. af de ufaglærte mod 31 pct. af de faglærte.
+\end{itemize}
+
+\clearpage
+\section{Alle brancher}
+\label{sec:all}
+
+Løft: lønvægtet gennemsnit over de tre uddannelsesgrupper. Pris: branchens pris i forhold til forbrugerprisen. Alle kolonner undtagen de to sidste er i pct. Std. er standardlukningen, og Udl. er udlandslukningen.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.2pt}
+\caption{Landbrug, råstoffer, industri, forsyning samt bygge og anlæg. Afvigelse fra udgangspunktet}
+\label{tab:goods}
+\begin{tabular}{@{}llrrrrrrrrr@{}}
+\toprule
+ & & & \multicolumn{2}{c}{Produktion} & \multicolumn{2}{c}{Pris} & \multicolumn{2}{c}{Beskæft., pct.} & \multicolumn{2}{c}{Beskæft., pers.} \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(l){10-11}
+Kode & Branche & Løft & Std. & Udl. & Std. & Udl. & Std. & Udl. & Std. & Udl. \\
+\midrule
+\dtablegoods
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Serviceerhverv. Afvigelse fra udgangspunktet}
+\label{tab:services}
+\begin{tabular}{@{}llrrrrrrrrr@{}}
+\toprule
+ & & & \multicolumn{2}{c}{Produktion} & \multicolumn{2}{c}{Pris} & \multicolumn{2}{c}{Beskæft., pct.} & \multicolumn{2}{c}{Beskæft., pers.} \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(l){10-11}
+Kode & Branche & Løft & Std. & Udl. & Std. & Udl. & Std. & Udl. & Std. & Udl. \\
+\midrule
+\dtableservices
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

@@ -1,0 +1,780 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{pgfplots}
+\usepackage{pgfplotstable}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{compat=1.18}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\code}[1]{\texttt{#1}}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\belowcaptionskip}{6pt}
+
+% Chart colours and styles. Orange is the standard closure. Blue is the foreign closure.
+\definecolor{fcblue}{RGB}{0,84,159}
+\definecolor{fcorange}{RGB}{217,95,2}
+\definecolor{fcgrey}{RGB}{110,110,110}
+\definecolor{fcgreen}{RGB}{27,158,119}
+\definecolor{fcpurple}{RGB}{117,112,179}
+\definecolor{fcred}{RGB}{200,40,60}
+\pgfplotsset{
+  da/.style={
+    x tick label style={/pgf/number format/1000 sep={}},
+    y tick label style={/pgf/number format/fixed},
+    scaled ticks=false,
+    tick label style={font=\footnotesize},
+    title style={font=\small, yshift=-1ex},
+    label style={font=\footnotesize},
+    grid=major, grid style={gray!25},
+    legend style={font=\footnotesize, draw=none, /tikz/every even column/.append style={column sep=0.8em}},
+  },
+  years/.style={xmin=2025, xmax=2075},
+  narrow/.style={width=5.7cm, height=4.7cm, xtick={2030,2050,2070}},
+  wide/.style={width=7.7cm, height=5.6cm, xtick={2030,2040,2050,2060,2070}},
+  standard/.style={fcorange, line width=1.1pt, densely dashed},
+  foreign/.style={fcblue, line width=1.1pt},
+  standardmark/.style={only marks, mark=*, mark size=1.6pt, fcorange},
+  foreignmark/.style={only marks, mark=square*, mark size=1.5pt, fcblue},
+  zero/.style={black, line width=0.4pt, forget plot},
+}
+% The two closures in one panel: column prefix of the data table.
+\newcommand{\both}[1]{%
+  \addplot[standard] table[x=year, y=#1S]{\dmacro};
+  \addplot[foreign] table[x=year, y=#1F]{\dmacro};}
+\newcommand{\zeroline}{\addplot[zero, domain=2025:2075, samples=2] {0};}
+% Persons by industry group: closure letter.
+\newcommand{\grouplines}[1]{%
+  \zeroline
+  \addplot[fcblue, line width=1pt] table[x=year, y=ng3#1]{\dmacro};
+  \addplot[fcorange, line width=1pt] table[x=year, y=ng4#1]{\dmacro};
+  \addplot[fcgreen, line width=1pt] table[x=year, y=ng5#1]{\dmacro};
+  \addplot[fcpurple, line width=1pt] table[x=year, y=ng6#1]{\dmacro};
+  \addplot[fcgrey, line width=1pt, densely dashed] table[x=year, y=ng7#1]{\dmacro};
+  \addplot[fcred, line width=1pt, densely dashed] table[x=year, y=ng8#1]{\dmacro};}
+
+% Chart data and table rows: \dmacro, \dind, \dgroup, and the \dtable... macros.
+\input{da_productivity_shock_elas_data}
+
+\title{The DA productivity shock in GREU\\ with product choice in intermediate inputs:\\ two closures, industries, and education}
+\author{}
+\date{3 December 2026}
+
+\begin{document}
+\maketitle
+
+\section{Summary}
+
+This note shows the shock of \code{DAProductivityShock.jl} in two closures of the model. The shock has two parts: a rise in labour productivity, and a fee that firms pay abroad for each employed person. The main results are for 2070.
+
+The model is new in one part since the note of 2 December (\code{da\_productivity\_shock.tex}). Industries now choose between the products in their intermediate inputs, with an elasticity of substitution of 0.9. In the note of 2 December, each product was a fixed share. Section~\ref{sec:changes} compares the two notes.
+
+\begin{itemize}
+\item \textbf{Productivity.} Labour productivity rises from 2026 in all 189 cells (3 labour types in 63 industries). The rise is between 2.0 and 19.3 per cent. The wage-weighted mean is 8.9 per cent: 6.8 per cent for unskilled, 7.4 for skilled, and 10.4 for tertiary labour.
+\item \textbf{Fee.} The fee is 2{,}090 DKK per employed person on average, at 2026 prices. It is between 270 and 5{,}200 DKK. The total is 0.21 per cent of GDP in each year.
+\item \textbf{Two closures.} In the standard closure, foreign prices, foreign markets, and the ECB rate do not change. In the foreign closure (\code{ForeignClosure}), the foreign price of each product follows the home price, the export market follows home imports, and the ECB rate holds the consumer price.
+\item \textbf{The economy.} In 2070, GDP is 8.3 per cent above the baseline in both closures. The real wage rises 7.3 per cent in the standard closure and 7.8 per cent in the foreign closure. The product choice changes GDP and the real wage by less than 0.1 percentage points in both closures.
+\item \textbf{Output by industry.} In the standard closure, output rises more where the shock is larger: between 1.9 and 13.6 per cent. Prices fall against fixed foreign prices, and exports of some services rise 26 to 40 per cent. In the foreign closure, output rises between 5.2 and 10.5 per cent, and 54 of the 63 industries are between 7.5 and 9.5 per cent. With fixed shares, 61 industries were in this range.
+\item \textbf{Effect of the product choice.} Firms buy more of the products that become cheap. These are the services with the largest shock. Against fixed shares, output of financial services is 1.9 percentage points higher in the standard closure and 1.8 points higher in the foreign closure. In the foreign closure, output now rises more where the shock is larger. With fixed shares, it did not.
+\item \textbf{Employment by industry.} Labour supply is fixed for each labour type, so persons only move between industries. Few move: 10{,}800 persons (0.38 per cent) in the standard closure and 11{,}700 (0.42 per cent) in the foreign closure. With fixed shares, 15{,}600 persons moved in the foreign closure. In the foreign closure, business services lose 4{,}300 persons, and manufacturing and construction gain 2{,}200. In the standard closure, business services sell more and gain 3{,}300 persons. Trade and transport lose 3{,}200 persons, and other services gain 1{,}800.
+\item \textbf{Education.} The shock is largest for tertiary labour, but the wages of the three types rise by almost the same per cent: 6.9, 6.9, and 7.6 per cent in the standard closure and 7.6, 7.7, and 8.0 per cent in the foreign closure. Firms replace other labour with tertiary labour, and this takes up the extra labour that the larger shock saves.
+\item \textbf{Effect of the fee.} The fee changes little (Section~\ref{sec:fee}). In the standard closure, private consumption is 0.4 per cent lower with the fee, and GDP is 0.06 per cent lower. In the model, a firm does not count the fee in the cost of an extra person. The fee thus does not change the pattern by industry.
+\end{itemize}
+
+\section{The shock}
+\label{sec:shock}
+
+\subsection{Productivity}
+
+For each labour type $l$ and industry $i$, the shock multiplies the labour productivity factor \code{aProd[l,i,t]} by one plus the value, in all years from 2026 to 2075.
+The factor is labour-augmenting. The values are from sheet \code{Stød} of \code{data/shock/DA\_data\_NACE.xlsx}.
+
+\begin{table}[H]
+\centering
+\small
+\caption{The shock by industry group and labour type. Per cent, weighted with the baseline wage sum of 2070}
+\label{tab:shock}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+ & Persons, & & & & \\
+Industry group (NACE sections) & thousand & Unskilled & Skilled & Tertiary & All \\
+\midrule
+\dtableshock
+\bottomrule
+\end{tabular}
+
+\smallskip
+\parbox{13cm}{\footnotesize Agriculture: A. Mining and utilities: B, D, E. Manufacturing: C. Construction: F. Trade and transport: G, H, I. Business services: J, K, M, N. Real estate: L. Public services: O, P, Q. Other services: R, S, T. Persons are baseline employment in 2070.}
+\end{table}
+
+\begin{itemize}
+\item The shock is largest in financial services, insurance, and auxiliary financial services (K64 to K66): 18 to 19 per cent. It is smallest in food manufacturing and in other personal services: 3.4 per cent.
+\item In 50 of the 63 industries, the shock is largest for tertiary labour and smallest for unskilled labour.
+\item Figure~\ref{fig:dots} shows the shock of each industry and labour type.
+\end{itemize}
+
+\subsection{The fee}
+
+For each employed person of labour type $l$ in industry $i$, the firm pays a fee abroad. The module \code{LaborFee} has the equation
+\begin{equation}
+\text{\code{vLaborFee\_l\_i[l,i,t]}} \;=\; \text{\code{rLaborFee\_l\_i[l,i,t]}} \cdot \text{\code{vLaborFeeBase[t]}} \cdot \text{\code{nL\_l\_i[l,i,t]}} .
+\end{equation}
+\begin{itemize}
+\item \textbf{Base.} \code{vLaborFeeBase} is 10{,}000 DKK per person in 2026. This is 1{,}340 EUR at 7.46 DKK per EUR. After 2026 it rises 3.0 per cent each year, which is the nominal growth rate of the model.
+\item \textbf{Share.} \code{rLaborFee\_l\_i} is from sheet \code{Pris} of the workbook. It is between 0.027 and 0.52. The fee is thus between 266 DKK (unskilled persons in wood products) and 5{,}198 DKK (tertiary persons in insurance).
+\item \textbf{Mapping.} For the shock and for the share, the value of a model industry is the plain mean over its leaf codes with employees.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\small
+\caption{The fee by industry group and labour type. DKK per employed person at 2026 prices, weighted with the baseline persons of 2070}
+\label{tab:fee}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+ & & & & & Per cent of \\
+Industry group & Unskilled & Skilled & Tertiary & All & the wage sum \\
+\midrule
+\dtablefeegroups
+\bottomrule
+\end{tabular}
+
+\smallskip
+\parbox{12.5cm}{\footnotesize Per cent of the wage sum: the fee of the standard closure in 2070 divided by the baseline wage sum of the group.}
+\end{table}
+
+\begin{itemize}
+\item The mean fee is 2{,}089 DKK per person: 1{,}470 DKK for unskilled, 1{,}679 for skilled, and 2{,}736 for tertiary persons.
+\item The fee is large where the shock is large. Over the 63 industries, the correlation between the fee per person and the shock is 0.72. The fee is largest in legal, accounting, and consulting services (3{,}900 DKK) and in financial services (3{,}800 DKK). It is smallest in wood products (600 DKK).
+\item The total is 0.21 per cent of GDP in each year and 0.40 per cent of the wage sum. In 2026 it is 5.9 billion DKK.
+\item Non-financial corporations pay 0.13 per cent of GDP, the government 0.05 per cent, and households and financial corporations 0.01 per cent each. The split uses the shares of the sectors in each industry.
+\end{itemize}
+
+\paragraph{The fee in the accounts.}
+\begin{itemize}
+\item The fee lowers the net lending of the sector that pays it. It is income of the rest of the world.
+\item The part that the government pays is primary expenditure.
+\item A firm does not count the fee in the cost of an extra person. Labour demand does not respond directly to the fee. The fee thus has the effect of a fixed payment abroad.
+\end{itemize}
+
+\paragraph{Public finances.}
+A lump-sum transfer to households holds the primary balance of the government on the baseline path in each year. The transfer is \code{vHhLumpSum}. This is the rule of \code{DAProductivityShock.jl}.
+
+\section{The two closures}
+\label{sec:closures}
+
+\subsection{Assumptions in both closures}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Assumptions that the two closures share}
+\label{tab:common}
+\begin{tabular}{@{}lp{11.6cm}@{}}
+\toprule
+Part & Assumption \\
+\midrule
+Labour supply & The number of persons of each labour type is exogenous, for home households and for foreign workers. The baseline has 680{,}000 unskilled, 914{,}000 skilled, and 1{,}229{,}000 tertiary persons in 2070. \\ \addlinespace[3pt]
+Wages & Each labour type has one wage per efficiency unit, \code{pW\_l}, in all industries. It clears the market of that type. Persons move between industries with no cost. \\ \addlinespace[3pt]
+Production & Nested CES functions. The elasticity is 1.5 between unskilled and skilled labour and 1.5 between these two and tertiary labour. The elasticity between labour and the bundle of equipment and energy is from GrønREFORM: 1.17 in services, 0.82 in construction, 0.67 in agriculture, 0.51 in manufacturing, and 0.10 in real estate and in energy supply. \\ \addlinespace[3pt]
+Intermediate inputs & Each industry has an energy input and a materials input. The choice between the products in each input is a CES function with an elasticity of 0.9 (\code{eIntermediate\_m\_i}). This is new. The value is an assumption. In the note of 2 December, each product was a fixed share of its input. \\ \addlinespace[3pt]
+Fixed amounts & \code{SluggishScaling} is in the base model. The fixed cost of each industry follows its output, production taxes and subsidies follow its output value, and net pension saving follows GDP. Each amount closes 20 per cent of the gap in a year. The fixed cost is 3.2 per cent of all inputs on average. \\ \addlinespace[3pt]
+Demand & The price elasticity of exports is 5. The elasticity between home and imported products is 2. The elasticities between consumption groups are 0.3 to 1.04. \\ \addlinespace[3pt]
+Government & Government consumption of each product is a fixed share of nominal GDP. The baseline has no fiscal rule. In the shock, the transfer \code{vHhLumpSum} holds the primary balance. \\ \addlinespace[3pt]
+Modules & The runs use \code{Settings.model\_modules} and the module \code{LaborFee}. The rigidity modules and the green transition modules are off. \\ \addlinespace[3pt]
+Baseline & \code{Output/baseline.parquet} of 3 December 2026, with the product choice in intermediate inputs (\code{baseline\_elas.tex}). The 2019 data are those of the baseline of 2 December. The first shock year is 2026 and the last year is 2075. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Differences}
+
+\begin{table}[H]
+\centering
+\small
+\caption{The rest of the world in the two closures}
+\label{tab:closures}
+\begin{tabular}{@{}p{4.3cm}p{4.2cm}p{6.6cm}@{}}
+\toprule
+ & Standard closure & Foreign closure \\
+\midrule
+Import price of each product & Exogenous & Follows the home basic price of the product \\ \addlinespace[3pt]
+Foreign price on the export market of each product & Exogenous & Follows the home export price of the product \\ \addlinespace[3pt]
+Foreign market for each export product & Exogenous & Follows home imports of the product \\ \addlinespace[3pt]
+Tourists from abroad & Foreign price and market are exogenous & The foreign price follows the home tourist price. The market follows household consumption \\ \addlinespace[3pt]
+ECB rate & Exogenous, 4 per cent & Holds the consumer price index on the baseline path. The rate of year $t+1$ is set in year $t$ \\ \addlinespace[3pt]
+Equations & 2{,}918{,}841 & 2{,}928{,}040 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item \textbf{Standard closure.} This is the model of \code{DAProductivityShock.jl}: the base model plus the equations of \code{LaborFee}. Only the home economy gets the shock. Home prices fall against foreign prices, and foreign buyers respond with an elasticity of 5.
+\item \textbf{Foreign closure.} This is the same model plus the equations of \code{ForeignClosure}. The price of each home product does not change against the foreign price of the same product. Exports of a product change by the same per cent as imports of that product. This is closer to a shock that the trade partners also get. The note \code{foreign\_closure.tex} gives the equations.
+\item \textbf{Tests.} The baseline sets the 9{,}199 ratios of the foreign closure. A zero shock with the foreign closure returns the baseline.
+\end{itemize}
+
+\section{The economy}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Main variables. Per cent deviation from the baseline, when no other unit is given}
+\label{tab:macro}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+ & \multicolumn{4}{c}{Standard closure} & \multicolumn{4}{c}{Foreign closure} \\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+ & 2026 & 2030 & 2040 & 2070 & 2026 & 2030 & 2040 & 2070 \\
+\midrule
+\dtablemacro
+\bottomrule
+\end{tabular}
+
+\smallskip
+\parbox{15cm}{\footnotesize Real wage: wage per efficiency unit of the labour type divided by the consumer price. Terms of trade: export price divided by import price. ECB rate: level. Lump sum: \code{vHhLumpSum} in per cent of baseline GDP. Fee paid abroad: in per cent of baseline GDP. Net exports: change in the ratio to GDP, percentage points.}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[da, years, narrow, group style={group size=3 by 2, horizontal sep=1.1cm, vertical sep=1.3cm}]
+\nextgroupplot[title={GDP}, ylabel={Per cent}, legend to name=dalegendmacro, legend columns=-1]
+\both{gdp} \legend{Standard closure, Foreign closure}
+\nextgroupplot[title={Private consumption}]
+\both{con}
+\nextgroupplot[title={Investment}]
+\both{inv}
+\nextgroupplot[title={Exports}, ylabel={Per cent}]
+\both{exp}
+\nextgroupplot[title={Imports}]
+\both{imp}
+\nextgroupplot[title={Capital}]
+\both{cap}
+\end{groupplot}
+\end{tikzpicture}
+
+\ref{dalegendmacro}
+\caption{Demand and capital. Per cent deviation from the baseline}
+\label{fig:macro}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[da, years, narrow, group style={group size=3 by 2, horizontal sep=1.1cm, vertical sep=1.3cm}]
+\nextgroupplot[title={Real wage}, ylabel={Per cent}, legend to name=dalegendprices, legend columns=-1]
+\both{wage} \legend{Standard closure, Foreign closure}
+\nextgroupplot[title={Consumer price}]
+\zeroline \both{pc}
+\nextgroupplot[title={Terms of trade}]
+\zeroline \both{tot}
+\nextgroupplot[title={ECB rate, per cent}, ylabel={Per cent}]
+\both{ecb}
+\nextgroupplot[title={Lump sum, per cent of GDP}]
+\zeroline \both{lump}
+\nextgroupplot[title={Net exports, per cent of GDP}]
+\zeroline \both{nx}
+\end{groupplot}
+\end{tikzpicture}
+
+\ref{dalegendprices}
+\caption{Wage, prices, the ECB rate, the lump-sum transfer, and net exports. Per cent deviation from the baseline, when no other unit is given}
+\label{fig:prices}
+\end{figure}
+
+\paragraph{Standard closure.}
+\begin{itemize}
+\item GDP is 8.3 per cent above the baseline in 2070. This is a little less than the mean shock of 8.9 per cent.
+\item Exports rise 5.1 per cent. To sell them, the export price falls 1.2 per cent against the fixed import price.
+\item This loss in the terms of trade holds the real wage (7.3 per cent) and private consumption (7.9 per cent) below GDP. The wage rises by the same per cent as value added, but the price of value added falls 0.7 per cent against the consumer price.
+\item Capital rises 7.3 per cent, less than output. The price of investment goods rises 1.0 per cent against the price of value added: they contain imports, and construction has a small shock.
+\item In the first years, investment is 23 to 28 per cent above the baseline, the consumer price is up to 1.1 per cent above, and net exports are 2 to 3 per cent of GDP below.
+\end{itemize}
+
+\paragraph{Foreign closure.}
+\begin{itemize}
+\item All parts of demand are 7.5 to 8.6 per cent above the baseline in 2070. Exports and imports both rise 8.2 per cent. The terms of trade fall only 0.2 per cent.
+\item GDP rises 8.3 per cent, as in the standard closure. The ECB rate ends at 4.38 per cent, so the hurdle rate of firms is 0.13 percentage points higher. Capital rises 7.5 per cent, less than output.
+\item The real wage rises 7.8 per cent, less than GDP. The cost of capital is higher, and the wage share of value added falls 0.2 percentage points.
+\item The effects come later than in the standard closure. Private consumption is 1.9 per cent above the baseline in 2026 and 3.7 per cent in 2030. The ECB rate is 2.9 per cent in 2027 and 6.4 per cent in 2028, and it stays above 5 per cent until 2035. These rate changes are large (Section~\ref{sec:limits}).
+\end{itemize}
+
+\paragraph{Lump sum.}
+\begin{itemize}
+\item In the standard closure, the primary balance has room for a transfer of 1.2 per cent of GDP in 2026. The transfer is close to zero in 2029 and 0.4 per cent of GDP in 2070.
+\item In the foreign closure, the transfer is 1.7 per cent of GDP in 2026, $-$0.5 per cent in 2028, and 0.35 per cent in 2070.
+\item The transfer is small because most of the extra revenue goes to expenditure that follows GDP. In the standard closure in 2070, primary revenue is 3.4 per cent of baseline GDP above the baseline. Government consumption alone takes 1.5 per cent, and the fee that the government pays takes 0.05 per cent.
+\item The rule holds the primary balance only. In the foreign closure, the total balance of the government is 1.0 per cent of baseline GDP above the baseline in 2070. The government has large net financial assets in the baseline, and the rate is higher.
+\end{itemize}
+
+\section{Industries in 2070}
+\label{sec:industries}
+
+Figure~\ref{fig:dots} shows all 63 industries. Figure~\ref{fig:scatter} shows the relation to the size of the shock, and Table~\ref{tab:groups} shows nine industry groups. Appendix~\ref{sec:all} has the numbers of all industries.
+
+\begin{figure}[p]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=3 by 1, horizontal sep=0.35cm, y descriptions at=edge left},
+  scale only axis, width=3.3cm, height=19.4cm,
+  ymin=0.3, ymax=63.7, ytick=data, yticklabels from table={\dind}{label},
+  y tick label style={font=\scriptsize}, x tick label style={font=\footnotesize, /pgf/number format/fixed},
+  grid=major, grid style={gray!22}, title style={font=\small, yshift=-1ex},
+  ytick style={draw=none},
+  legend style={font=\footnotesize, draw=none, /tikz/every even column/.append style={column sep=0.8em}},
+]
+\nextgroupplot[title={Shock, per cent}, xmin=0, xmax=21, legend to name=dalegenddotsa, legend columns=-1]
+\addplot[only marks, mark=o, mark size=1.5pt, fcgrey] table[x=shocku, y=row]{\dind};
+\addplot[only marks, mark=triangle*, mark size=1.7pt, fcgreen] table[x=shocks, y=row]{\dind};
+\addplot[only marks, mark=diamond*, mark size=1.7pt, fcpurple] table[x=shockt, y=row]{\dind};
+\legend{Unskilled, Skilled, Tertiary}
+\nextgroupplot[title={Output, per cent}, xmin=0, xmax=14.5, legend to name=dalegenddotsb, legend columns=-1]
+\addplot[standardmark] table[x=yS, y=row]{\dind};
+\addplot[foreignmark] table[x=yF, y=row]{\dind};
+\legend{Standard closure, Foreign closure}
+\nextgroupplot[title={Persons, per cent}, xmin=-6, xmax=5]
+\draw[black, line width=0.4pt] (axis cs:0,0.3) -- (axis cs:0,63.7);
+\addplot[standardmark] table[x=nS, y=row]{\dind};
+\addplot[foreignmark] table[x=nF, y=row]{\dind};
+\end{groupplot}
+\end{tikzpicture}
+
+\ref{dalegenddotsa} \qquad \ref{dalegenddotsb}
+\caption{The 63 industries in 2070. Left: the shock by labour type. Centre and right: output and employed persons, per cent deviation from the baseline}
+\label{fig:dots}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[da, width=5.7cm, height=5.4cm, xmin=2, xmax=20, xtick={5,10,15,20},
+  group style={group size=3 by 1, horizontal sep=1.1cm}, xlabel={Shock, per cent}]
+\nextgroupplot[title={Output}, ylabel={Per cent}, legend to name=dalegendscatter, legend columns=-1]
+\addplot[standardmark] table[x=shock, y=yS]{\dind};
+\addplot[foreignmark] table[x=shock, y=yF]{\dind};
+\legend{Standard closure, Foreign closure}
+\nextgroupplot[title={Price against the consumer price}]
+\addplot[zero, domain=2:20, samples=2] {0};
+\addplot[standardmark] table[x=shock, y=pS]{\dind};
+\addplot[foreignmark] table[x=shock, y=pF]{\dind};
+\nextgroupplot[title={Persons}]
+\addplot[zero, domain=2:20, samples=2] {0};
+\addplot[standardmark] table[x=shock, y=nS]{\dind};
+\addplot[foreignmark] table[x=shock, y=nF]{\dind};
+\end{groupplot}
+\end{tikzpicture}
+
+\ref{dalegendscatter}
+\caption{Output, output price, and employed persons against the shock. One point is one industry in 2070. Per cent deviation from the baseline}
+\label{fig:scatter}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Industry groups in 2070. Deviation from the baseline}
+\label{tab:groups}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+ & Shock, & \multicolumn{2}{c}{Output, per cent} & \multicolumn{2}{c}{Persons, per cent} & \multicolumn{2}{c}{Persons} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
+ & per cent & Standard & Foreign & Standard & Foreign & Standard & Foreign \\
+\midrule
+\dtablegroups
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Output}
+
+\paragraph{Standard closure.}
+\begin{itemize}
+\item Output rises between 1.9 per cent (water transport) and 13.6 per cent (legal, accounting, and consulting services).
+\item It rises more where the shock is larger. One percentage point more shock gives 0.47 percentage points more output (least-squares line over the 63 industries; the correlation is 0.77).
+\item The cause is the price. One percentage point more shock lowers the output price by 0.33 per cent. The price of insurance falls 5.4 per cent against the consumer price, and that of financial services 4.0 per cent.
+\item Foreign prices are fixed. Exports of insurance rise 40 per cent, of financial services 31 per cent, of auxiliary financial services 27 per cent, and of legal, accounting, and consulting services 26 per cent. Home products also replace imports.
+\item Home firms also buy more of the products that become cheap. This is the new product choice. It adds 0.9 to 1.9 percentage points to the output of the four industries above (Section~\ref{sec:changes}).
+\item Industries with a small shock, or with little labour, gain least. Water transport sells most of its output abroad, and wages are 3.9 per cent of its output value. Its price rises 0.9 per cent against the consumer price, and its exports rise about 1.5 per cent.
+\end{itemize}
+
+\paragraph{Foreign closure.}
+\begin{itemize}
+\item Output rises between 5.2 and 10.5 per cent. 54 of the 63 industries are between 7.5 and 9.5 per cent.
+\item Output now rises more where the shock is larger. One percentage point more shock gives 0.14 percentage points more output (the correlation is 0.71). With fixed product shares, the shock had no effect on output.
+\item Prices fall more where the shock is larger. The foreign price of the same product follows, so no industry gains against its foreign competitors. Exports of each product rise between 7.2 and 10.5 per cent. But home firms buy more of the products that become cheap. The four industries above 9.5 per cent are legal, accounting, and consulting services (10.5 per cent), financial services (10.2), insurance (9.8), and auxiliary financial services (9.8).
+\item The five industries below 7.5 per cent are households as employers (5.2 per cent), security, cleaning, and office support (7.3), construction (7.3), residential care (7.4), and land transport (7.4). In all five, the price rises against the consumer price. Firms then replace a part of the products of security, construction, and land transport with other products.
+\item Health is at 7.7 per cent. In care and health, the wage rises more than productivity, and the price rises 1.0 and 0.6 per cent against the consumer price. Government consumption is a fixed share of nominal GDP, so the higher price gives less volume.
+\end{itemize}
+
+\subsection{Employment}
+
+\begin{itemize}
+\item The change in persons is between $-$4.3 and $+$3.6 per cent in the standard closure and between $-$4.1 and $+$3.4 per cent in the foreign closure. Water transport and electricity, gas, and heat supply lose most in the standard closure. Electricity, gas, and heat supply has a shock of 12.8 per cent and almost no substitution between inputs. Insurance loses most in the foreign closure.
+\item \textbf{Foreign closure.} Output rises about 8 per cent in most industries, so the shock decides. One percentage point more shock gives 0.34 per cent fewer persons (the correlation is $-$0.88). Of the 22 industries with a shock above 9 per cent, 21 lose persons. Of the 41 industries below, 34 gain. Business services lose 4{,}300 persons. The largest losses are in wholesale (2{,}600), real estate (1{,}500), financial services (1{,}100), legal, accounting, and consulting services (1{,}000), and IT services (900). The largest gains are in hotels and restaurants (2{,}800), residential care (1{,}600), food manufacturing (1{,}600), and health (700).
+\item \textbf{Standard closure.} Where the shock is large, output rises more, and this offsets almost all of the labour saving. One percentage point more shock gives 0.04 per cent fewer persons (the correlation is $-$0.11). Business services gain 3{,}300 persons: legal, accounting, and consulting services gain 900, and IT services gain 600. Financial services lose 200. The largest losses are in wholesale (2{,}500), retail (1{,}800), real estate (1{,}500), and water transport (800). Retail and real estate sell only to the home market, so they gain nothing from lower prices abroad. The largest gains are in hotels and restaurants (2{,}400), residential care (1{,}100), legal, accounting, and consulting services (900), and security, cleaning, and office support (700).
+\item In the two closures, 10{,}800 and 11{,}700 persons are in a different industry in 2070. This is 0.38 and 0.42 per cent of employment.
+\end{itemize}
+
+\section{Employment by industry and education}
+\label{sec:employment}
+
+\subsection{What moves persons}
+
+Let $n_{l,i}$ be the persons of labour type $l$ in industry $i$, $B_i$ the bundle of all inputs, $a_{l,i}$ the productivity factor, and $L_{l,i}$ labour in efficiency units. Then
+\begin{equation}
+n_{l,i} \;=\; B_i \cdot \frac{a_{l,i} L_{l,i}}{B_i} \cdot \frac{1}{a_{l,i}} \cdot \frac{1}{f_l\, \varepsilon_{l,i}} .
+\label{eq:split}
+\end{equation}
+$\varepsilon_{l,i}$ is the fixed number of efficiency units per person, \code{qL2nL\_l\_i}. $f_l$ is the factor \code{fqL2nL\_l} that holds the mean number of efficiency units per person of type $l$ constant.
+The change in the logarithm of $n_{l,i}$ is the sum of the changes of the four factors. With the logarithmic mean of the persons before and after as weight, the four terms add up to the exact change in persons:
+
+\begin{description}[itemsep=1pt, leftmargin=3.0cm, style=nextline]
+\item[Output] More output needs more inputs. The fixed cost follows output, so in 2070 the bundle of inputs rises by the same per cent as output.
+\item[Substitution] Productive labour per unit of all inputs. It rises when labour becomes cheap against other inputs, or when the labour type becomes cheap against the other types.
+\item[Labour saving] The shock itself. The same labour input needs fewer persons.
+\item[Type factor] The change in $f_l$. It is small.
+\end{description}
+
+Labour supply is fixed for each type. Over all industries, the four terms of a type therefore add up to zero. The wage of the type moves until they do.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Split of the change in employed persons in 2070. Persons}
+\label{tab:split}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+ & & Sub- & Labour & Type & \\
+ & Output & stitution & saving & factor & Total \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{Standard closure}} \\
+\dtablesplitS
+\midrule
+\multicolumn{6}{@{}l}{\emph{Foreign closure}} \\
+\dtablesplitF
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item \textbf{Labour saving} removes the need for 218{,}000 to 219{,}000 persons in both closures. This is 7.7 per cent of employment.
+\item \textbf{Output} adds a need for 211{,}000 persons in the standard closure and 223{,}000 in the foreign closure.
+\item \textbf{Substitution} adds 10{,}000 persons in the standard closure. The real wage rises less than productivity (7.3 against 8.9 per cent). Productive labour becomes cheap against capital and materials, and firms use more persons for the same output. In the foreign closure, substitution adds only 1{,}200 persons over all types: it adds 18{,}000 tertiary persons and removes 17{,}000 unskilled and skilled persons.
+\item \textbf{Business services.} Labour saving is 50{,}000 to 51{,}000 persons, which is 11 per cent of the persons there. Output adds 46{,}000 persons in the standard closure and 40{,}000 in the foreign closure. Substitution adds 8{,}800 and 7{,}000. The group thus gains 3{,}300 persons in the standard closure and loses 4{,}300 in the foreign closure.
+\item \textbf{Manufacturing and construction.} Labour saving is small (17{,}300 and 7{,}800 persons). In construction, output adds more than that in both closures. In manufacturing, output adds 17{,}200 persons in the standard closure and 21{,}700 in the foreign closure.
+\item \textbf{Public services.} Labour saving is 68{,}300 persons. Output adds 67{,}000 in the standard closure and 70{,}100 in the foreign closure.
+\item \textbf{Type factor.} Persons move to cells with fewer efficiency units per person, which are cells with a low wage per person. The factor $f_l$ then rises 0.1 to 0.2 per cent.
+\end{itemize}
+
+\subsection{Education}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Labour types in 2070}
+\label{tab:types}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+ & Persons, & Shock, & \multicolumn{2}{c}{Real wage, per cent} & \multicolumn{2}{c}{Moved, persons} & \multicolumn{2}{c}{Moved, per cent} \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(l){8-9}
+ & thousand & per cent & Standard & Foreign & Standard & Foreign & Standard & Foreign \\
+\midrule
+\dtabletypes
+\bottomrule
+\end{tabular}
+
+\smallskip
+\parbox{15cm}{\footnotesize Moved: the sum of the gains of the industries that gain persons of the type. The sum over the types is larger than the 10{,}800 and 11{,}700 persons of Section~\ref{sec:industries}, because an industry can gain persons of one type and lose persons of another.}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 1, horizontal sep=0.5cm, y descriptions at=edge left},
+  xbar=0pt, /pgf/bar width=3.6pt, area legend, scale only axis, width=5.4cm, height=8.4cm,
+  ymin=0.4, ymax=9.6, ytick=data, yticklabels from table={\dgroup}{label},
+  xmin=-3400, xmax=2000, xtick={-3000,-1500,0,1500},
+  x tick label style={font=\footnotesize, /pgf/number format/fixed, /pgf/number format/1000 sep={,}},
+  y tick label style={font=\footnotesize}, scaled ticks=false,
+  xmajorgrids, grid style={gray!25}, title style={font=\small, yshift=-1ex}, ytick style={draw=none},
+  legend style={font=\footnotesize, draw=none, /tikz/every even column/.append style={column sep=0.8em}},
+]
+\nextgroupplot[title={Standard closure}, legend to name=dalegendbars, legend columns=-1]
+\addplot[fill=fcgrey, draw=none] table[x=uS, y=row]{\dgroup};
+\addplot[fill=fcgreen, draw=none] table[x=sS, y=row]{\dgroup};
+\addplot[fill=fcpurple, draw=none] table[x=tS, y=row]{\dgroup};
+\legend{Unskilled, Skilled, Tertiary}
+\nextgroupplot[title={Foreign closure}]
+\addplot[fill=fcgrey, draw=none] table[x=uF, y=row]{\dgroup};
+\addplot[fill=fcgreen, draw=none] table[x=sF, y=row]{\dgroup};
+\addplot[fill=fcpurple, draw=none] table[x=tF, y=row]{\dgroup};
+\end{groupplot}
+\end{tikzpicture}
+
+\ref{dalegendbars}
+\caption{Change in employed persons by industry group and labour type in 2070. Persons}
+\label{fig:bars}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Change in employed persons by industry group and labour type in 2070. Persons}
+\label{tab:grouptype}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+ & \multicolumn{4}{c}{Standard closure} & \multicolumn{4}{c}{Foreign closure} \\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+ & Unskilled & Skilled & Tertiary & All & Unskilled & Skilled & Tertiary & All \\
+\midrule
+\dtablegrouptype
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Wages.}
+\begin{itemize}
+\item Total employment of each type is fixed, so the shock changes wages and not the number of jobs for a type.
+\item The shock for tertiary labour is 3.6 percentage points larger than for unskilled labour. The tertiary wage rises only 0.7 per cent more than the unskilled wage in the standard closure and 0.4 per cent more in the foreign closure.
+\item Table~\ref{tab:split} shows why. Labour saving is 9.3 per cent of tertiary persons and 6.2 per cent of unskilled persons. More output does not need all of them, so the wage for each productive unit of tertiary labour falls against the other types. Firms then replace other labour with tertiary labour: substitution adds 18{,}000 tertiary persons in the standard closure and takes out 8{,}600 unskilled and skilled persons.
+\item The elasticity between the labour types is 1.5. With an elasticity above one, the type with the larger shock gets the higher wage. In one industry with a fixed number of persons, the wage gap is one third of the gap between the shocks, or 1.2 per cent.
+\item The gap is smaller than that. A likely cause is that tertiary labour is in the industries with the largest shocks: business services and public services have 66 per cent of all tertiary persons. Where output does not rise with the shock, these industries release tertiary labour, and other industries take it only at a lower wage. In the foreign closure, output responds least to the shock, and the gap is smallest.
+\end{itemize}
+
+\paragraph{Movement.}
+\begin{itemize}
+\item About 0.4 to 0.5 per cent of the persons of each type are in a different industry in 2070.
+\item \textbf{Foreign closure.} Business services lose persons of all types: 2{,}900 tertiary, 800 skilled, and 600 unskilled. Tertiary persons go to manufacturing (1{,}000), other services (800), public services (800), and construction (500). Skilled persons go to other services (600), public services (500), and manufacturing (400).
+\item \textbf{Standard closure.} Trade and transport lose persons of all types: 700 unskilled, 1{,}300 skilled, and 1{,}300 tertiary. Real estate, mining and utilities, and agriculture also lose all types. Business services gain 700 unskilled, 1{,}000 skilled, and 1{,}600 tertiary persons. Other services gain about 600 persons of each type. Public services lose 700 tertiary persons and gain 1{,}100 unskilled and skilled persons. Manufacturing gains 200 tertiary persons and loses 800 unskilled and skilled persons.
+\end{itemize}
+
+\subsection{The years before 2070}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[da, years, wide, ymin=-11, ymax=25, group style={group size=2 by 1, horizontal sep=1.4cm}]
+\nextgroupplot[title={Standard closure}, ylabel={Per cent}, legend to name=dalegendgroups, legend columns=3]
+\grouplines{S}
+\legend{Manufacturing, Construction, Trade and transport, Business services, Real estate, Public services}
+\nextgroupplot[title={Foreign closure}]
+\grouplines{F}
+\end{groupplot}
+\end{tikzpicture}
+
+\ref{dalegendgroups}
+\caption{Employed persons in six industry groups. Per cent deviation from the baseline}
+\label{fig:groups}
+\end{figure}
+
+\begin{itemize}
+\item \textbf{Construction.} Firms build the new capital in the first years. In the standard closure, construction has 14 per cent more persons in 2026 and 23 per cent more in 2027. In the foreign closure, the peak is 10 per cent in 2029.
+\item \textbf{Real estate.} It has 9 per cent fewer persons in 2026 in both closures. The housing stock changes slowly, and the shock there is 12.4 per cent.
+\item \textbf{Manufacturing.} In the standard closure it has 3.1 per cent fewer persons in 2026, when home prices are high and exports do not yet rise. It has fewer persons than in the baseline in all years: 0.05 per cent fewer in 2040 and 0.2 per cent fewer in 2070. In the foreign closure it has more persons in all years.
+\item The standard closure is close to its long-run pattern in 2040. The foreign closure needs about ten years more.
+\end{itemize}
+
+\section{Test: the shock with no fee}
+\label{sec:fee}
+
+Two more runs have the productivity shock but no fee (\code{rLaborFee\_l\_i} is zero). Table~\ref{tab:feeeffect} shows the difference between the main run and the run with no fee in each closure. This is the effect of the fee.
+
+\begin{table}[H]
+\centering
+\small
+\caption{The effect of the fee: the run with the fee less the run with no fee. Percentage points of the deviation from the baseline}
+\label{tab:feeeffect}
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+ & \multicolumn{4}{c}{Standard closure} & \multicolumn{4}{c}{Foreign closure} \\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+ & 2026 & 2030 & 2040 & 2070 & 2026 & 2030 & 2040 & 2070 \\
+\midrule
+\dtablefee
+\bottomrule
+\end{tabular}
+
+\smallskip
+\parbox{15cm}{\footnotesize Lump sum: per cent of baseline GDP. Net exports: ratio to GDP. Net financial assets of the rest of the world: ratio to GDP, percentage points.}
+\end{table}
+
+\begin{itemize}
+\item \textbf{Standard closure.} The economy pays the fee with less consumption and more net exports. Private consumption is 0.4 per cent lower with the fee. Exports are 0.2 per cent higher, and net exports are 0.13 per cent of GDP higher in 2070. The fee is 0.21 per cent of GDP. GDP is 0.06 per cent lower, and the real wage 0.07 per cent lower.
+\item \textbf{Lump sum.} The transfer is 0.08 per cent of GDP lower with the fee in the standard closure in 2070. The government pays a fee of 0.05 per cent of GDP.
+\item \textbf{Foreign closure.} The ECB rate is 0.2 percentage points lower with the fee from 2040: it ends at 4.38 per cent, against 4.59 per cent with no fee. Investment is then 0.7 per cent higher in 2070, capital 0.7 per cent, the real wage 0.6 per cent, and GDP 0.3 per cent. A likely cause is that the fee takes income from households, so a lower rate holds the consumer price.
+\item \textbf{Industries.} The pattern by industry is the same. The correlation between the change in persons by industry with and with no fee is 0.99 in both closures. The largest difference for one industry is 500 persons in both closures. The cause is that the fee is not a cost of the extra person in the model.
+\item \textbf{The rest of the world.} It gets the fee, but its net financial assets are lower with the fee: 1.5 percentage points of GDP in the standard closure and 1.2 in the foreign closure in 2070. In the foreign closure the difference is 4.8 percentage points in 2026. This note does not find the cause.
+\end{itemize}
+
+\section{Changes since the note of 2 December}
+\label{sec:changes}
+
+One thing is new since the note of 2 December 2026 (\code{da\_productivity\_shock.tex}): the product choice in intermediate inputs.
+\begin{itemize}
+\item \textbf{Note of 2 December.} Each product was a fixed share of the energy input or the materials input of an industry. A lower price of a product did not change the amount that an industry used for each unit of the input.
+\item \textbf{This note.} The share of each product responds to its price with an elasticity of 0.9. If the price of a product falls 1 per cent against the price of the input, the industry uses 0.9 per cent more of it for each unit of the input.
+\item \textbf{Baselines.} Each run is compared with its own baseline: that of 3 December here and that of 2 December for the fixed shares. The two baselines have the same 2019 data. The note \code{baseline\_elas.tex} shows the difference between them.
+\item The shock, the fee, the closures, and all other parts of the model are the same.
+\end{itemize}
+
+\subsection{The economy}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Fixed product shares and the elasticity of 0.9. 2070, per cent deviation from the baseline, when no other unit is given}
+\label{tab:changes}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Standard closure} & \multicolumn{2}{c}{Foreign closure} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+ & Fixed shares & Elasticity 0.9 & Fixed shares & Elasticity 0.9 \\
+\midrule
+\dtablechanges
+\bottomrule
+\end{tabular}
+
+\smallskip
+\parbox{12.5cm}{\footnotesize Fixed shares: the runs of the note of 2 December. Lump sum: per cent of baseline GDP.}
+\end{table}
+
+\begin{itemize}
+\item \textbf{2070.} The product choice changes the main variables little. The largest differences are 0.2 percentage points in the standard closure (exports and imports) and 0.3 points in the foreign closure (capital and imports).
+\item \textbf{Trade.} Exports and imports rise 0.2 to 0.3 percentage points less in both closures. In the standard closure, the export price falls 1.19 per cent, against 1.23 per cent. A possible cause for imports is that firms use more of the services that become cheap and less of the goods with a large import share. This note does not test this.
+\item \textbf{Foreign closure.} Capital rises 7.5 per cent, against 7.8 per cent. The ECB rate ends at 4.38 per cent, against 4.35 per cent.
+\item \textbf{First years.} The differences are larger here. In the standard closure in 2026, the real wage is 3.8 per cent above the baseline, against 2.9 per cent with fixed shares, and the consumer price is 1.1 per cent above, against 1.8 per cent. In the foreign closure, the ECB rate is 2.9 per cent in 2027, against 4.3 per cent, and investment in 2027 is 14 per cent above the baseline, against 16 per cent.
+\end{itemize}
+
+\subsection{Products}
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}
+\caption{Use of products as intermediate inputs in 2070: the five products with the largest rise and the five with the largest fall against fixed shares. Per cent deviation from the baseline}
+\label{tab:products}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{Standard closure} & \multicolumn{3}{c}{Foreign closure} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+ & & \multicolumn{2}{c}{Use} & & \multicolumn{2}{c}{Use} \\
+\cmidrule(lr){3-4}\cmidrule(l){6-7}
+Product & Price & 0.9 & Fixed & Price & 0.9 & Fixed \\
+\midrule
+\dtableproducts
+\bottomrule
+\end{tabular}
+
+\smallskip
+\parbox{14cm}{\footnotesize Price: the purchaser price of the product divided by the consumer price, mean of the industries that use the product. Use: the amount of the product that all industries use as intermediate input. 0.9: this note. Fixed: fixed product shares, the note of 2 December. The order is by the difference in the standard closure.}
+\end{table}
+
+\begin{itemize}
+\item \textbf{Prices.} The model has 2{,}060 cells of a product in an input of an industry. In 2070, the price of the product against the price of the input changes between $-$6.1 and $+$4.8 per cent in the standard closure and between $-$5.9 and $+$5.0 per cent in the foreign closure. The prices are almost the same as with fixed shares.
+\item \textbf{Shares.} The amount of the product for each unit of the input changes between $-$4.1 and $+$5.9 per cent in the standard closure and between $-$4.3 and $+$5.6 per cent in the foreign closure. It changes by more than 1 per cent in 560 and 646 of the cells. In all cells, the ratio of the two changes is $-$0.9. This is a test of the equation.
+\item \textbf{Cheap products.} Industries use 11.2 per cent more insurance and 11.2 per cent more financial services in the standard closure. With fixed shares, the rise was 7.6 and 7.8 per cent. Auxiliary financial services and legal, accounting, and consulting services also gain.
+\item \textbf{Other products.} The use of other personal services and of construction rises 6.5 per cent in the standard closure, against 7.7 per cent. Their prices rise against the consumer price.
+\item \textbf{All inputs.} The sum of the materials inputs of all industries rises 6.9 per cent in the standard closure, as with fixed shares, and 8.3 per cent in the foreign closure, against 8.4 per cent. The energy inputs rise 4.6 per cent, against 4.7, and 8.0 per cent, against 8.5.
+\end{itemize}
+
+\subsection{Industries and employment}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[da, width=9.5cm, height=6.2cm, xlabel={Output price against the consumer price, per cent}, ylabel={Percentage points},
+  legend pos=north east, legend columns=1]
+\addplot[zero, domain=-6:4, samples=2] {0};
+\addplot[standardmark] table[x=pS, y=dyS]{\dind};
+\addplot[foreignmark] table[x=pF, y=dyF]{\dind};
+\legend{Standard closure, Foreign closure}
+\end{axis}
+\end{tikzpicture}
+\caption{Effect of the product choice on output in 2070: the rise in output with the elasticity of 0.9 less the rise with fixed shares, against the change in the output price. One point is one industry}
+\label{fig:dy}
+\end{figure}
+
+\begin{itemize}
+\item \textbf{Output.} Output rises more than with fixed shares where the price falls, and less where the price rises (Figure~\ref{fig:dy}). The correlation is $-$0.78 in the standard closure and $-$0.79 in the foreign closure.
+\item \textbf{Largest gains.} In the standard closure, output rises 1.9 percentage points more in financial services, 1.8 in auxiliary financial services, 1.5 in legal, accounting, and consulting services, and 0.9 in insurance. In the foreign closure, the four numbers are 1.8, 2.2, 2.3, and 1.0, and IT services gain 1.1.
+\item \textbf{Largest losses.} In the standard closure, output rises 0.8 percentage points less in security, cleaning, and office support, 0.7 less in forestry, and 0.5 less in fabricated metals. In the foreign closure, it rises 1.1 to 1.2 points less in basic metals, forestry, fabricated metals, non-metallic minerals, and security, cleaning, and office support.
+\item \textbf{The shock and output.} In the standard closure, one percentage point more shock gives 0.47 percentage points more output, against 0.37 with fixed shares. In the foreign closure it gives 0.14 points, against zero. The difference in output is above 0.5 points in 7 industries in the standard closure and in 24 industries in the foreign closure.
+\item \textbf{Employment.} The industries with a large shock now keep more persons. In the foreign closure, business services lose 4{,}300 persons, against 7{,}100. Financial services lose 1{,}100, against 2{,}000, and legal, accounting, and consulting services lose 1{,}000, against 2{,}300. Construction gains 600 persons, against 1{,}500, and manufacturing gains 1{,}600, against 2{,}500.
+\item In the standard closure, business services gain 3{,}300 persons, against 1{,}600. Legal, accounting, and consulting services gain 900, against 30, and financial services lose 200, against 1{,}000. Manufacturing loses 600 persons. With fixed shares it gained 200.
+\item \textbf{Movement.} In the foreign closure, 11{,}700 persons are in a different industry, against 15{,}600. One percentage point more shock gives 0.34 per cent fewer persons, against 0.47. In the standard closure, the numbers are 10{,}800 persons, against 11{,}300, and 0.04 per cent, against 0.13.
+\item \textbf{Wages.} The industries that gain have much tertiary labour. The tertiary wage rises 0.7 per cent more than the unskilled wage in the standard closure, against 0.6 per cent with fixed shares, and 0.4 per cent more in the foreign closure, against 0.1 per cent.
+\end{itemize}
+
+\section{Limits}
+\label{sec:limits}
+
+\begin{itemize}
+\item \textbf{The elasticity of the product choice.} The value of 0.9 is an assumption. It is the same in all inputs of all industries, and no data set it. The results by industry in the foreign closure depend on it: with fixed shares, output did not respond to the size of the shock. In this form of the equations, the elasticity cannot be 1 (\code{baseline\_elas.tex}).
+\item \textbf{The fee is not a cost of the extra person.} The fee is in proportion to the persons of a firm, but the firm does not count it when it sets its labour demand. If firms count it, the fee will lower the demand for labour most where the fee is high against the wage.
+\item \textbf{Fixed labour supply.} The shock cannot change total employment or the employment of a labour type. The model has no unemployment and no choice of education. Persons move between industries with no cost and no delay, so the path in the first years has too much movement.
+\item \textbf{One wage for each type.} The wage per efficiency unit of a type is the same in all industries. An industry with a large shock cannot pay more than others.
+\item \textbf{No rigidity.} The rigidity modules are off. Prices and wages are flexible in all years.
+\item \textbf{ECB rate in the foreign closure.} The rate is the free variable of the price anchor. It moves between 2.9 and 6.4 per cent in the first three years. The first years of the foreign closure depend on this rule. The results for 2070 depend on it through the final rate of 4.38 per cent. This rate is 0.38 percentage points above the baseline. This note does not find the cause.
+\item \textbf{Government consumption.} It follows nominal GDP. The result for public services (output about 8 per cent above the baseline with almost no change in persons) follows from this rule.
+\item \textbf{Baseline.} The baseline has no fiscal rule, and the net financial assets of the government rise to more than twice GDP in 2075 (\code{baseline\_elas.tex}). The effect of the ECB rate on the government balance depends on these assets.
+\item \textbf{Financial positions.} This note does not examine them. The net financial assets of the rest of the world fall by 17 percentage points of GDP in 2026 in the standard closure and by 9 in the foreign closure. The note \code{foreign\_closure.tex} shows such a jump for a small shock and does not explain it.
+\item \textbf{Mapping of the shock.} The value of a model industry is a plain mean over its leaf codes. It has no weights.
+\item \textbf{Chart title in the shock file.} The title in \code{DAProductivityShock.jl} says that relative wages are exogenous. \code{Settings.jl} uses the module \code{Labor}, in which the wage of each type clears its market.
+\item \textbf{Files.} The scenario script and the script that made the tables and the chart data are not in the repository. The scenario script takes the shock settings and the shock definition from \code{DAProductivityShock.jl}. That file was not changed. The change to \code{Intermediates.jl} and the baseline of 3 December are not yet committed.
+\end{itemize}
+
+\clearpage
+\appendix
+\section{All industries in 2070}
+\label{sec:all}
+
+Shock: wage-weighted mean over the three labour types. Price: output price divided by the consumer price. All columns but the first and the last two are in per cent. S is the standard closure and F is the foreign closure.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.2pt}
+\caption{Agriculture, mining, manufacturing, utilities, and construction. Deviation from the baseline in 2070}
+\label{tab:goods}
+\begin{tabular}{@{}llrrrrrrrrr@{}}
+\toprule
+ & & & \multicolumn{2}{c}{Output} & \multicolumn{2}{c}{Price} & \multicolumn{2}{c}{Persons, \%} & \multicolumn{2}{c}{Persons} \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(l){10-11}
+Code & Industry & Shock & S & F & S & F & S & F & S & F \\
+\midrule
+\dtablegoods
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.2pt}
+\caption{Services. Deviation from the baseline in 2070}
+\label{tab:services}
+\begin{tabular}{@{}llrrrrrrrrr@{}}
+\toprule
+ & & & \multicolumn{2}{c}{Output} & \multicolumn{2}{c}{Price} & \multicolumn{2}{c}{Persons, \%} & \multicolumn{2}{c}{Persons} \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(l){10-11}
+Code & Industry & Shock & S & F & S & F & S & F & S & F \\
+\midrule
+\dtableservices
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

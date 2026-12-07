@@ -1,0 +1,720 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{pgfplots}
+\usepackage{pgfplotstable}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{compat=1.18}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\code}[1]{\texttt{#1}}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\belowcaptionskip}{6pt}
+
+% Chart colours and line styles.
+\definecolor{fcblue}{RGB}{0,84,159}
+\definecolor{fcorange}{RGB}{217,95,2}
+\definecolor{fcgrey}{RGB}{110,110,110}
+\definecolor{fcgreen}{RGB}{27,158,119}
+\definecolor{fcpurple}{RGB}{117,112,179}
+\definecolor{fcred}{RGB}{200,40,60}
+\definecolor{fcbrown}{RGB}{140,90,40}
+\pgfplotsset{
+  bl/.style={
+    xmin=2019, xmax=2075,
+    x tick label style={/pgf/number format/1000 sep={}},
+    y tick label style={/pgf/number format/fixed},
+    scaled y ticks=false,
+    tick label style={font=\footnotesize},
+    title style={font=\small, yshift=-1ex},
+    label style={font=\footnotesize},
+    grid=major, grid style={gray!25},
+    legend style={font=\footnotesize, draw=none, /tikz/every even column/.append style={column sep=0.8em}},
+  },
+  narrow/.style={width=5.7cm, height=4.7cm, xtick={2020,2040,2060}},
+  wide/.style={width=7.7cm, height=5.4cm, xtick={2020,2030,2040,2050,2060,2070}},
+  page/.style={width=14cm, height=7.2cm, xtick={2020,2030,2040,2050,2060,2070}},
+  s1/.style={black, line width=1.4pt},
+  s2/.style={fcblue, line width=1.0pt},
+  s3/.style={fcorange, line width=1.0pt},
+  s4/.style={fcgreen, line width=1.0pt},
+  s5/.style={fcpurple, line width=1.0pt},
+  s6/.style={fcred, line width=1.0pt, densely dashed},
+  s7/.style={fcgrey, line width=1.0pt, densely dashed},
+  s8/.style={fcbrown, line width=1.0pt, dashdotted},
+  zero/.style={black, line width=0.4pt, forget plot},
+}
+
+% One line: style, column of the data table.
+\newcommand{\bline}[2]{\addplot[#1] table[x=year, y=#2]{\bmacro};}
+\newcommand{\zeroline}{\addplot[zero, domain=2019:2075, samples=2] {0};}
+% The five sectors: column prefix.
+\newcommand{\sectors}[1]{%
+  \zeroline
+  \bline{s2}{#1Hh}\bline{s4}{#1Gov}\bline{s3}{#1NonFinCorp}\bline{s5}{#1FinCorp}\bline{s6}{#1RoW}}
+\newcommand{\sectorlegend}{%
+  \legend{Households, Government, Non-financial corporations, Financial corporations, Rest of the world}}
+% The four gross positions of one sector: sector name.
+\newcommand{\positions}[1]{\bline{s2}{pos#1DA}\bline{s3}{pos#1EA}\bline{s6}{pos#1DL}\bline{s7}{pos#1EL}}
+
+% Chart data and table rows of this baseline.
+\input{baseline_elas_data}
+
+\title{The GREU baseline with product choice in intermediate inputs}
+\author{}
+\date{3 December 2026}
+
+\begin{document}
+\maketitle
+
+\section{Summary}
+
+This note shows the baseline of 3 December 2026 in \code{Output/baseline.parquet}. The branch is \code{DA-projekt-psp} at commit \code{033ad62}, with a change to \code{Intermediates.jl} that is not committed. The note is for internal use. The note of 2 December (\code{baseline.tex}) shows the baseline before this change.
+
+\paragraph{How to read the figures.}
+\begin{itemize}
+\item The model is calibrated to data for 2019. All later years, 2020 to 2075, are model results. They are not data.
+\item All values are divided by trend growth of 1 per cent a year and trend inflation of 2 per cent a year. A flat line is thus balanced growth. A real variable that is 2 per cent above 2019 is 2 per cent above its trend.
+\item GDP in 2019 is 308 billion EUR.
+\end{itemize}
+
+\paragraph{Change since the note of 2 December.}
+\begin{itemize}
+\item \textbf{Industries choose between products in their intermediate inputs.} Each industry uses an energy input and a materials input. Before, each product was a fixed share of the quantity of its input. Now the demand for each product is a CES demand (Section~\ref{sec:ces}). The elasticity of substitution is 0.9 in all industries and both inputs.
+\item \textbf{With an elasticity of 0, the model gives the baseline of 2 December.} All cells that the two files share are equal with a tolerance of $10^{-5}$.
+\item \textbf{The 2019 data are the same.} The calibration sets the CES weights from the 2019 data.
+\item All other parts of the model are the same. The fiscal rule is off. The government pays no lump-sum transfer to households and keeps its surplus.
+\end{itemize}
+
+\paragraph{Main points.}
+\begin{itemize}
+\item \textbf{The elasticity changes the baseline little.} In 2075, GDP is 0.04 per cent of its 2019 level lower than with fixed shares, investment is 0.13 per cent lower, and private consumption is 0.03 per cent higher. The government balance is the same to two decimals.
+\item \textbf{The cause is that relative prices change little in the baseline.} From 2019 to 2075, the price of a product relative to the price of its input changes by 3.9 per cent at most. The share of a product in the quantity of its input thus changes by 3.6 per cent at most.
+\item \textbf{The largest effect is on real estate.} The price of real estate services rises 2.3 per cent. Industries use 1.8 per cent less of them than with fixed shares. Output of real estate is 0.4 per cent lower, and the stock of structures is 0.3 per cent lower.
+\item \textbf{Demand stays close to 2019.} In 2075, private consumption is 2.3 per cent above 2019, exports are 2.4 per cent below, investment is 4.5 per cent below, and GDP is 0.3 per cent below.
+\item \textbf{Government net financial assets rise without limit.} The balance rises from 4.3 per cent of GDP in 2019 to 8.2 per cent in 2075. Net financial assets rise from 6 to 222 per cent of GDP. Net financial assets of financial corporations fall from 21 to $-$148 per cent of GDP. Net foreign assets rise from 69 to 132 per cent of GDP.
+\item \textbf{The flows are flat in 2075, but three stocks are not.} The real demand components change by less than 0.02 per cent in the last year. Section~\ref{sec:notes} lists the stocks and other points to examine.
+\end{itemize}
+
+\section{Product choice in intermediate inputs}
+\label{sec:ces}
+
+\subsection{Equations}
+
+Each industry $i$ has two intermediate inputs $m$ in its production function: energy and materials. Energy holds the products of three industries: mining and quarrying (B), refined petroleum (C19), and electricity, gas, and heat (D). Materials hold the other 58 products. The quantity of input $m$ is $M_{m,i,t}$ (\code{qM\_m\_i}) and its price is $p^M_{m,i,t}$ (\code{pM\_m\_i}). The quantity of product $p$ in input $m$ is $M_{p,m,i,t}$ (\code{qM\_p\_m\_i}).
+
+In the note of 2 December, the product was a fixed share of the input: $M_{p,m,i,t} = r_{p,m,i} M_{m,i,t}$. The new demand is
+\[
+M_{p,m,i,t} = \mu_{p,m,i} \, M_{m,i,t} \left( \frac{p^M_{m,i,t}}{P_{p,i,t}} \right)^{e_{m,i}} .
+\]
+Here $P_{p,i,t}$ is the purchaser price of product $p$ for industry $i$ (\code{pPurchaserUse\_p\_u}), $\mu_{p,m,i}$ is the CES weight (\code{uIntermediate\_p\_m\_i}), and $e_{m,i}$ is the elasticity of substitution between products (\code{eIntermediate\_m\_i}). The price of the input follows from its value, as before:
+\[
+\left( p^M_{m,i,t} - nt^M_{m,i,t} \right) M_{m,i,t} = \sum_p P_{p,i,t} \, M_{p,m,i,t} .
+\]
+The net tax rate $nt^M_{m,i,t}$ (\code{ntM\_m\_i}) is zero in all cells of this baseline. The two equations then give the CES price index:
+\[
+p^M_{m,i,t} = \Big( \sum_p \mu_{p,m,i} \, P_{p,i,t}^{\,1-e_{m,i}} \Big)^{1/(1-e_{m,i})} .
+\]
+
+\begin{itemize}
+\item \textbf{Calibration.} The calibration sets $\mu_{p,m,i}$ from the 2019 quantities. In 2019, the weight \code{uIntermediate\_p\_m\_i} is endogenous and the quantity \code{qM\_p\_m\_i} is exogenous. The weight is constant after 2019.
+\item \textbf{Elasticity.} \code{assign\_data!} sets $e_{m,i} = 0.9$ for all 123 pairs of input and industry (61 for energy, 62 for materials). The value is an assumption, not an estimate.
+\item \textbf{Size.} The model has 2\,060 cells of product, input, and industry: 100 for energy and 1\,960 for materials. An input of an industry holds 1 to 49 products. In 30 of the 123 inputs there is one product only, so the elasticity has no effect there.
+\item \textbf{Removed.} The fixed share \code{rIntermediateProductShare} is no longer in the model.
+\end{itemize}
+
+\subsection{Tests}
+
+\begin{itemize}
+\item \textbf{Elasticity 0.} With $e_{m,i} = 0$, the demand is a fixed share of the quantity. A calibration with this value gives the baseline of 2 December: the two files share 8\,383\,744 cells, and all are equal with a tolerance of $10^{-5}$.
+\item \textbf{Elasticity 0.9, data for 2019.} This baseline and the baseline with fixed shares share 135\,982 cells for 2019. All but 68 are equal. These 68 cells are parameters of the dynamic calibration: the hurdle rate premium of each industry, the required return of each sector, the weighted cost of capital, and the marginal utility of wealth. The largest relative difference is 0.08 per cent.
+\item \textbf{Elasticity 0.9, later years.} For each cell, the change in the log of the quantity share divided by the change in the log of the relative price is $-0.9$ in 2026 and in 2075.
+\item \textbf{Calibration tests.} \code{Calibrate.jl} ran to its end. The tests of residuals and the zero-shock test thus passed.
+\end{itemize}
+
+\subsection{Effect on the product mix}
+
+The relative price of a product is $P_{p,i,t} / p^M_{m,i,t}$. The quantity share is $M_{p,m,i,t} / M_{m,i,t}$.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Relative prices and quantity shares of products in intermediate inputs. Change from 2019, per cent}
+\label{tab:mix}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+ & 2026 & 2075 \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Relative price of the product, 2\,060 cells}} \\
+Lowest & $-$2.6 & $-$3.9 \\
+First quartile & $-$0.3 & $-$0.5 \\
+Median & 0.0 & $-$0.1 \\
+Third quartile & 0.2 & 0.3 \\
+Highest & 2.2 & 3.5 \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Quantity share of the product, 2\,060 cells}} \\
+Lowest & $-$1.9 & $-$3.1 \\
+First quartile & $-$0.2 & $-$0.2 \\
+Median & 0.0 & 0.1 \\
+Third quartile & 0.3 & 0.4 \\
+Highest & 2.4 & 3.6 \\
+Mean absolute change, weights are 2019 values & 0.2 & 0.4 \\
+Cells with a change above 1 per cent & 171 & 368 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item Relative prices change little, so quantity shares change little. In 2075, the quantity share changes by more than 1 per cent in 368 of the 2\,060 cells.
+\item The value share of a product in its input is almost constant, because the elasticity is close to 1. From 2019 to 2075, the largest change in a value share is 0.07 percentage points. With fixed quantity shares, it is 0.70 points.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Products with the largest change in intermediate use. Sum of all industries}
+\label{tab:products}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+ & Use in 2019, & Price & \multicolumn{2}{c}{Use in 2075} & Difference \\
+\cmidrule(lr){4-5}
+ & million EUR & in 2075 & Elasticity 0.9 & Fixed shares & in 2075 \\
+\midrule
+Auxiliary financial services (K66) & 2\,712 & $-$3.2 & 3.4 & 1.1 & 2.4 \\
+Film, TV, broadcasting (J59--60) & 2\,011 & $-$1.8 & 1.9 & 0.2 & 1.7 \\
+Insurance and pensions (K65) & 1\,277 & $-$1.6 & 0.6 & $-$0.6 & 1.2 \\
+Telecommunications (J61) & 3\,279 & $-$1.2 & 1.1 & 0.0 & 1.1 \\
+\midrule
+Rental and leasing (N77) & 4\,223 & 2.1 & $-$2.9 & $-$1.2 & $-$1.8 \\
+Real estate (L) & 9\,725 & 2.3 & $-$2.1 & $-$0.3 & $-$1.8 \\
+Water transport (H50) & 2\,978 & 2.4 & $-$4.5 & $-$2.8 & $-$1.8 \\
+Water supply (E36) & 271 & 2.9 & $-$3.0 & $-$0.6 & $-$2.4 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\parbox{14cm}{\footnotesize The price and the use in 2075 are in per cent deviation from 2019. The price is the purchaser price of the product, mean of the industries that use it. The difference is the use with elasticity 0.9 against the use with fixed shares, in per cent.}
+\end{table}
+
+\begin{itemize}
+\item Industries use more of the products that become cheaper and less of those that become dearer. The four products with the largest rise and the four with the largest fall are in Table~\ref{tab:products}.
+\item Output by industry follows. Against fixed shares, output in 2075 is 1.8 per cent higher in auxiliary financial services, 0.8 per cent higher in film, TV, and broadcasting, and 0.5 per cent higher in telecommunications. It is 1.2 per cent lower in rental and leasing, 1.1 per cent lower in forestry, 0.8 per cent lower in water supply, and 0.4 per cent lower in real estate.
+\item Output differs by more than 0.1 per cent in 28 of the 63 industries and by more than 0.5 per cent in 6. About 1\,700 persons work in a different industry in 2075.
+\end{itemize}
+
+\subsection{Effect on the main results}
+
+\begin{table}[H]
+\centering
+\small
+\caption{This baseline against the baseline with fixed product shares}
+\label{tab:elas}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Level in 2075} & \multicolumn{3}{c}{Difference} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-6}
+ & Elasticity 0.9 & Fixed shares & 2026 & 2040 & 2075 \\
+\midrule
+\btableelas
+\bottomrule
+\end{tabular}
+
+\smallskip
+\parbox{14cm}{\footnotesize The difference is elasticity 0.9 less fixed shares, in percentage points. The real wage is wages per person divided by the consumer price. Energy and materials inputs are the sums of \code{qM\_m\_i} over industries.}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[bl, page, ylabel={Percentage points}, legend columns=5, legend to name=belasdiff]
+\zeroline
+\bline{s1}{dgdp}\bline{s2}{dcon}\bline{s3}{dinv}\bline{s5}{dexp}\bline{s6}{dimp}
+\legend{GDP, Private consumption, Investment, Exports, Imports}
+\end{axis}
+\end{tikzpicture}
+
+\ref{belasdiff}
+\caption{Real components of GDP: elasticity 0.9 less fixed shares. Difference in the per cent deviation from 2019}
+\label{fig:elasdiff}
+\end{figure}
+
+\begin{itemize}
+\item \textbf{The differences are small.} The largest difference in a real demand component is in investment: 0.26 points lower in 2020 and 0.13 points lower in 2075. GDP is 0.04 points lower in 2075. Private consumption is 0.03 points higher.
+\item \textbf{Real estate gives the lower investment.} The price of real estate output rises 2.3 per cent from 2019 to 2075. With the elasticity, industries use 175 million EUR (1.8 per cent) less real estate services in 2075. Output of real estate is 168 million EUR (0.4 per cent) lower. Real estate holds 62 per cent of the structures. The stock of structures is 0.27 per cent lower in 2075, and real estate gives 92 per cent of this fall. Investment in structures is 0.22 points lower.
+\item \textbf{Prices, wages, and the government are almost the same.} The consumer price and the export price differ by 0.02 points at most. The real wage is 0.01 points higher in 2075. The government balance and government net financial assets differ by less than 0.05 per cent of GDP in all years.
+\item \textbf{Net foreign assets are 0.6 per cent of GDP higher in 2075.} Net lending to the rest of the world is 0.03 per cent of GDP higher in 2026. The difference is close to zero in 2075.
+\end{itemize}
+
+\section{Shares of sectors in industries}
+\label{sec:shares}
+
+The model splits each industry between four sectors: households, government, non-financial corporations, and financial corporations. The shares are data (\code{rIndustrySector\_s\_i}). This baseline uses the same data as the baseline of 2 December: the file \code{industry\_sector\_shares.csv} of 25 November. The data files are not in git (\code{.gitignore} has \code{*.csv}), so each computer has its own copy.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Sector shares and sector totals in 2019}
+\label{tab:shares}
+\begin{tabular}{@{}lr@{\qquad\qquad}lr@{}}
+\toprule
+\multicolumn{2}{@{}l}{\emph{Government share of the industry, per cent}} & \multicolumn{2}{l}{\emph{Employment, thousand persons}} \\
+Public administration (O) & 94 & Households & 150 \\
+Education (P) & 93 & Government & 839 \\
+Health (Q86) & 91 & Non-financial corporations & 1\,757 \\
+Social work (Q87--88) & 93 & Financial corporations & 77 \\
+\addlinespace
+Employment activities (N78) & 0 & \multicolumn{2}{l}{\emph{Capital, per cent of GDP}} \\
+Households as employers (T) & 1 & Households & 127.5 \\
+Other personal services (S96) & 1 & Government & 49.6 \\
+Retail trade (G47) & 0 & Non-financial corporations & 191.9 \\
+ & & Financial corporations & 6.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The note of 2 December compares these shares with the shares of 6 November. This note does not repeat the comparison.
+
+\section{Demand}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[bl, page, ylabel={Per cent}, legend columns=3, legend to name=bcomponents]
+\zeroline
+\bline{s1}{gdp}\bline{s2}{con}\bline{s3}{inv}\bline{s4}{gov}\bline{s5}{exp}\bline{s6}{imp}
+\legend{GDP, Private consumption, Investment, Government consumption, Exports, Imports}
+\end{axis}
+\end{tikzpicture}
+
+\ref{bcomponents}
+\caption{Real components of GDP. Per cent deviation from 2019}
+\label{fig:components}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Demand components}
+\label{tab:demand}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+ & 2019 & 2026 & 2030 & 2040 & 2050 & 2060 & 2075 \\
+\midrule
+\multicolumn{8}{@{}l}{\emph{Real, per cent deviation from 2019}} \\
+\btabledemandreal
+\midrule
+\multicolumn{8}{@{}l}{\emph{Nominal, per cent of GDP}} \\
+\btabledemandshare
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item Private consumption is 1.8 per cent above 2019 in 2026 and rises slowly after that year. Investment is 6.1 per cent below 2019 in 2021 and 5.2 per cent below in 2026.
+\item Employment is exogenous and constant. Gross value added is 0.7 per cent below 2019 in 2075. GDP falls less than gross value added. The difference is the volume of net taxes on products.
+\item Government consumption is a fixed share of nominal GDP.
+\item Net exports are 6.0 per cent of GDP in 2019 and 6.1 per cent in 2075. They are 7.2 per cent of GDP in 2021.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[bl, wide, group style={group size=2 by 1, horizontal sep=1.6cm}]
+\nextgroupplot[title={Home demand}, ylabel={Per cent of GDP}, legend to name=bsharesa, legend columns=-1]
+\bline{s2}{scon}\bline{s3}{sinv}\bline{s4}{sgov}
+\legend{Private consumption, Investment, Government consumption}
+\nextgroupplot[title={Trade}, legend to name=bsharesb, legend columns=-1]
+\zeroline
+\bline{s5}{sexp}\bline{s6}{simp}\bline{s1}{snx}
+\legend{Exports, Imports, Net exports}
+\end{groupplot}
+\end{tikzpicture}
+
+\ref{bsharesa}\qquad\ref{bsharesb}
+\caption{Demand components. Per cent of nominal GDP}
+\label{fig:shares}
+\end{figure}
+
+\section{Prices, wages, and returns}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[bl, wide, group style={group size=2 by 1, horizontal sep=1.6cm}]
+\nextgroupplot[title={Prices}, ylabel={Per cent}, legend to name=bprices, legend columns=3]
+\zeroline
+\bline{s1}{pgdp}\bline{s2}{pc}\bline{s3}{pi}\bline{s4}{pg}\bline{s5}{px}\bline{s6}{pm}
+\legend{GDP, Private consumption, Investment, Government consumption, Exports, Imports}
+\nextgroupplot[title={Real wage by type of labour}, legend to name=bwages, legend columns=-1]
+\zeroline
+\bline{s2}{wu}\bline{s3}{ws}\bline{s4}{wt}
+\legend{Unskilled, Skilled, Tertiary}
+\end{groupplot}
+\end{tikzpicture}
+
+\ref{bprices}
+
+\ref{bwages}
+\caption{Prices and real wages. Per cent deviation from 2019. The real wage is the wage divided by the consumer price}
+\label{fig:prices}
+\end{figure}
+
+\begin{itemize}
+\item Prices change by less than 1 per cent. Import prices are exogenous and flat. The export price is thus the terms of trade: 0.6 per cent above 2019 in 2075. The consumer price is 0.6 per cent above also.
+\item Real wages fall. In 2075 they are 1.2 per cent below 2019 for unskilled labour, 1.4 per cent for skilled, and 1.1 per cent for tertiary. Section~\ref{sec:notes} gives the cause.
+\item The note has no figure of rates and returns. The ECB rate is 4.0 per cent and the weighted cost of capital is 5.8 per cent in all years. The income return on equity is 3.9 per cent. The income return on debt rises from 1.9 per cent in 2019 to 2.3 per cent in 2075.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[bl, wide, group style={group size=2 by 1, horizontal sep=1.6cm}]
+\nextgroupplot[title={Wage share of gross value added}, ylabel={Per cent}]
+\bline{s2}{wageshare}
+\nextgroupplot[title={Capital relative to GDP}, ylabel={Ratio of quantities}]
+\bline{s2}{k2y}
+\end{groupplot}
+\end{tikzpicture}
+\caption{The wage share and the ratio of capital to GDP}
+\label{fig:rates}
+\end{figure}
+
+\section{Production and capital}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[bl, page, ylabel={Per cent}, legend columns=4, legend to name=bindustries]
+\zeroline
+\bline{s1}{yman}\bline{s2}{yser}\bline{s3}{ycon}\bline{s4}{ypub}\bline{s5}{ydwe}\bline{s6}{yagr}\bline{s7}{yutl}\bline{s8}{yoth}
+\legend{Manufacturing, Market services, Construction, Public services, Real estate, Agriculture, Mining and utilities, Other services}
+\end{axis}
+\end{tikzpicture}
+
+\ref{bindustries}
+\caption{Real output by industry group. Per cent deviation from 2019}
+\label{fig:industries}
+\end{figure}
+
+\begin{itemize}
+\item Groups by NACE section: agriculture A; mining and utilities B, D, E; manufacturing C; construction F; market services G to K, M, N; real estate L; public services O, P, Q; other services R, S, T.
+\item In 2075, output is 4.7 per cent below 2019 in agriculture, 2.1 per cent below in construction, and 1.7 per cent below in market services and in manufacturing. It is 0.5 per cent above in other services and 0.3 per cent above in real estate and in public services.
+\item Against fixed shares, output in 2075 is 0.4 points lower in agriculture and in real estate, and 0.2 points lower in construction and in mining and utilities. The other groups differ by less than 0.1 points.
+\item The structure changes little. From 2019 to 2075, the largest change in a share of employment is 0.2 points (public services, from 31.5 to 31.7 per cent). The largest change in a share of output value is 0.3 points (real estate, from 7.6 to 7.9 per cent).
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[bl, wide, group style={group size=2 by 1, horizontal sep=1.6cm}]
+\nextgroupplot[title={Capital}, ylabel={Per cent}, legend to name=bcapital, legend columns=-1]
+\zeroline
+\bline{s2}{kstr}\bline{s3}{keqp}
+\legend{Structures, Equipment}
+\nextgroupplot[title={Investment}]
+\zeroline
+\bline{s2}{istr}\bline{s3}{ieqp}
+\end{groupplot}
+\end{tikzpicture}
+
+\ref{bcapital}
+\caption{Capital and investment by type. Per cent deviation from 2019}
+\label{fig:capital}
+\end{figure}
+
+\begin{itemize}
+\item In 2075, the stock of equipment is 4.7 per cent below 2019 and the stock of structures is 0.6 per cent below. Investment is 5.4 per cent below in equipment and 3.5 per cent below in structures.
+\item Investment in equipment is 15.2 per cent below 2019 in 2021.
+\end{itemize}
+
+\section{Amounts with sluggish scaling}
+\label{sec:scaling}
+
+The module \code{SluggishScaling} sets five amounts. The fixed cost of an industry follows its output. Production taxes, production subsidies, and other net production taxes follow the output value of the industry. Net pension saving follows nominal GDP. Each amount is on its long-run level in 2019. From 2020, it closes 20 per cent of the gap to its long-run level each year:
+\[
+A_t = \lambda \rho B_t + (1 - \lambda) A_{t-1}, \qquad \rho = \frac{A_{2019}}{B_{2019}}, \qquad \lambda = 0.2 .
+\]
+Here $A$ is the amount and $B$ is output, output value, or GDP. Both are divided by trend growth and inflation. The same rules apply in a shock.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Amounts with sluggish scaling}
+\label{tab:scaling}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+ & 2019 & 2026 & 2030 & 2040 & 2050 & 2060 & 2075 \\
+\midrule
+\multicolumn{8}{@{}l}{\emph{Sum of industries, per cent deviation from 2019}} \\
+\btablescalingdev
+\midrule
+\multicolumn{8}{@{}l}{\emph{Per cent of GDP}} \\
+\btablescalingshare
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item The amounts change little, because output and GDP change little.
+\item In each industry, the fixed cost is almost the same share of output in 2075 as in 2019. In shipping (H50), both are 10.2 per cent below 2019. The sum of fixed costs falls more than the sum of output. The industries with the most fixed cost thus lose more output than the mean.
+\item The fixed cost is 3.96 per cent of output in 2019 and 3.93 per cent in 2075. It is above 1 million EUR in 33 of the 63 industries. It is zero or close to zero in the others, which include real estate and the public services.
+\item The note of 2 December compares the baseline with one that has no sluggish scaling. This note does not repeat the comparison.
+\end{itemize}
+
+\section{Financial assets of the sectors}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[bl, page, ylabel={Per cent of GDP}, legend columns=3, legend to name=bnfa]
+\sectors{nfa}
+\sectorlegend
+\end{axis}
+\end{tikzpicture}
+
+\ref{bnfa}
+\caption{Net financial assets by sector. Per cent of GDP}
+\label{fig:nfa}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Net financial assets and net lending by sector. Per cent of GDP}
+\label{tab:nfa}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+ & 2019 & 2026 & 2030 & 2040 & 2050 & 2060 & 2075 \\
+\midrule
+\multicolumn{8}{@{}l}{\emph{Net financial assets}} \\
+\btablenfa
+\midrule
+\multicolumn{8}{@{}l}{\emph{Net lending}} \\
+\btablenl
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item From 2019 to 2075, government net financial assets rise by 217 per cent of GDP. Those of financial corporations fall by 169 per cent of GDP and those of the rest of the world fall by 63 per cent. Households rise by 10 per cent of GDP and non-financial corporations by 6 per cent.
+\item Net financial assets change with net lending and with revaluations. From 2026, financial corporations lend 2.0 to 4.0 per cent of GDP a year, but revaluations take 8.2 to 8.3 per cent of GDP a year, so their net assets fall. They are negative from 2024. Households gain 9.0 to 9.1 per cent of GDP a year from revaluations.
+\item The home economy lends 8.6 to 8.8 per cent of GDP a year to the rest of the world from 2026.
+\item The revaluations of 2019 are data and are much larger than those of later years. Figure~\ref{fig:flows} therefore shows them from 2020.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[bl, narrow, group style={group size=3 by 1, horizontal sep=1.1cm}]
+\nextgroupplot[title={Net lending}, ylabel={Per cent of GDP}, legend to name=bflows, legend columns=3]
+\sectors{nl}
+\sectorlegend
+\nextgroupplot[title={Net financial income}]
+\sectors{inc}
+\nextgroupplot[title={Revaluations, from 2020}, xmin=2020, restrict x to domain=2020:2075]
+\sectors{rev}
+\end{groupplot}
+\end{tikzpicture}
+
+\ref{bflows}
+\caption{Financial flows by sector. Per cent of GDP}
+\label{fig:flows}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[bl, narrow, group style={group size=3 by 2, horizontal sep=1.0cm, vertical sep=1.5cm}]
+\nextgroupplot[title={Households}, ylabel={Per cent of GDP}, legend to name=bpositions, legend columns=-1]
+\positions{Hh}
+\legend{Debt assets, Equity assets, Debt liabilities, Equity liabilities}
+\nextgroupplot[title={Government}]
+\zeroline
+\positions{Gov}
+\nextgroupplot[title={Non-financial corporations}]
+\positions{NonFinCorp}
+\nextgroupplot[title={Financial corporations}, ylabel={Per cent of GDP}]
+\positions{FinCorp}
+\nextgroupplot[title={Rest of the world}]
+\positions{RoW}
+\end{groupplot}
+\end{tikzpicture}
+
+\ref{bpositions}
+\caption{Financial assets and liabilities by sector and instrument. Per cent of GDP}
+\label{fig:positions}
+\end{figure}
+
+\begin{itemize}
+\item Government debt liabilities fall from 54 to $-$191 per cent of GDP. Two sectors hold much less debt in 2075 than in 2019: the debt assets of financial corporations fall from 352 to 177 per cent of GDP, and those of the rest of the world fall from 146 to 20 per cent.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[bl, wide, group style={group size=2 by 1, horizontal sep=1.6cm}]
+\nextgroupplot[title={Flows with the rest of the world}, ylabel={Per cent of GDP}, legend to name=bexternal, legend columns=-1]
+\zeroline
+\bline{s2}{snx}
+\addplot[s3] table[x=year, y expr=-\thisrow{incRoW}]{\bmacro};
+\addplot[s1] table[x=year, y expr=-\thisrow{nlRoW}]{\bmacro};
+\legend{Net exports, Net financial income from abroad, Net lending to abroad}
+\nextgroupplot[title={Net foreign assets}]
+\addplot[s1] table[x=year, y expr=-\thisrow{nfaRoW}]{\bmacro};
+\end{groupplot}
+\end{tikzpicture}
+
+\ref{bexternal}
+\caption{The external balance seen from the home economy. Per cent of GDP}
+\label{fig:external}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[bl, wide, group style={group size=2 by 1, horizontal sep=1.6cm}]
+\nextgroupplot[title={Households, per cent deviation from 2019}, ylabel={Per cent}, legend to name=bhouseholds, legend columns=-1]
+\zeroline
+\bline{s2}{con}\bline{s3}{hwealth}
+\legend{Real consumption, Real wealth}
+\nextgroupplot[title={Households, per cent of GDP}, ymin=0, legend to name=bhhincome, legend columns=-1]
+\bline{s2}{scon}\bline{s4}{hwages}\bline{s5}{incHh}
+\legend{Consumption, Wages, Net financial income}
+\end{groupplot}
+\end{tikzpicture}
+
+\ref{bhouseholds}
+
+\ref{bhhincome}
+\caption{Households: consumption, wealth, and two income items}
+\label{fig:households}
+\end{figure}
+
+\begin{itemize}
+\item Real household wealth is 3.2 per cent above 2019 in 2075. Net financial income of households rises from 5.7 per cent of GDP in 2019 to 6.5 per cent in 2026 and 6.7 per cent in 2075.
+\item The value of capital by sector changes little against GDP. From 2019 to 2075 it goes from 192 to 188 per cent of GDP in non-financial corporations, from 49.6 to 49.1 per cent in government, and from 127.5 to 127.0 per cent in households. It is 6 per cent in financial corporations.
+\end{itemize}
+
+\section{Government}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[bl, wide, group style={group size=2 by 1, horizontal sep=1.6cm}]
+\nextgroupplot[title={Balance}, ylabel={Per cent of GDP}, ymin=0, legend to name=bgovbalance, legend columns=-1]
+\bline{s1}{gbal}\bline{s2}{gpbal}
+\legend{Balance, Primary balance}
+\nextgroupplot[title={Primary revenue and expenditure}, legend to name=bgovtotals, legend columns=-1]
+\bline{s4}{gprev}\bline{s6}{gpexp}
+\legend{Primary revenue, Primary expenditure}
+\end{groupplot}
+\end{tikzpicture}
+
+\ref{bgovbalance}\qquad\ref{bgovtotals}
+\caption{Government balance, primary revenue, and primary expenditure. Per cent of GDP}
+\label{fig:govbalance}
+\end{figure}
+
+\begin{itemize}
+\item The baseline has no fiscal rule. The lump-sum transfer of the rule (\code{vGovLumpSum}) is zero in all years.
+\item The primary balance rises from 4.2 per cent of GDP in 2019 to 5.0 per cent in 2026 and 5.4 per cent in 2075. Two items give most of the rise to 2026 (Table~\ref{tab:gov}): government investment falls from 3.2 to 2.9 per cent of GDP, and direct taxes rise from 31.3 to 31.7 per cent.
+\item The balance rises more than the primary balance. Government debt is negative from 2028, so interest payments are negative from 2029. They are $-$2.6 per cent of GDP in 2075.
+\item The product choice in intermediate inputs does not change these results. No item of Table~\ref{tab:gov} differs by more than 0.02 per cent of GDP from the baseline with fixed shares in any year.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Government revenue and expenditure. Per cent of GDP}
+\label{tab:gov}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+ & 2019 & 2026 & 2030 & 2040 & 2050 & 2060 & 2075 \\
+\midrule
+\multicolumn{8}{@{}l}{\emph{Revenue}} \\
+\btablegovrev
+\midrule
+\multicolumn{8}{@{}l}{\emph{Expenditure}} \\
+\btablegovexp
+\midrule
+\multicolumn{8}{@{}l}{\emph{Balance}} \\
+\btablegovbal
+\bottomrule
+\end{tabular}
+
+\smallskip
+\parbox{12.5cm}{\footnotesize The items sum to the totals. Subsidies exclude those that the rest of the world pays. Three items are zero in all years and are not shown: the lump-sum transfer of the fiscal rule, the adjustment for pension entitlements, and the labour fee. The lump sum of the DA shock files (\code{vHhLumpSum}) is part of social benefits and is zero also.}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[bl, wide, group style={group size=2 by 1, horizontal sep=1.6cm}]
+\nextgroupplot[title={Taxes and social contributions}, ylabel={Per cent of GDP}]
+\bline{s2}{gtaxes}
+\nextgroupplot[title={Interest and investment}, legend to name=bgovexp, legend columns=-1]
+\zeroline
+\bline{s4}{gintin}\bline{s6}{gintout}\bline{s5}{gei}
+\legend{Interest income, Interest payments, Investment}
+\end{groupplot}
+\end{tikzpicture}
+
+\ref{bgovexp}
+\caption{Government revenue from taxes, interest, and investment. Per cent of GDP}
+\label{fig:govitems}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[bl, wide, group style={group size=2 by 1, horizontal sep=1.6cm}]
+\nextgroupplot[title={Net financial assets}, ylabel={Per cent of GDP}]
+\zeroline
+\bline{s1}{nfaGov}
+\nextgroupplot[title={Assets and liabilities}, legend to name=bgovpos, legend columns=-1]
+\zeroline
+\bline{s2}{posGovDA}\bline{s3}{posGovEA}\bline{s6}{posGovDL}
+\legend{Debt assets, Equity assets, Debt liabilities}
+\end{groupplot}
+\end{tikzpicture}
+
+\ref{bgovpos}
+\caption{Government financial position. Per cent of GDP}
+\label{fig:govpos}
+\end{figure}
+
+\section{Points to examine}
+\label{sec:notes}
+
+\paragraph{Product choice in intermediate inputs.}
+\begin{itemize}
+\item \textbf{The elasticity is an assumption.} The value 0.9 applies to all industries and to both inputs. It is not an estimate. An estimate, or a value for each input, is a possible next step.
+\item \textbf{The elasticity cannot be 1 in this form.} With $e_{m,i} = 1$, the demand equations sum to the value equation, so no equation sets the price $p^M_{m,i,t}$ and the model is singular.
+\item \textbf{The baseline shows little of the effect.} Relative prices change by less than 4 per cent in the baseline. A shock that changes the prices of products more, such as an energy tax, will show a larger effect.
+\item \textbf{The energy input has few products.} It holds three products at most. Substitution between electricity, gas, and oil products is thus one elasticity, and gas and electricity are one product (D).
+\item \textbf{The DA shock is not run on this baseline.} The note \code{da\_productivity\_shock.tex} uses the baseline with fixed shares.
+\end{itemize}
+
+\paragraph{Points from the note of 2 December that still apply.}
+\begin{itemize}
+\item \textbf{Government net financial assets have no limit.} Debt liabilities fall from 54 per cent of GDP in 2019 to $-$191 per cent in 2075. The government does not buy financial assets in the model, so debt liabilities take the full surplus. The fiscal rule stops the rise, but then private consumption rises 17.8 per cent and exports fall 10.5 per cent (baseline of 28 November).
+\item \textbf{Three stocks are not stationary in 2075.} In the last year, net financial assets rise by 2.5 per cent of GDP in government. They fall by 1.9 per cent of GDP in financial corporations and by 0.6 per cent in the rest of the world. Households and non-financial corporations are flat.
+\item \textbf{The first model years have jumps.} Investment is 2.3 per cent below 2019 in 2020 and 6.1 per cent below in 2021. Investment in equipment is 15.2 per cent below 2019 in 2021. Investment in structures is 2.8 per cent below in 2020 and 3.1 per cent above in 2021. Government investment falls from 3.2 per cent of GDP in 2019 to 2.7 per cent in 2021.
+\item \textbf{The tax value of capital starts above its long-run level.} In 2019, the tax value of capital is almost equal to its replacement value. In 2075, the tax value is 86 per cent of the replacement value for equipment and 63 per cent for structures. Tax depreciation falls with the tax value, so the user cost of capital rises. In 2075, it is 3.0 per cent above 2019 for equipment and 2.4 per cent above for structures. This lowers investment and real wages.
+\item \textbf{Net investment in the 2019 data is above trend.} This is a second cause of the fall in investment, most of it in housing. A stock on trend needs 2.9 per cent less investment (examination of the baseline of 30 November, not repeated here).
+\item \textbf{Inventories go to zero.} Inventory investment is 0.5 per cent of GDP in 2019. It falls by half each year and is below 0.01 per cent of GDP from 2025.
+\item \textbf{Two government items jump in 2020.} Production subsidies received rise from 0.14 to 0.20 per cent of GDP, and production taxes paid rise from 0.12 to 0.18 per cent. Both stay there.
+\item \textbf{The income return on debt rises.} It goes from 1.9 per cent in 2019 to 2.3 per cent in 2075. This note does not test the cause of this rise or of the two jumps.
+\item \textbf{The homogeneity shock file is out of date.} \code{HomogeneityShock.jl} scales the amounts of Section~\ref{sec:scaling} by hand. The base model now sets these amounts, so those lines have no effect.
+\end{itemize}
+
+\end{document}

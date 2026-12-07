@@ -1,7 +1,7 @@
-# Define intermediate use, its product split, and production-tree links.
+# Define intermediate use, CES product choice within each type, and production-tree links.
 # Add production tax to the user cost and normalize its base-year price.
 # Keep intermediate input spend before production tax for the accounts.
-# Exclude capital, labor, and CES nest equations.
+# Exclude capital, labor, and the main production CES nests.
 module Intermediates
 
 using SquareModels
@@ -50,7 +50,8 @@ end
 end
 
 @variables model :: IntermediatesTag begin
-  rIntermediateProductShare[(p,m,i,t)=qM_p_m_i] :: ForecastConstant, "Fixed product share by intermediate type and industry."
+  uIntermediate_p_m_i[(p,m,i,t)=qM_p_m_i] :: ForecastConstant, "CES weight by product, intermediate type, and industry."
+  eIntermediate_m_i[(m,i)=intermediate_m_i], "Elasticity between products in intermediate input m for industry i."
 end
 
 # ============================================================================
@@ -59,6 +60,7 @@ end
 function assign_data!(db)
   fill_cells!(db, qM_m_i, qM_m_i_data)
   fill_cells!(db, qM_p_m_i, qM_p_m_i_data)
+  db[eIntermediate_m_i] .= 0.9
   return nothing
 end
 
@@ -92,13 +94,14 @@ function define_equations()
     qM_m_i[m=intermediate_type, i=industry, t=t1:T], qM_m_i[m,i,t] == qProd[m,i,t] / pM_m_i[m,i,tBase]
 
     qM_p_m_i[p=product, m=intermediate_type, i=industry, t=t1:T],
-    qM_p_m_i[p,m,i,t] == rIntermediateProductShare[p,m,i,t] * qM_m_i[m,i,t]
+    qM_p_m_i[p,m,i,t] * pPurchaserUse_p_u[p,i,t]^eIntermediate_m_i[m,i] ==
+      uIntermediate_p_m_i[p,m,i,t] * qM_m_i[m,i,t] * pM_m_i[m,i,t]^eIntermediate_m_i[m,i]
 
     qM_p_i[p=product, i=industry, t=t1:T], qM_p_i[p,i,t] == ∑(qM_p_m_i[p,m,i,t] for m in intermediate_type)
 
-    pM_m_i[m=intermediate_type, i=industry, t=t1:T],
-    pM_m_i[m,i,t] ==
-      ∑(rIntermediateProductShare[p,m,i,t] * pPurchaserUse_p_u[p,i,t] for p in product) + ntM_m_i[m,i,t]
+    pM_m_i[m=intermediate_type, i=industry, t=t1:T; (m,i) in intermediate_m_i],
+    (pM_m_i[m,i,t] - ntM_m_i[m,i,t]) * qM_m_i[m,i,t] ==
+      ∑(pPurchaserUse_p_u[p,i,t] * qM_p_m_i[p,m,i,t] for p in product if (p,m,i,t) in keys(qM_p_m_i))
 
     # IO accounts include base-year inputs that the forecast production tree omits.
     vM_i[i=industry, t=t1:T],
@@ -117,7 +120,7 @@ function define_calibration(base=define_equations())
 
   @endo_exo_swap! block begin
     qProd[intermediate_type,:,t1], qM_m_i[:,:,t1]
-    rIntermediateProductShare[:,:,:,t1], qM_p_m_i[:,:,:,t1]
+    uIntermediate_p_m_i[:,:,:,t1], qM_p_m_i[:,:,:,t1]
   end
 
   return block

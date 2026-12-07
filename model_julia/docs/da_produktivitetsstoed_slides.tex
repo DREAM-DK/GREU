@@ -1,0 +1,555 @@
+% Slides til et oplæg på 20 minutter om notatet da_produktivitetsstoed.tex.
+% Figurdata kommer fra da_produktivitetsstoed_data.tex.
+% Tal i teksten er fra notatet. Bilagsslides står efter konklusionen.
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage[danish]{babel}
+\usepackage{lmodern}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{pgfplots}
+\usepackage{pgfplotstable}
+\usepgfplotslibrary{groupplots}
+\usetikzlibrary{babel}
+\pgfplotsset{compat=1.18}
+
+% Farver. Orange er standardlukningen. Blå er udlandslukningen.
+\definecolor{fcblue}{RGB}{0,84,159}
+\definecolor{fcorange}{RGB}{217,95,2}
+\definecolor{fcgrey}{RGB}{110,110,110}
+\definecolor{fcgreen}{RGB}{27,158,119}
+\definecolor{fcpurple}{RGB}{117,112,179}
+
+% Udseende.
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=0.7cm, text margin right=0.7cm}
+\setbeamercolor{structure}{fg=fcblue}
+\setbeamercolor{title}{fg=fcblue}
+\setbeamercolor{frametitle}{fg=fcblue}
+\setbeamercolor{normal text}{fg=black!85}
+\setbeamerfont{title}{series=\bfseries, size=\LARGE}
+\setbeamerfont{frametitle}{series=\bfseries, size=\large}
+\setbeamertemplate{itemize items}[square]
+\setbeamertemplate{footline}{\hfill{\footnotesize\color{fcgrey}\insertframenumber}\hspace{0.7cm}\vspace{0.25cm}}
+
+\newcommand{\std}[1]{{\color{fcorange}\textbf{#1}}}
+\newcommand{\udl}[1]{{\color{fcblue}\textbf{#1}}}
+
+\pgfplotsset{
+  da/.style={
+    /pgf/number format/use comma,
+    /pgf/number format/1000 sep={.},
+    x tick label style={/pgf/number format/fixed},
+    y tick label style={/pgf/number format/fixed},
+    scaled ticks=false,
+    tick label style={font=\scriptsize},
+    title style={font=\footnotesize, yshift=-1ex},
+    label style={font=\scriptsize},
+    grid=major, grid style={gray!25},
+    legend style={font=\scriptsize, draw=none, fill=none, /tikz/every even column/.append style={column sep=0.8em}},
+  },
+  standardmark/.style={only marks, mark=*, mark size=1.5pt, fcorange},
+  foreignmark/.style={only marks, mark=square*, mark size=1.4pt, fcblue},
+  zero/.style={black, line width=0.4pt, forget plot},
+  % Søjler for branchegrupper og uddannelse.
+  groupbars/.style={da, xbar=0pt, /pgf/bar width=3pt, area legend, scale only axis,
+    ymin=0.4, ymax=9.6, ytick=data, yticklabels from table={\dgroup}{label},
+    y tick label style={font=\scriptsize}, ymajorgrids=false, ytick style={draw=none}},
+  movebars/.style={groupbars, xmin=-5200, xmax=2400, xtick={-4000,-2000,0,2000}},
+}
+
+% Figurdata: \dind, \dgroup, \dudd, \dfaktor og \dtable...-makroerne.
+\input{da_produktivitetsstoed_data}
+
+% Løftet fordelt på branchegrupper og uddannelse (tabel 2 i notatet).
+\pgfplotstableread[row sep=\\, col sep=semicolon, trim cells=true]{
+row;u;s;t \\
+9;4.4;4.8;7.2 \\
+8;6.8;8.0;12.5 \\
+7;4.1;5.0;10.0 \\
+6;3.4;4.1;8.4 \\
+5;7.1;8.4;10.8 \\
+4;9.8;11.3;13.5 \\
+3;9.8;10.8;14.8 \\
+2;7.3;7.1;8.7 \\
+1;4.0;4.5;6.2 \\
+}\dloeft
+
+\title{Et produktivitetsløft i REFORM 2.0}
+\subtitle{Brancher, beskæftigelse og løn fordelt på uddannelse}
+\author{}
+\date{December 2026}
+
+\begin{document}
+
+\begin{frame}[plain]
+\titlepage
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}{Hovedbudskaber}
+\begin{itemize}\setlength{\itemsep}{7pt}
+\item \textbf{Produktiviteten stiger 8,9 pct.} BNP stiger 8,2 til 8,4 pct., og reallønnen stiger 7,2 til 7,9 pct.
+\item \textbf{Gevinsten deles bredt.} Reallønnen stiger 6,9 til 7,9 pct. for alle tre uddannelsesgrupper. Lønforskellene ændres næsten ikke.
+\item \textbf{Få skifter branche.} 11.300 til 15.600 personer arbejder i en anden branche. Det er 0,4 til 0,6 pct. af de beskæftigede.
+\item \textbf{Udlandet afgør, hvem der flytter.} Får kun Danmark løftet, vokser erhvervsservice. Får udlandet det samme løft, afgiver erhvervsservice 7.100 personer.
+\item \textbf{AI-prisen ændrer lidt.} Den er 0,21 pct. af BNP.
+\end{itemize}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}{Stødet: et løft i produktiviteten og en AI-pris}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.50\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[groupbars, width=3.9cm, height=4.9cm, xmin=0, xmax=16, xtick={0,5,10,15},
+  xlabel={Løft, pct.}, legend to name=dalegendloeft, legend columns=-1]
+\addplot[fill=fcgrey, draw=none] table[x=u, y=row]{\dloeft};
+\addplot[fill=fcgreen, draw=none] table[x=s, y=row]{\dloeft};
+\addplot[fill=fcpurple, draw=none] table[x=t, y=row]{\dloeft};
+\legend{Ufaglærte, Faglærte, Videregående}
+\end{axis}
+\end{tikzpicture}
+
+\pgfplotslegendfromname{dalegendloeft}
+\end{column}
+\begin{column}{0.47\textwidth}
+\small
+\textbf{Løftet}
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item 2,0 til 19,3 pct. for 63 brancher og tre uddannelsesgrupper. Gennemsnittet er 8,9 pct.
+\item Ufaglærte 6,8 pct., faglærte 7,4 pct., videregående uddannelse 10,4 pct.
+\item Kilde: DA's datasæt.
+\end{itemize}
+\smallskip
+\textbf{AI-prisen}
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item 10.000 kr. for hver beskæftiget, der arbejder med AI.
+\item 21 pct. arbejder med AI. Gennemsnittet er derfor 2.090 kr. pr. beskæftiget.
+\item I alt 0,21 pct. af BNP. Arbejdsgiverne betaler den til udlandet.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}{Modellen: REFORM 2.0}
+\begin{itemize}\setlength{\itemsep}{6pt}
+\item En generel ligevægtsmodel for dansk økonomi med 63 brancher og tre uddannelsesgrupper.
+\item Modellen er statisk. Den viser langsigtsligevægten i en dynamisk model: priser, lønninger og kapitalapparat har tilpasset sig helt.
+\item Antallet af beskæftigede i hver uddannelsesgruppe er givet. Hver gruppe har én løn, som sikrer, at alle er i arbejde.
+\item Virksomhederne vælger den billigste kombination af arbejdskraft, kapital, energi og materialer. Prisen følger omkostningen.
+\item Udlandet køber 5 pct. mere af et dansk produkt, når dets pris falder 1 pct.
+\item Data: Eurostats nationalregnskab for 2019. Alle resultater er afvigelser fra ligevægten uden stødet.
+\end{itemize}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}{To lukninger: hvad sker der i udlandet?}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.47\textwidth}
+\std{Standardlukningen}\\
+\textbf{Kun Danmark får løftet}
+\begin{itemize}\setlength{\itemsep}{4pt}
+\item Udlandets priser og markeder er uændrede. Renten er 4 pct.
+\item Danske produkter bliver billigere end udenlandske, og udlandet køber mere.
+\end{itemize}
+\end{column}
+\begin{column}{0.47\textwidth}
+\udl{Udlandslukningen}\\
+\textbf{Udlandet får det samme løft}
+\begin{itemize}\setlength{\itemsep}{4pt}
+\item Den udenlandske pris på hvert produkt følger den danske.
+\item Eksportmarkedet vokser som den danske import.
+\item Ingen branche vinder markedsandele. Økonomien opfører sig som en lukket økonomi.
+\end{itemize}
+\end{column}
+\end{columns}
+\bigskip
+\textbf{Eksempel: forsikring og pension.} Løftet er 19 pct., og prisen falder 5,4 pct. i begge lukninger. Eksporten stiger \std{41 pct.} i standardlukningen og \udl{8,7 pct.} i udlandslukningen.
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}{Hele økonomien}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.46\textwidth}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Pct. & \std{Standard} & \udl{Udland} \\
+\midrule
+BNP & 8,2 & 8,4 \\
+Privat forbrug & 7,9 & 8,7 \\
+Eksport & 5,3 & 8,4 \\
+Import & 4,2 & 8,4 \\
+Kapitalapparat & 7,2 & 7,8 \\
+Realløn & 7,2 & 7,9 \\
+\addlinespace[3pt]
+Bytteforhold & $-$1,2 & $-$0,2 \\
+Rente, niveau & 4,00 & 4,35 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+{\scriptsize Bytteforhold: eksportpris i forhold til importpris.}
+\end{column}
+\begin{column}{0.50\textwidth}
+\begin{itemize}\setlength{\itemsep}{7pt}
+\item BNP stiger næsten lige så meget som det gennemsnitlige løft på 8,9 pct.
+\item \std{Standard:} Den ekstra produktion skal sælges på uændrede markeder. Eksportprisen falder 1,2 pct. i forhold til importprisen, og det holder reallønnen nede.
+\item \udl{Udland:} Bytteforholdet er næsten uændret, og reallønnen stiger 7,9 pct.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}{Brancherne: tre trin}
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[da, width=5.3cm, height=4.5cm, xmin=2, xmax=20, xtick={5,10,15,20},
+  group style={group size=3 by 1, horizontal sep=1.0cm}, xlabel={Løft, pct.}]
+\nextgroupplot[title={Trin 1: Pris}, ylabel={Pct.}, legend to name=dalegendscatter, legend columns=-1]
+\addplot[zero, domain=2:20, samples=2] {0};
+\addplot[standardmark] table[x=shock, y=pS]{\dind};
+\addplot[foreignmark] table[x=shock, y=pF]{\dind};
+\legend{Standardlukning, Udlandslukning}
+\nextgroupplot[title={Trin 2: Produktion}]
+\addplot[standardmark] table[x=shock, y=yS]{\dind};
+\addplot[foreignmark] table[x=shock, y=yF]{\dind};
+\nextgroupplot[title={Trin 3: Beskæftigede}]
+\addplot[zero, domain=2:20, samples=2] {0};
+\addplot[standardmark] table[x=shock, y=nS]{\dind};
+\addplot[foreignmark] table[x=shock, y=nF]{\dind};
+\end{groupplot}
+\end{tikzpicture}
+
+\pgfplotslegendfromname{dalegendscatter}
+
+{\scriptsize Hvert punkt er en branche. Afvigelse fra udgangspunktet. Prisen er målt i forhold til forbrugerprisen.}
+
+\smallskip
+\begin{columns}[T,onlytextwidth]
+\footnotesize
+\begin{column}{0.31\textwidth}
+\raggedright Et større løft giver en lavere pris. Prisen flytter sig kun en tredjedel af løftet. Den er ens i de to lukninger.
+\end{column}
+\begin{column}{0.31\textwidth}
+\raggedright \udl{Udland:} produktionen stiger næsten ens. \std{Standard:} en lavere pris giver mere salg til udlandet.
+\end{column}
+\begin{column}{0.31\textwidth}
+\raggedright \udl{Udland:} brancher med store løft afgiver personer. \std{Standard:} det ekstra salg opvejer det meste.
+\end{column}
+\end{columns}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}{Hvilke brancher afgiver arbejdskraft?}
+\small
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\udl{Udlandslukningen}\\
+\textbf{Ubalanceret vækst}
+\begin{itemize}\setlength{\itemsep}{3pt}
+\item Produktionen stiger omkring 8 pct. i alle brancher.
+\item En branche med et stort løft klarer det med færre personer. En branche med et lille løft skal bruge flere.
+\item Et pct.point større løft giver 0,47 pct. færre beskæftigede.
+\item Erhvervsservice afgiver 7.100 personer. Industri samt bygge og anlæg får 4.000.
+\item Mønstret er kendt fra Baumol (1967).
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\std{Standardlukningen}\\
+\textbf{Salget til udlandet opvejer besparelsen}
+\begin{itemize}\setlength{\itemsep}{3pt}
+\item Brancher med faldende priser sælger mere til udlandet.
+\item Et pct.point større løft giver kun 0,13 pct. færre beskæftigede.
+\item Erhvervsservice får 1.600 personer.
+\item Brancher, der kun sælger hjemme, afgiver personer: detailhandel 1.900 og fast ejendom 1.500.
+\item Prisfølsom efterspørgsel giver flere job: Bessen (2019).
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}{Uddannelse: tre kræfter går op}
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[da,
+  group style={group size=2 by 1, horizontal sep=0.5cm, y descriptions at=edge left},
+  ybar=1pt, /pgf/bar width=9pt, area legend, width=6.9cm, height=4.3cm,
+  xmin=0.5, xmax=3.5, xtick=data, xticklabels={Ufaglærte, Faglærte, Videregående}, xmajorgrids=false,
+  ymin=-10.5, ymax=9.5, xtick style={draw=none}]
+\nextgroupplot[title={Standardlukning}, ylabel={Pct. af gruppen}, legend to name=dalegendsplit, legend columns=-1]
+\addplot[fill=fcgrey, draw=none] table[x=row, y=savS]{\dudd};
+\addplot[fill=fcblue, draw=none] table[x=row, y=outS]{\dudd};
+\addplot[fill=fcgreen, draw=none] table[x=row, y=subS]{\dudd};
+\legend{Arbejdsbesparelse, Produktion, Substitution}
+\draw[black, line width=0.4pt] (axis cs:0.5,0) -- (axis cs:3.5,0);
+\nextgroupplot[title={Udlandslukning}]
+\addplot[fill=fcgrey, draw=none] table[x=row, y=savF]{\dudd};
+\addplot[fill=fcblue, draw=none] table[x=row, y=outF]{\dudd};
+\addplot[fill=fcgreen, draw=none] table[x=row, y=subF]{\dudd};
+\draw[black, line width=0.4pt] (axis cs:0.5,0) -- (axis cs:3.5,0);
+\end{groupplot}
+\end{tikzpicture}
+
+\pgfplotslegendfromname{dalegendsplit}
+
+\small
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item \textbf{Arbejdsbesparelsen} er størst for personer med videregående uddannelse: 9,3 pct. af gruppen mod 6,2 pct. af de ufaglærte.
+\item \textbf{Produktionen} giver omkring 8 pct. til alle grupper.
+\item \textbf{Substitution} lukker hullet. Personer med videregående uddannelse bliver billigere i forhold til deres produktivitet, og virksomhederne bruger flere af dem. Deres løn falder ikke.
+\end{itemize}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}{Lønnen stiger næsten lige meget for alle}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.53\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[da, ybar=1pt, /pgf/bar width=12pt, area legend, width=7.4cm, height=5.3cm,
+  xmin=0.5, xmax=3.5, xtick=data, xticklabels={Ufaglærte, Faglærte, Videregående}, xmajorgrids=false, xtick style={draw=none},
+  ymin=0, ymax=12, ylabel={Pct.}, legend to name=dalegendwages, legend columns=-1,
+  nodes near coords={\pgfmathprintnumber[fixed, fixed zerofill, precision=1, use comma]{\pgfplotspointmeta}},
+  every node near coord/.append style={font=\tiny, black}]
+\addplot[fill=fcgrey, draw=none] table[x=row, y=shock]{\dudd};
+\addplot[fill=fcorange, draw=none] table[x=row, y=wS]{\dudd};
+\addplot[fill=fcblue, draw=none] table[x=row, y=wF]{\dudd};
+\legend{Løft, {Realløn, standard}, {Realløn, udland}}
+\end{axis}
+\end{tikzpicture}
+
+\pgfplotslegendfromname{dalegendwages}
+\end{column}
+\begin{column}{0.45\textwidth}
+\begin{itemize}\setlength{\itemsep}{6pt}
+\item Løftet er 3,6 pct.point større for personer med videregående uddannelse end for ufaglærte.
+\item Deres realløn stiger kun \std{0,6 pct.} og \udl{0,1 pct.} mere.
+\item Ufaglærte får en reallønsstigning, som er lige så stor som deres eget løft eller større.
+\item Forspringet til ufaglærte er 60,9~pct. i udgangspunktet. Det bliver \std{61,8} og \udl{61,1~pct.}
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}{Hvorfor vokser lønforskellen så lidt?}
+\small
+\begin{itemize}\setlength{\itemsep}{4pt}
+\item \textbf{Et større løft end kollegernes trækker lønnen op.} Men i den samme branche er løftet kun 1,9 pct.point større, og kun en tredjedel af det går til lønnen. Resten gør gruppen billigere i forhold til sin produktivitet.
+\item \textbf{Brancherne trækker lønnen ned.} Personer med videregående uddannelse arbejder, hvor løftet er størst. Erhvervsservice har 22 pct. af dem og 13 pct. af de ufaglærte. Når de brancher afgiver personer, må gruppen blive billigere for at finde job andre steder.
+\end{itemize}
+\medskip
+\centering
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Lønforskel mellem videregående uddannelse og ufaglærte, pct. & \std{Standard} & \udl{Udland} \\
+\midrule
+Større løft inden for den samme branche & 0,64 & 0,64 \\
+Beskæftigelsen i gruppens brancher & $-$0,11 & $-$0,51 \\
+Øvrigt & 0,04 & 0,00 \\
+\midrule
+Ændring i lønforskellen & 0,57 & 0,13 \\
+\bottomrule
+\end{tabular}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}{Hvem flytter hvorhen? Ændring i antal personer}
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[movebars, width=4.7cm, height=4.4cm,
+  group style={group size=2 by 1, horizontal sep=0.5cm, y descriptions at=edge left}]
+\nextgroupplot[title={Standardlukning}, legend to name=dalegendbars, legend columns=-1]
+\addplot[fill=fcgrey, draw=none] table[x=uS, y=row]{\dgroup};
+\addplot[fill=fcgreen, draw=none] table[x=sS, y=row]{\dgroup};
+\addplot[fill=fcpurple, draw=none] table[x=tS, y=row]{\dgroup};
+\legend{Ufaglærte, Faglærte, Videregående uddannelse}
+\nextgroupplot[title={Udlandslukning}]
+\addplot[fill=fcgrey, draw=none] table[x=uF, y=row]{\dgroup};
+\addplot[fill=fcgreen, draw=none] table[x=sF, y=row]{\dgroup};
+\addplot[fill=fcpurple, draw=none] table[x=tF, y=row]{\dgroup};
+\end{groupplot}
+\end{tikzpicture}
+
+\pgfplotslegendfromname{dalegendbars}
+
+\smallskip
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.31\textwidth}
+\raggedright \textbf{Søjler i samme retning:} branchens samlede beskæftigelse. Det er trin 3.
+\end{column}
+\begin{column}{0.31\textwidth}
+\raggedright \textbf{Søjler i hver sin retning:} blandingen af uddannelser i branchen.
+\end{column}
+\begin{column}{0.31\textwidth}
+\raggedright \textbf{Samme farve summer til nul:} antallet af personer i hver uddannelsesgruppe er givet.
+\end{column}
+\end{columns}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}{Hvem flytter hvorhen? Udlandslukningen}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.49\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[movebars, width=3.7cm, height=5.3cm, legend to name=dalegendbarsF, legend columns=-1]
+\addplot[fill=fcgrey, draw=none] table[x=uF, y=row]{\dgroup};
+\addplot[fill=fcgreen, draw=none] table[x=sF, y=row]{\dgroup};
+\addplot[fill=fcpurple, draw=none] table[x=tF, y=row]{\dgroup};
+\legend{Ufaglærte, Faglærte, Videregående}
+\end{axis}
+\end{tikzpicture}
+
+\pgfplotslegendfromname{dalegendbarsF}
+\end{column}
+\begin{column}{0.49\textwidth}
+\small
+\begin{itemize}\setlength{\itemsep}{4pt}
+\item \textbf{Erhvervsservice afgiver alle grupper:} 4.800 med videregående uddannelse, 1.400 faglærte og 900 ufaglærte.
+\item \textbf{De andre brancher tager imod:} industri 2.500, øvrige tjenester 2.100, bygge og anlæg 1.500.
+\item \textbf{Modtagerne ansætter mest med videregående uddannelse.} Lønforskellen vokser kun 0,13 pct. Gruppen er derfor billig i forhold til sit løft i 62 af de 63 brancher.
+\item I industrien er gruppen 35 pct. af de beskæftigede og 55 pct. af tilgangen.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}{Hvem flytter hvorhen? Standardlukningen}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.49\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[movebars, width=3.7cm, height=5.3cm, legend to name=dalegendbarsS, legend columns=-1]
+\addplot[fill=fcgrey, draw=none] table[x=uS, y=row]{\dgroup};
+\addplot[fill=fcgreen, draw=none] table[x=sS, y=row]{\dgroup};
+\addplot[fill=fcpurple, draw=none] table[x=tS, y=row]{\dgroup};
+\legend{Ufaglærte, Faglærte, Videregående}
+\end{axis}
+\end{tikzpicture}
+
+\pgfplotslegendfromname{dalegendbarsS}
+\end{column}
+\begin{column}{0.49\textwidth}
+\small
+\begin{itemize}\setlength{\itemsep}{4pt}
+\item \textbf{Erhvervsservice får alle grupper:} 400 til 600 personer fra hver. Salget til udlandet opvejer besparelsen.
+\item \textbf{Handel og transport afgiver alle grupper:} 2.400 personer, mest i engroshandel, detailhandel og skibsfart.
+\item \textbf{Blandingen skifter.} Lønforskellen vokser 0,57 pct. En branche ansætter derfor kun flere med videregående uddannelse i forhold til ufaglærte, når deres løft er mere end 1,6 pct.point større.
+\item Industrien (4,4 pct.point) får 600 med videregående uddannelse. Offentlige tjenester (1,4 pct.point) afgiver 700.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}{AI-prisens betydning}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.40\textwidth}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Pct.point & \std{Standard} & \udl{Udland} \\
+\midrule
+BNP & $-$0,06 & 0,23 \\
+Privat forbrug & $-$0,37 & 0,19 \\
+Investeringer & $-$0,08 & 0,60 \\
+Realløn & $-$0,07 & 0,60 \\
+\addlinespace[3pt]
+Rente & 0,00 & $-$0,20 \\
+Nettoeksport & 0,13 & 0,00 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+{\scriptsize Beregningen med AI-pris minus beregningen uden.\\ Nettoeksport: pct. af BNP.}
+\end{column}
+\begin{column}{0.55\textwidth}
+\small
+\begin{itemize}\setlength{\itemsep}{4pt}
+\item AI-prisen er 10.000 kr. for hver beskæftiget, der arbejder med AI. Det er i gennemsnit 2.090 kr. pr. beskæftiget og i alt 0,21 pct. af BNP.
+\item \std{Standard:} Økonomien betaler med 0,4 pct. lavere privat forbrug og mere nettoeksport.
+\item \udl{Udland:} Renten er 0,2 pct.point lavere med AI-prisen. Investeringer og realløn er derfor højere.
+\item Mønstret på tværs af brancher er det samme. AI-prisen indgår ikke i omkostningen ved en ekstra medarbejder.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+\begin{frame}{Konklusion}
+\begin{itemize}\setlength{\itemsep}{7pt}
+\item Løftet giver omkring 8 pct. højere BNP og 7 til 8 pct. højere realløn.
+\item Reallønnen stiger næsten lige meget for ufaglærte, faglærte og personer med videregående uddannelse.
+\item Under 1 pct. af de beskæftigede skifter branche.
+\item Hvem der flytter, afhænger af udlandet:
+  \begin{itemize}
+  \item \std{Kun Danmark får løftet:} brancher med store løft sælger mere til udlandet og beholder deres beskæftigede.
+  \item \udl{Udlandet følger med:} brancher med store løft afgiver personer til brancher med små løft.
+  \end{itemize}
+\item AI-prisen flytter niveauet lidt og ændrer ikke mønstret.
+\end{itemize}
+\end{frame}
+
+% ============================================================================
+% Bilag
+% ============================================================================
+\appendix
+
+\begin{frame}{Bilag: kapital og effektiv arbejdskraft}
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[da, width=5.5cm, height=4.8cm, xmin=2, xmax=20, xtick={5,10,15,20}, ymin=0, ymax=20, ytick={0,5,10,15,20},
+  group style={group size=3 by 1, horizontal sep=0.35cm, y descriptions at=edge left}, xlabel={Løft, pct.},
+  unbounded coords=discard, filter discard warning=false]
+\nextgroupplot[title={Produktion}, ylabel={Pct.}, legend to name=dalegendfactors, legend columns=-1]
+\addplot[standardmark] table[x=shock, y=yS]{\dfaktor};
+\addplot[foreignmark] table[x=shock, y=yF]{\dfaktor};
+\legend{Standardlukning, Udlandslukning}
+\nextgroupplot[title={Kapitalapparat}]
+\addplot[standardmark] table[x=shock, y=kS]{\dfaktor};
+\addplot[foreignmark] table[x=shock, y=kF]{\dfaktor};
+\nextgroupplot[title={Beskæftigelse i effektive enheder}]
+\addplot[standardmark] table[x=shock, y=lS]{\dfaktor};
+\addplot[foreignmark] table[x=shock, y=lF]{\dfaktor};
+\end{groupplot}
+\end{tikzpicture}
+
+\pgfplotslegendfromname{dalegendfactors}
+
+\smallskip
+\footnotesize
+\raggedright Hvor løftet er stort, bliver en effektiv enhed arbejdskraft billig i forhold til kapital. Virksomhederne bruger da mere effektiv arbejdskraft og mindre kapital. Derfor falder beskæftigelsen kun med omkring halvdelen af det ekstra løft i udlandslukningen.
+\end{frame}
+
+\begin{frame}{Bilag: branchegrupper}
+\centering
+\footnotesize
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+ & Løft, & \multicolumn{2}{c}{Produktion, pct.} & \multicolumn{2}{c}{Beskæftigede, pct.} & \multicolumn{2}{c}{Beskæftigede, personer} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
+ & pct. & \std{Standard} & \udl{Udland} & \std{Standard} & \udl{Udland} & \std{Standard} & \udl{Udland} \\
+\midrule
+\dtablegroups
+\bottomrule
+\end{tabular}
+\end{frame}
+
+\begin{frame}{Litteratur}
+\small
+\begin{itemize}\setlength{\itemsep}{6pt}
+\item Baumol, W. J. (1967). Macroeconomics of unbalanced growth: the anatomy of urban crisis. \emph{American Economic Review}, 57(3), 415--426.
+\item Bessen, J. (2019). Automation and jobs: when technology boosts employment. \emph{Economic Policy}, 34(100), 589--626.\end{itemize}
+\end{frame}
+
+\end{document}
