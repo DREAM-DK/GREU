@@ -170,8 +170,14 @@ end
 function define_calibration(base=define_equations())
   block = copy(base)
 
+  # One pair at a time, so each capital leaf is matched with its own equation.
+    for (k, i) in capital_k_i
+    @endo_exo_swap! block begin
+      qProd[k,i,t1], pProd[k,i,t1]
+    end
+  end
+
   @endo_exo_swap! block begin
-    qProd[k=capital_type, i=industry, t=t1], pProd[k=capital_type, i=industry, t=t1]
     rKDepr_k_i[:,:,t1], qI_k_i[:,:,t1]
 
     rInvestmentProductShare[:,:,t1], qI_p_k[:,:,t1]
