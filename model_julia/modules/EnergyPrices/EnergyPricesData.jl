@@ -4,11 +4,11 @@
 # Convert electricity prices from EUR per kWh to EUR per GJ. Gas prices stay per
 # GJ of gross calorific value. The price tax component already includes VAT.
 
-include(joinpath(@__DIR__, "..", "Settings.jl"))
-include("InputOutputSettings.jl")
-include("EnergyBalanceSettings.jl")
-include("EurostatClient.jl")
-include(joinpath(@__DIR__, "..", "DataUtils.jl"))
+include(joinpath(@__DIR__, "..", "..", "Settings.jl"))
+include(joinpath(@__DIR__, "..", "InputOutputSettings.jl"))
+include(joinpath(@__DIR__, "..", "EnergyBalanceSettings.jl"))
+include(joinpath(@__DIR__, "..", "EurostatClient.jl"))
+include(joinpath(@__DIR__, "..", "..", "DataUtils.jl"))
 
 module EnergyPricesData
 
@@ -27,7 +27,7 @@ import ..InputOutputSettings:
   source_mapping
 import ..EnergyBalanceSettings: canonical_activity_code, households, industry_source
 
-const energy_prices_data_dir = joinpath(@__DIR__, "..", "data", "energy_prices")
+const energy_prices_data_dir = joinpath(@__DIR__, "..", "..", "data", "energy_prices")
 const data_years = first_data_year:calibration_year
 const year_params = ["time" => string(y) for y in data_years]
 
@@ -49,13 +49,13 @@ function fetch_components(source)
   df = EurostatClient.fetch_table(source.dataset, "geo" => country_code, "currency" => "EUR", source.params...)
   @assert string(calibration_year) in df.time "$country_code publishes no $(source.dataset) for $calibration_year"
   df = df[in.(df.time, Ref(string.(data_years))) .& .!iszero.(df.value), :]
-  return DataFrame(
+  return DataFrame(  # table in long format
     product = source.product,
-    buyer = source.buyer,
-    band = df.nrg_cons,
-    component = df.nrg_prc,
+    buyer = source.buyer,  # e.g. households or firms
+    band = df.nrg_cons,    # consumption group (Eurostat divides based on usage, since price per kWh falls with usage)
+    component = df.nrg_prc, # price component (e.g. basic price, tax, etc.)
     year = df.time,
-    value = df.value .* source.eur_per_gj,
+    value = df.value .* source.eur_per_gj, # convert from EUR per kWh to EUR per GJ
   )
 end
 
@@ -68,8 +68,8 @@ const origin_map = Dict("DOM" => :domestic, "IMP" => :import)
 """Fetch one use table and check that the parts of B add up to B in every cell."""
 function fetch_mining_use(dataset, product_column)
   df = EurostatClient.fetch_table(dataset, "unit" => eurostat_unit, "geo" => country_code, year_params...)
-  rename!(df, product_column => :cpa)
-  key = [:stk_flow, :ind_use, :time]
+  rename!(df, product_column => :cpa) 
+  key = [:stk_flow, :ind_use, :time]   # List of origin, user, and year. 
   parts = sum_by(df[in.(df.cpa, Ref(keys(mining_product))), :], key)
   whole = df[df.cpa .== "CPA_B", [key; :value]]
   check = outerjoin(parts, whole, on = key, renamecols = "_parts" => "_whole")
@@ -81,9 +81,9 @@ end
 function mining_cells(df, use_map, index)
   df = df[in.(df.cpa, Ref(keys(mining_product))) .& in.(df.ind_use, Ref(keys(use_map))) .& .!iszero.(df.value), :]
   cells = DataFrame(
-    product = getindex.(Ref(mining_product), df.cpa),
-    use = getindex.(Ref(use_map), df.ind_use),
-    origin = get.(Ref(origin_map), df.stk_flow, :total),
+    product = getindex.(Ref(mining_product), df.cpa),  # e.g. "CPA_B08" -> :B08
+    use = getindex.(Ref(use_map), df.ind_use),         # e.g. "F" -> :iF
+    origin = get.(Ref(origin_map), df.stk_flow, :total), # e.g. "DOM" -> :domestic, else :total
     year = df.time,
     value = df.value,
   )
@@ -114,7 +114,7 @@ const energy_tax = Dict("NRG" => :energy, "NRG_CO2" => :co2)
 function energy_taxes()
   df = EurostatClient.fetch_table("env_ac_taxind2", "unit" => eurostat_unit, "geo" => country_code, year_params...)
   df = df[in.(df.tax, Ref(keys(energy_tax))), :]
-  df.nace_r2 = canonical_activity_code.(df.nace_r2)
+  df.nace_r2 = canonical_activity_code.(df.nace_r2) # Corrects spelling for codes
   payer = merge(industry_source(unique(df.nace_r2), "env_ac_taxind2"), Dict("EP_HH" => households))
   total = df[df.nace_r2 .== "TOTAL_HH_NRES", [:tax, :time, :value]]
   df = df[in.(df.nace_r2, Ref(keys(payer))), :]

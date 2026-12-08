@@ -111,7 +111,33 @@ EmissionsData.refresh_emissions_data!()
 # ==============================================================================
 # Reads industry_resolution.csv through InputOutputSettings, so run the industry
 # resolution section first.
-include(joinpath(@__DIR__, "modules", "EnergyPricesData.jl"))
+include(joinpath(@__DIR__, "modules", "EnergyPrices", "EnergyPricesData.jl"))
 
 EnergyPricesData.refresh_energy_prices_data!()
 
+# ==============================================================================
+# Energy key
+# ==============================================================================
+# Reads DST-filerne (energy_and_emissions.xlsx in data/energy_prices), which hold 2020 only.
+include(joinpath(@__DIR__, "modules", "EnergyPrices", "EnergyKeyData.jl"))
+
+EnergyKeyData.refresh_energy_key_data!()
+
+# ==============================================================================
+# Energy money and basic prices
+# ==============================================================================
+# Reads the energy key, the supply and use tables, the split of B and the energy
+# account, so run the input-output, energy, energy price and energy key sections first.
+include(joinpath(@__DIR__, "modules", "EnergyPrices", "EnergyMoneyData.jl"))
+
+EnergyMoneyData.refresh_energy_money_data!()
+
+# ==============================================================================
+# Energy margins, taxes and purchaser prices
+# ==============================================================================
+# Reads the energy key, the energy money, the margin and net tax tables and the
+# energy prices, so run the input-output, energy price, energy key and energy money
+# sections first.
+include(joinpath(@__DIR__, "modules", "EnergyPrices", "EnergyMarginsTaxesData.jl"))
+
+EnergyMarginsTaxesData.refresh_energy_margins_taxes_data!()
