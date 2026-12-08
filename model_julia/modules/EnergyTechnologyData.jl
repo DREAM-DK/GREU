@@ -1,164 +1,279 @@
-# Build the energy technology data from Louis's generic dummy data (Generic_dummy_data on GAMS main).
-# Read the gdxdump CSVs of calibrate_Energy_technology_data_python.gdx and apply the rules of
-# calib_energy_technologies.gms. Keep only the industry and purpose pairs in included_pairs.
-# Hold the first and last data years constant outside the data years.
-# Write money in million EUR, as in the CGE model. The GAMS data are in billion DKK.
+# Read the energy technology source tables and build the technologies of the partial model.
+# Write the model input files.
+# Keep energy technology equations in EnergyTechnology.jl.
 include(joinpath(@__DIR__, "..", "Settings.jl"))
+include("EnergyTechnologySettings.jl")
+include(joinpath(@__DIR__, "..", "DataUtils.jl"))
 
 module EnergyTechnologyData
 
 using CSV
 using DataFrames
-import ..Settings: calibration_year, terminal_year
+using DataFramesMeta
+using ..Settings: calibration_year, terminal_year
+import ..EnergyTechnologySettings:
+  energy_technology_data_dir,
+  included_service_users,
+  technology_lifespan,
+  technology_discount_rate,
+  source_capital_cost,
+  running_cost_rate,
+  split_potential,
+  split_cost_steps,
+  electrification_cost_factors,
+  electrification_potential,
+  minimum_capital_cost,
+  source_electricity,
+  electricity_price_fallback,
+  money_unit
+import ..DataUtils: long_format
 
-const energy_technology_data_dir = joinpath(@__DIR__, "..", "data", "energy_technology")
-const generic_data_dir = joinpath(energy_technology_data_dir, "generic")
-const years = calibration_year:terminal_year
+const model_years = calibration_year:terminal_year
+const included = Set(included_service_users)
 
-# GAMS industry and purpose pairs to include. Louis's list in calib_energy_technologies.gms has 28.
-const included_pairs = [("10120", "process_normal")]
-
-# Fixed values in Louis's rules.
-const lifespan = 5
-const discount_rate = 0.05
-const base_capital_cost = 0.01                # Levelized capital cost per PJ of a data technology.
-const split_threshold = 0.5                   # A technology with a larger potential is split into 4.
-const split_cost_steps = [0.005, 0.01, 0.015] # Extra capital cost of the 3 new technologies in a split.
-const electrification_cost_factors = [1.02, 1.04, 1.1, 1.2]
-const electrification_potential = 0.1
-const electricity = "Electricity"
-const electricity_price_source = ("heating", "71000") # Price where an industry has no electricity price.
-
-# Million EUR per billion DKK.
-const money_unit = 1000 / 7.46
-
-# ============================================================================
-# Read the gdxdump CSVs
-# ============================================================================
-"""
-Read one symbol. Every index is text, and Val is a number. GAMS writes Eps for a stored zero.
-Drop zeros: the GDX file stores zero prices in years without data, such as 2019.
-"""
-function read_symbol(name, dir = generic_data_dir)
-  df = CSV.read(joinpath(dir, "$name.csv"), DataFrame; types = String)
-  df.Val = [value == "Eps" ? 0.0 : parse(Float64, value) for value in df.Val]
-  df.t = parse.(Int, df.t)
-  return filter(row -> row.Val != 0, df)
-end
-
-"""Value of a series in `year`, held at the first or last data year outside the data years."""
-function value_in(series::Dict{Int,Float64}, year)
-  first_year, last_year = extrema(keys(series))
-  return series[clamp(year, first_year, last_year)]
-end
-
-"""Series by key, as a Dict from year to value."""
-function by_key(df, key_columns)
-  out = Dict{Tuple,Dict{Int,Float64}}()
-  for row in eachrow(df)
-    get!(Dict{Int,Float64}, out, Tuple(row[c] for c in key_columns))[row.t] = row.Val
-  end
-  return out
-end
-
-"""Lowercase a name and replace spaces and signs with _, such as "Natural gas incl. biongas" to natural_gas_incl_biongas."""
+"""Lowercase a source name and join its words with _, such as "Natural gas incl. biongas" to natural_gas_incl_biongas."""
 label(x) = strip(replace(lowercase(string(x)), r"[^a-z0-9]+" => "_"), '_')
 
-# Value today of 1 per year for n years, with the first year not discounted (FiniteGeometricSeries in GAMS).
+"""Value today of 1 per year for n years, with the first year not discounted."""
 annuity(r, n) = (1 - (1 / (1 + r))^n) / (1 - 1 / (1 + r))
 
 # ============================================================================
-# Louis's rules
+# Source tables
 # ============================================================================
-"""
-Technologies of one industry and purpose in one year, as (name, potential, inputs, capital cost) with
-inputs a Dict from fuel to PJ per PJ of service. Follows calib_energy_technologies.gms.
-"""
-function technologies(potential_data, input_data, price, d, es, year)
-  techs = []
-  for ((l, l_es, l_d), series) in potential_data
-    (l_es, l_d) == (es, d) || continue
-    potential = value_in(series, year)
-    potential > 0 || continue
-    inputs = Dict(e => value_in(s, year) for ((il, ies, e, id), s) in input_data if (il, ies, id) == (l, es, d))
-    if potential > split_threshold
-      # Split into 4 equal parts. The 3 new ones cost more.
-      push!(techs, (label(l), potential / 4, inputs, base_capital_cost))
-      for (k, step) in enumerate(split_cost_steps)
-        push!(techs, ("$(label(l))_$(k + 1)", potential / 4, inputs, base_capital_cost + step))
-      end
-    else
-      push!(techs, (label(l), potential, inputs, base_capital_cost))
-    end
-  end
-  isempty(techs) && return techs
 
-  # Electrification: electricity only, priced above the costliest technology in the data.
-  unit_cost(t) = sum(uTE * price(e) for (e, uTE) in t[3]) + t[4]
-  costliest = maximum(unit_cost, techs)
-  for (k, factor) in enumerate(electrification_cost_factors)
-    capital = max(0.001, costliest * factor - price(electricity))
-    push!(techs, ("t_electrification_$k", electrification_potential, Dict(electricity => 1.0), capital))
+"""One source table, with text indices, a year and a value.
+
+A stored zero is written Eps. Drop zeros: the source stores zero prices in years
+without data.
+"""
+function read_source_table(name)
+  df = CSV.read(joinpath(energy_technology_data_dir, "$name.csv"), DataFrame; types = String)
+  return @chain df begin
+    @rtransform(:value = :Val == "Eps" ? 0.0 : parse(Float64, :Val), :year = parse(Int, :t))
+    @rsubset(:value != 0)
+    select(Not([:Val, :t]))
   end
-  return techs
 end
 
-# Investment and running cost that give the levelized capital cost, as in calib_energy_technologies.gms.
-investment_cost(capital) = capital * annuity(discount_rate, lifespan) / (1 + 0.1 * annuity(discount_rate, lifespan))
-
-# ============================================================================
-# Write the model's long format
-# ============================================================================
-function refresh_energy_technology_data!(dir = energy_technology_data_dir)
-  service_data = by_key(read_symbol("qES"), [:es, :d])
-  price_data = by_key(read_symbol("pEpj_marg"), [:es, :e, :d])
-  potential_data = by_key(read_symbol("sqTPotential_input"), [:l_input, :es, :d])
-  input_data = by_key(read_symbol("uTE_input"), [:l_input, :es, :e, :d])
-
-  # The model's long format: variable, indices and value.
-  rows = DataFrame(variable = String[], indices = String[], value = Float64[])
-  add(variable, keys, value) = push!(rows, (variable, join(keys, ","), value))
-
-  for (d, es) in included_pairs, year in years
-    user, service = "i$d", label(es)
-    function price(e)
-      key = haskey(price_data, (es, e, d)) ? (es, e, d) :
-        e == electricity ? (electricity_price_source[1], e, electricity_price_source[2]) :
-        error("No price for $e in $es, $d")
-      return value_in(price_data[key], year)
-    end
-
-    add("qES_es_d", (service, user, year), value_in(service_data[(es, d)], year))
-    add("pTK_d", (user, year), 1.0)
-    techs = technologies(potential_data, input_data, price, d, es, year)
-    @assert !isempty(techs) "No technologies for $d, $es"
-    for (l, potential, inputs, capital) in techs
-      add("rTPotential_l_es_d", (l, service, user, year), potential)
-      add("uTI_l_es_d", (l, service, user, year), money_unit * investment_cost(capital))
-      add("uTC_l_es_d", (l, service, user, year), money_unit * investment_cost(capital) / 10)
-      for (e, uTE) in inputs
-        add("uTE_l_es_e_d", (l, service, label(e), user, year), uTE)
-      end
-      if year == first(years)
-        add("nTLife_l_es_d", (l, service, user), lifespan)
-        add("rTDiscount_l_es_d", (l, service, user), discount_rate)
-      end
-    end
-    for e in unique(e for t in techs for e in keys(t[3]))
-      add("pEBase_es_e_d", (service, label(e), user, year), money_unit * price(e))
-      add("tqE_es_e_d", (service, label(e), user, year), 0.0) # pEpj_marg includes taxes.
-    end
+"""Energy service demand by service and user, in PJ."""
+function service_demand()
+  df = @chain read_source_table("qES") begin
+    @rsubset((:d, :es) in included)
+    @rtransform(:service = label(:es), :user = "i" * :d)
   end
+  @assert Set(zip(df.d, df.es)) == included "Each included service user needs service demand"
+  return df[:, [:service, :user, :year, :value]]
+end
 
+"""Potential of each technology in the source data, as a share of the service."""
+function technology_potentials()
+  df = @chain read_source_table("sqTPotential_input") begin
+    @rsubset((:d, :es) in included)
+    @rtransform(:technology = label(:l_input), :service = label(:es), :user = "i" * :d)
+  end
+  shares = @by(df, [:service, :user, :year], :total = sum(:value))
+  @assert all(isapprox.(shares.total, 1; atol = 1e-9)) "Source potentials must sum to one by service user and year"
+  return df[:, [:technology, :service, :user, :year, :value]]
+end
+
+"""Energy input of each technology in the source data, in PJ per PJ of service."""
+function technology_inputs()
+  return @chain read_source_table("uTE_input") begin
+    @rsubset((:d, :es) in included)
+    @rtransform(:technology = label(:l_input), :service = label(:es), :user = "i" * :d, :source_energy = :e, :energy = label(:e))
+    select(:technology, :service, :user, :source_energy, :energy, :year, :value)
+  end
+end
+
+"""Marginal energy price including taxes, in source money per PJ, for every service user."""
+energy_prices() = read_source_table("pEpj_marg")
+
+# ============================================================================
+# Model years
+# ============================================================================
+
+"""Each series in every model year, held at its first or last data year outside the data years."""
+function extend_years(df, key_columns)
+  return combine(groupby(df, key_columns)) do series
+    value = Dict(zip(series.year, series.value))
+    first_year, last_year = extrema(series.year)
+    DataFrame(year = collect(model_years), value = [value[clamp(y, first_year, last_year)] for y in model_years])
+  end
+end
+
+# ============================================================================
+# Prices
+# ============================================================================
+
+"""Price of each energy input of a service user. Electricity takes the fallback price
+where the source has none for that user."""
+function service_prices(prices, inputs)
+  needed = unique(vcat(
+    inputs[:, [:service, :user, :source_energy]],
+    unique(DataFrame(service = inputs.service, user = inputs.user, source_energy = source_electricity)),
+  ))
+  source = @rtransform(prices, :service = label(:es), :user = "i" * :d, :source_energy = :e)
+  fallback_service, fallback_industry = electricity_price_fallback
+  fallback = @rsubset(prices, :es == fallback_service && :d == fallback_industry && :e == source_electricity)
+  @assert nrow(fallback) > 0 "The electricity price fallback needs a price in the source"
+
+  rows = DataFrame()
+  for need in eachrow(needed)
+    own = source[(source.service .== need.service) .& (source.user .== need.user) .& (source.source_energy .== need.source_energy), :]
+    series = nrow(own) > 0 ? own : need.source_energy == source_electricity ? fallback : own
+    @assert nrow(series) > 0 "No price for $(need.source_energy) in $(need.service), $(need.user)"
+    extended = extend_years(DataFrame(year = series.year, value = series.value, key = 1), [:key])
+    append!(rows, DataFrame(
+      service = need.service, user = need.user, source_energy = need.source_energy,
+      energy = label(need.source_energy), year = extended.year, value = extended.value,
+    ))
+  end
+  return rows
+end
+
+# ============================================================================
+# Technologies
+# ============================================================================
+
+"""Split each technology with a potential above `split_potential` into four equal parts.
+The three new parts cost more. `source` names the source technology of each part."""
+function split_large_technologies(potentials)
+  parts(potential) = potential > split_potential ? 4 : 1
+  return DataFrame([
+    (
+      technology = k == 1 ? row.technology : "$(row.technology)_$k",
+      source = row.technology,
+      service = row.service,
+      user = row.user,
+      year = row.year,
+      potential = row.value / parts(row.value),
+      capital_cost = source_capital_cost + (k == 1 ? 0.0 : split_cost_steps[k - 1]),
+    )
+    for row in eachrow(potentials) for k in 1:parts(row.value)
+  ])
+end
+
+"""Energy inputs of the technologies, which a split technology shares with its source."""
+function split_technology_inputs(technologies, inputs)
+  df = innerjoin(
+    technologies[:, [:technology, :source, :service, :user, :year]],
+    rename(inputs, :technology => :source),
+    on = [:source, :service, :user, :year],
+  )
+  return df[:, [:technology, :service, :user, :source_energy, :energy, :year, :value]]
+end
+
+"""Electrification technologies: electricity only, with capital costs above the costliest
+technology of the service user, net of the electricity price."""
+function electrification_technologies(technologies, inputs, prices)
+  energy_cost = @by(
+    innerjoin(inputs, prices, on = [:service, :user, :source_energy, :energy, :year], renamecols = "" => "_price"),
+    [:technology, :service, :user, :year],
+    :energy_cost = sum(:value .* :value_price),
+  )
+  unit_cost = @rtransform(
+    innerjoin(technologies, energy_cost, on = [:technology, :service, :user, :year]),
+    :unit_cost = :energy_cost + :capital_cost,
+  )
+  costliest = @by(unit_cost, [:service, :user, :year], :costliest = maximum(:unit_cost))
+  electricity_price = @select(@rsubset(prices, :source_energy == source_electricity), :service, :user, :year, :electricity_price = :value)
+  basis = innerjoin(costliest, electricity_price, on = [:service, :user, :year])
+
+  new_technologies = DataFrame([
+    (
+      technology = "t_electrification_$k",
+      source = "t_electrification_$k",
+      service = row.service,
+      user = row.user,
+      year = row.year,
+      potential = electrification_potential,
+      capital_cost = max(minimum_capital_cost, row.costliest * factor - row.electricity_price),
+    )
+    for row in eachrow(basis) for (k, factor) in enumerate(electrification_cost_factors)
+  ])
+  new_inputs = DataFrame(
+    technology = new_technologies.technology,
+    service = new_technologies.service,
+    user = new_technologies.user,
+    source_energy = source_electricity,
+    energy = label(source_electricity),
+    year = new_technologies.year,
+    value = 1.0,
+  )
+  return new_technologies, new_inputs
+end
+
+"""Investment and running cost per PJ of service that give each technology its levelized capital cost."""
+function capital_costs(technologies)
+  a = annuity(technology_discount_rate, technology_lifespan)
+  return @rtransform(
+    technologies,
+    :investment = money_unit * :capital_cost * a / (1 + running_cost_rate * a),
+    :running = running_cost_rate * money_unit * :capital_cost * a / (1 + running_cost_rate * a),
+  )
+end
+
+# ============================================================================
+# Refresh
+# ============================================================================
+
+function build_energy_technology_data()
+  demand = extend_years(service_demand(), [:service, :user])
+  source_technologies = split_large_technologies(extend_years(technology_potentials(), [:technology, :service, :user]))
+  source_inputs = split_technology_inputs(
+    source_technologies,
+    extend_years(technology_inputs(), [:technology, :service, :user, :source_energy, :energy]),
+  )
+  prices = service_prices(energy_prices(), source_inputs)
+  electrification, electrification_inputs = electrification_technologies(source_technologies, source_inputs, prices)
+
+  technologies = capital_costs(vcat(source_technologies, electrification))
+  inputs = vcat(source_inputs, electrification_inputs)
+  @assert Set(zip(inputs.service, inputs.user, inputs.energy, inputs.year)) ⊆
+          Set(zip(prices.service, prices.user, prices.energy, prices.year)) "Each energy input needs a price"
+  return (; demand, technologies, inputs, prices)
+end
+
+function write_energy_technology_data!(data, dir = energy_technology_data_dir)
   mkpath(dir)
-  CSV.write(joinpath(dir, "energy_technology.csv"), rows)
+  technologies = data.technologies
+  lifetimes = unique(technologies[:, [:technology, :service, :user]])
+  users = unique(data.demand[:, [:user, :year]])
+  price_rows = unique(data.prices[:, [:service, :energy, :user, :year, :value]])
+
+  CSV.write(
+    joinpath(dir, "energy_technology_services.csv"),
+    vcat(
+      long_format(:qES_es_d, data.demand, [:service, :user, :year]),
+      long_format(:pTK_d, insertcols(users, :value => 1.0), [:user, :year]),
+    ),
+  )
+  CSV.write(
+    joinpath(dir, "energy_technology_technologies.csv"),
+    vcat(
+      long_format(:rTPotential_l_es_d, @select(technologies, :technology, :service, :user, :year, :value = :potential), [:technology, :service, :user, :year]),
+      long_format(:uTI_l_es_d, @select(technologies, :technology, :service, :user, :year, :value = :investment), [:technology, :service, :user, :year]),
+      long_format(:uTC_l_es_d, @select(technologies, :technology, :service, :user, :year, :value = :running), [:technology, :service, :user, :year]),
+      long_format(:uTE_l_es_e_d, data.inputs, [:technology, :service, :energy, :user, :year]),
+      long_format(:nTLife_l_es_d, insertcols(lifetimes, :value => Float64(technology_lifespan)), [:technology, :service, :user]),
+      long_format(:rTDiscount_l_es_d, insertcols(lifetimes, :value => technology_discount_rate), [:technology, :service, :user]),
+    ),
+  )
+  CSV.write(
+    joinpath(dir, "energy_technology_prices.csv"),
+    vcat(
+      long_format(:pEBase_es_e_d, @rtransform(price_rows, :value = money_unit * :value), [:service, :energy, :user, :year]),
+      # The source prices include taxes, so the tax is zero here.
+      long_format(:tqE_es_e_d, @rtransform(price_rows, :value = 0.0 * :value), [:service, :energy, :user, :year]),
+    ),
+  )
   return nothing
 end
 
-end # module
-
-if abspath(PROGRAM_FILE) == abspath(@__FILE__)
-  EnergyTechnologyData.refresh_energy_technology_data!()
+function refresh_energy_technology_data!(dir = energy_technology_data_dir)
+  data = build_energy_technology_data()
+  write_energy_technology_data!(data, dir)
+  return data
 end
 
-EnergyTechnologyData.refresh_energy_technology_data!()
+end # module

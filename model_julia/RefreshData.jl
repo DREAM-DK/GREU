@@ -118,7 +118,7 @@ EnergyPricesData.refresh_energy_prices_data!()
 # ==============================================================================
 # Energy technology data
 # ==============================================================================
-# Placeholder numbers for the partial energy technology model. Needs no Eurostat data.
+# Technologies of the energy technology model, from the source tables in data/energy_technology. Needs no Eurostat data.
 include(joinpath(@__DIR__, "modules", "EnergyTechnologyData.jl"))
 
 EnergyTechnologyData.refresh_energy_technology_data!()

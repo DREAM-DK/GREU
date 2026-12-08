@@ -1,7 +1,6 @@
 # Choose technologies that supply each energy service at least cost.
 # A technology supplies a share of the service from fixed energy inputs and machinery capital.
 # Capital use per unit varies log-normally inside a technology, which makes the choice smooth.
-# Partial model: service demand, energy prices and the capital price are given. EnergyTechnologyPartial.jl can link them to the CGE model.
 include(joinpath(@__DIR__, "EnergyTechnologySettings.jl"))
 module EnergyTechnology
 
@@ -12,23 +11,23 @@ import ..GrowthInflationAdjustment: GrowthAdjusted, InflationAdjusted
 import ..model
 import ..Time: t, t1, T
 import ..Tags: DynamicCalibration, ForecastConstant
+import ..EnergyTechnologySettings: energy_technology_data_dir
 
 # ============================================================================
 # Read data
 # ============================================================================
-const energy_technology_file = joinpath(@__DIR__, "..", "data", "energy_technology", "energy_technology.csv")
-read_data(variable) = read_cells(energy_technology_file, variable)
+read_data(file, variable) = read_cells(joinpath(energy_technology_data_dir, "energy_technology_$file.csv"), variable)
 
-const rTPotential_data = read_data("rTPotential_l_es_d")
-const uTE_data = read_data("uTE_l_es_e_d")
-const uTI_data = read_data("uTI_l_es_d")
-const uTC_data = read_data("uTC_l_es_d")
-const rTDiscount_data = read_data("rTDiscount_l_es_d")
-const pEBase_data = read_data("pEBase_es_e_d")
-const tqE_data = read_data("tqE_es_e_d")
-const pTK_data = read_data("pTK_d")
-const qES_data = read_data("qES_es_d")
-const life = Dict(key => Int(years) for (key, years) in read_data("nTLife_l_es_d"))
+const qES_data = read_data("services", "qES_es_d")
+const pTK_data = read_data("services", "pTK_d")
+const rTPotential_data = read_data("technologies", "rTPotential_l_es_d")
+const uTE_data = read_data("technologies", "uTE_l_es_e_d")
+const uTI_data = read_data("technologies", "uTI_l_es_d")
+const uTC_data = read_data("technologies", "uTC_l_es_d")
+const rTDiscount_data = read_data("technologies", "rTDiscount_l_es_d")
+const life = Dict(key => Int(years) for (key, years) in read_data("technologies", "nTLife_l_es_d"))
+const pEBase_data = read_data("prices", "pEBase_es_e_d")
+const tqE_data = read_data("prices", "tqE_es_e_d")
 
 # ============================================================================
 # Indices
