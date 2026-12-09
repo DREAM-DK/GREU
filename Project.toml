@@ -24,7 +24,7 @@ XLSX = "fdbf4ff8-1666-58a4-91e7-1b58723a45e0"
 [sources]
 CONOPT = {url = "https://github.com/GAMS-dev/CONOPT.jl"}
 DREAMMakieTheme = {url = "https://github.com/DREAM-DK/DREAMMakieTheme"}
-SPADE = {url = "https://github.com/MartinBonde/SPADE.jl", rev = "v0.1.0"}
+SPADE = {url = "https://github.com/MartinBonde/SPADE.jl", rev = "v0.1.1"}
 
 [compat]
 CairoMakie = "0.15"

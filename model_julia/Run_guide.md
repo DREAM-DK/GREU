@@ -37,7 +37,7 @@ The default branch, `main`, holds the GAMS model. The Julia model is on `julia-i
 
 ## 3. The solver
 
-The model solves its equations with [SPADE](https://github.com/MartinBonde/SPADE.jl). SPADE needs 64-bit Windows and a CPU with AVX2, and this evaluation version works until the end of 2026. `instantiate` (step 4.4) downloads it, about 105 MB.
+The model solves its equations with [SPADE](https://github.com/MartinBonde/SPADE.jl). SPADE needs 64-bit Windows and a CPU with AVX2, and this evaluation version works until 28 February 2027. `instantiate` (step 4.4) downloads it, about 105 MB.
 
 ## 4. Run first time
 
