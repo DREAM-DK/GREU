@@ -6,8 +6,8 @@ module GREU
 
 const __revise_mode__ = :evalmeth
 
-include(joinpath(@__DIR__, "..", "model_julia", "Model.jl"))
-include(joinpath(@__DIR__, "..", "model_julia", "Calibration.jl"))
+include(joinpath(@__DIR__, "..", "Model", "Model.jl"))
+include(joinpath(@__DIR__, "..", "Model", "Calibration.jl"))
 
 function __init__()
   Settings.square_model(model)

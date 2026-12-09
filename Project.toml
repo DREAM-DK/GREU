@@ -1,6 +1,6 @@
 name = "GREU"
 uuid = "1273ad89-0c34-4df7-a72c-cb3844315d1d"
-version = "0.1.0"
+version = "3.0.0"
 
 [deps]
 CONOPT = "d9ad0738-0ae8-416d-b8ee-a56302d35586"

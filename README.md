@@ -1,5 +1,6 @@
-# Green REFORM EU
-is an extensible system of Dynamic General Equilibrium models. The model system is build and maintained by [the Danish Research Institute for Economic Analysis and Modelling (DREAM)](https://dreamgruppen.dk/), but welcome contributions from the community and is free to under an [MIT license](LICENSE).
+# Green REFORM EU 3.0
+
+GREU 3.0 is an extensible system of Dynamic General Equilibrium models implemented in Julia. The model system is built and maintained by [the Danish Research Institute for Economic Analysis and Modelling (DREAM)](https://dreamgruppen.dk/), welcomes contributions from the community and is free to use under an [MIT license](LICENSE).
 The model system is designed to be used by policymakers and researchers to analyze the sustainability of policies, both fiscally and environmentally.
 
 ## Modularity
@@ -42,7 +43,7 @@ rather than inserting the derivatives into the equation.
 In the code, we write the derivatives as explicit variables, e.g. *dKAdjCost2dK[k,i,t]* and *dKAdjCost2dKLag[k,i,t]* (see [variable naming conventions](#variable-names---in-code-and-in-documentation) in a section below).
 This makes it much easier, both on paper and in the code, to change the functional form of the adjustment cost function, without having to meticulously track down all the places where the derivatives are used.
 
-In terms of modularity, this allows us to keep the formulation of the function form of the adjustment cost function in a module, which can be easily switched with a different module. Of course, if we may want to make changes which cannot be captured in the existing framework, e.g. adding an additional time lead $\frac{\partial AC_{t+2}}{\partial K_t}$ in the example above. In this case, we modify the code in the module above, as necessary, while being mindful that the change is general enough to not be inconsistent with other modules.
+In terms of modularity, this allows us to keep the formulation of the function form of the adjustment cost function in a module, which can be easily switched with a different module. Of course, if we may want to make changes which cannot be captured in the existing framework, e.g. adding an additional time lead $\frac{\partial AC_{t+2}}{\partial K_t}$, in the example above. In this case, we modify the code in the module above, as necessary, while being mindful that the change is general enough to not be inconsistent with other modules.
 
 
 ### Core modules and dependencies
@@ -65,101 +66,97 @@ A budget share model is also useful for shock analysis, where we can note that d
 ### Green transition modules
 
 ## Documentation
-Each module should have a corresponding documentation file in the [docs subdirectory](docs).
+Each module should have corresponding documentation in the [Documentation subdirectory](Documentation).
 To keep the documentation maintainable, documents need to be self-contained and avoid referring to specific implementation details of other modules, which might change over time.
+For installation and instructions on running the model, see the [run guide](Documentation/Run_guide.md).
 
 ## Model source code
-The source code defining all the model equations can be found in the [model subdirectory](model).
-The run.py shows the order in which the files are usually run.
+The source code defining all the model equations can be found in the [Model subdirectory](Model).
+The Julia package entry point is [src/GREU.jl](src/GREU.jl). [Model.jl](Model/Model.jl) loads the model modules selected in [Settings.jl](Model/Settings.jl).
+[RefreshData.jl](Model/RefreshData.jl) updates the data, [Calibrate.jl](Model/Calibrate.jl) runs the calibration and exports the baseline, and [Shock.jl](Model/Shock.jl) runs a shock against the calibrated baseline. [run.jl](Model/run.jl) shows a workflow that includes data preparation, calibration and reporting.
 
 ## Module structure
 The entire code base can be thought of as a matrix structure, with phases as rows and modules as columns.
 The phases are:
-* Set definitions
+* Data reading
+* Set and index definitions
 * Variable definitions
+* Data assignment and exogenous parameters
+* Starting values (where needed)
 * Equation definitions
-* Data imports and exogenous parameters
 * Calibration
 * Tests
 
 In each phase, each module does its own thing. E.g. in the variable definitions phase, each modules defines variables specific to that module. Variables used across modules should generally be defined in a *core module*.
 
-A template for structuring a module is included in the core modules [module_template.gms](model/modules/module_template.gms). To write a new module, start by copying the template and renaming the module. 
+A template for structuring a module is included in [ModuleTemplate.jl](Model/modules/ModuleTemplate.jl). To write a new module, start by copying the template and renaming the module. Add the module to the appropriate group in `Settings.jl` to control which modules are loaded and which are included in the model equations.
 
 ### Set definitions
-<TODO: Add details about set definitions>
-
+Each module builds its sets and indices from its data and the sets defined in other modules. Define the indices before declaring the variables that use them. Logical conditions can be used to restrict variables to relevant combinations of indices.
 
 ### Variable definitions
-We define the term *group* as a collection of variables, which may be indexed over different indices (sets), along with a logical condition for each variable, which controls which combination of index elements the variable is actually defined for[^1].
+In the Julia implementation, variables are defined using `@variables` from SquareModels. Variables may be indexed over different sets, with logical conditions controlling which combinations of index elements are defined.
 
-[^1]: In gamY, a group is created with the $GROUP command. Future implementations may do things differently, but should retain the core concept of a bundle of variables with logical conditions controlling indices. This concept is a key innovation from the *MAKRO* model, utilizing the fact that logical conditions can be evaluated in different contexts, making inclusion of variable element combinations dynamically controlled. 
+Each module defines its own variables in the shared model and can assign tags to those variables. Tags allow variables to be grouped by their role in the model and can be combined without having to define a separate group for each combination of properties.
 
-We first define a global group called *all_variables*. We also define a number of other  groups (subsets of *all_variables*) that are shared across modules, for example groups specifying how an exogenous variable should be treated in the forecast[^2].
-
-[^2]: A better implementation would replace these "groups" with specific "tags" on each variable, which can then be used to dynamically control inclusion of variables in different contexts. Tags are more convenient, as combinatorics can create an explosion in the number of groups needed to fully characterize all possible combinations of tags.
-
-Each module defines its own variables and add these to the *all_variables* group along with optional logical conditions controlling which index element combinations the variables are defined for. Modules can also add variable to other global groups, for example a group of variables that should be kept constant after a calibration year (if exogenous).
+For example, a variable can be assigned the `ForecastConstant` tag if its exogenous value is to be held constant in the forecast. Other tags, defined in [Tags.jl](Model/Tags.jl), include `ForecastZero` and `DynamicCalibration`.
 
 ### Growth and inflation adjustment
-Having defined all variables, we use the names of variables to further define a number of groups according to the naming conventions described below.
+Variables that need to be adjusted for growth or inflation are marked with the tags defined in [GrowthInflationAdjustment.jl](Model/GrowthInflationAdjustment.jl).
 
-For example, groups of all variables that are *prices* and need to be adjusted for inflation to make the model stationary, *quantities* that need to be adjusted for productivity growth, and *values* that need to be adjusted for both inflation and productivity growth.
-
-<TODO: Add details about growth and inflation adjustment>
+For example, *prices* are typically tagged `InflationAdjusted`, *quantities* are typically tagged `GrowthAdjusted`, and *values* can carry both tags to account for both growth and inflation. These tags follow the naming conventions described below. The function `adjust_growth_inflation!` converts assigned data to stationary model units before calibration.
 
 ### Equation definitions
-We start by defining an empty collection of equations called *main* and an empty group of variables called *main_endogenous*.
+Each module defines its own equations in a block using the `@block` macro from SquareModels. Each equation is paired with an endogenous variable and the indices over which the equation is defined.
 
-Each module then defines its own model which is subsequently added to the *main* model.
-For each equation added, the module must also add a corresponding endogenous variable to the *main_endogenous* group.
+For example, the following equation is adapted from the module template:
 
-In practice, this is done easily with gamY command "$BLOCK", which takes three "arguments" in the header: a name of the model, a name of the group of associated endogenous variables, and a logical condition applied to all the equations and endogenous variables.
-Inside the $BLOCK-$ENDBLOCK pair, we define equations.
-Example:
+```julia
+function define_equations()
+  return @block model begin
+    test_variable[t=t1:T], test_variable[t] == 1
+  end
+end
+```
 
-    $BLOCK template_equations template_endogenous $(t1.val <= t.val and t.val <= tEnd.val)
-    .. module_template_test_variable[t] =E= 1;
-    $ENDBLOCK
+The endogenous variable does not necessarily appear in the equation itself. For example, an equilibrium condition can have a price as the endogenous variable, even though the equation equates supply and demand:
 
-An equations defined with no variable specified before the ".." uses the first variable on the left hand side of the equation as the endogenous variable.
-We can also manually specify a specific endogenous variable for the equation. For example, we may want to define an equilibrium condition which has a price as the endogenous variable, despite the price not actually appearing in the equation:
+```julia
+@block model begin
+  p[t=t1:T], D[t] == S[t]
+end
+```
 
-    p[t].. D[t] =E= S[t];
-
-In the previous section, we noted that variables are defined with an optional condition defining which elements they exist for. The same logical conditions is automatically applied to any equation which is defined with that variable as the endogenous variable.
-
-After defining equations in the module with a matching group of endogenous variables, we add the equations to the *main* model and add the group of endogenous variables to the *main_endogenous* group:
-
-    model main / template_equations /;
-    $Group+ main_endogenous template_endogenous;
-
+After defining equations in each module, the blocks are combined by `base_model(modules)` in `Model.jl`. The selected model modules determine which equation blocks are included in the complete model. This allows modules to be added or replaced while retaining the correspondence between equations and endogenous variables.
 
 ### Data and exogenous parameters
-<TODO: Add details about data and exogenous parameters>
+Each module reads the relevant data and defines an `assign_data!` function, which assigns the source values to the model's `ModelDictionary`. Data should be assigned as reported by the source rather than calculating calibrated parameters in advance. Missing data can be represented by `nothing`.
 
 ### Calibration
-<TODO: Add details about calibration>
+The function `define_calibration()` defines how a module is calibrated. Calibration starts from the module's equations and uses `@endo_exo_swap!` to make parameters endogenous and the corresponding observed data exogenous. Remaining endogenous variables with observed data can be swapped with their residuals.
+
+The model is calibrated in two stages: static calibration followed by dynamic calibration. The static solution provides starting values for the dynamic solve. The calibrated baseline is saved in `Output/baseline.parquet`.
 
 ### Tests
-<TODO: Add details about tests>
+Tests can be included in the modules, for example using `@test_constraint` in a block. The calibration script also checks residuals and runs a zero-shock test to verify that solving the calibrated model without changes reproduces the baseline.
 
+### Julia and SquareModels
+GREU 3.0 is written in [Julia](https://julialang.org/) using [SquareModels.jl](https://github.com/MartinBonde/SquareModels) and [JuMP](https://jump.dev/). SquareModels provides the tools for defining equation blocks, pairing equations with endogenous variables, assigning model data and solving the model.
 
-### GAMS and gamY
-MAKRO is written in GAMS but uses a pre-processor, *gamY*, that implements additional features convenient for working with large models.
+The current solver configuration uses CONOPT4 through GAMS. An installation of [GAMS](https://www.gams.com/) and the appropriate solver license are therefore needed for the default configuration. The path to the local GAMS installation can be set in `Model/Settings.jl`. GAMS is used as a solver interface, not as the model implementation language.
 
-An installation of [GAMS](https://www.gams.com/) is needed to run MAKRO (GAMS 46 or higher) as well as a license for both GAMS and the included Conopt4 solver. Note that students and academics may have access to a license through their university.
-The [paths.py](gamY_src/paths.py) file should be adjusted with the path to your local GAMS installation. GREU is compatible with both Windows and Unix operating systems (always use forward slashes for paths, to maintain Unix compatibility).
+### Julia packages
+The packages needed to run GREU are specified in [Project.toml](Project.toml). The current project requires Julia 1.12 or a compatible later 1.x version.
 
-### Python packages
-The packages needed to run GREU can be installed in python using pip and the command
+To install the packages, open Julia in the repository root and run:
+
+```julia
+using Pkg
+Pkg.activate(".")
+Pkg.instantiate()
 ```
-pip install gams dream-tools numpy pandas scipy statsmodels
-```
 
-We recommend using the python installation that comes with your GAMS installation.
-For reporting, and other purposes, we make use of several python packages in addition to the ones listed above.
-To install pip and all the packages that we use, simply run the code in [install.py](install.py).
+The project also depends on `DREAMMakieTheme`, which requires repository access to install in the current configuration. See the [run guide](Documentation/Run_guide.md) for further installation and solver configuration instructions.
 
 
 ## Variable names - in code and in documentation
@@ -169,8 +166,7 @@ For short-hand notation, we defer to standard economic literature notation, e.g.
 Variables which are naturally described as fractions are written using the numeral 2 as divider between the numerator and denominator, e.g. qX2qGDP = $X/GDP$.
 In addition, to the roots of names, we use a system of prefixes and suffixes described in the subsections below.
 
-In the GAMS implementation, all variables are contained in a global namespace, which does not allow for using the same name for different variables in different modules. Using longer, self-explanatory names, helps avoid name collisions.
-While inconvenient for writing a single module, unique names improve the overall user experience.
+Although Julia modules have their own namespaces, the model variables are declared in a shared model. Using longer, self-explanatory names helps avoid name collisions and improves the overall user experience.
 
 ### Prefix naming system:
 - j - additive residual term
@@ -187,7 +183,7 @@ While inconvenient for writing a single module, unique names improve the overall
 - p - price, any variable adjusted by steady state rate of inflation (see [growth and inflation adjustment](#growth-and-inflation-adjustment))
 - q - quantity, any variable adjusted by steady state rate of productivity growth
 - v - value (= p*q), any variable adjusted by the product of steady state factors of inflation and productivity growth
-- nv - present value (also adjusted by product of steady state rate of inflation and productivity growth)
+- nv - present value (also adjusted by product of steady state factors of inflation and productivity growth)
 - n - number of persons
 - h - hours
 
@@ -197,4 +193,4 @@ To allow for varying levels of aggregation, depending on the number of modules i
 Multi-word identifiers are written in CamelCase.
 
 ## Data
-To be written
+The model data can be found in the [Data subdirectory](Data), organized by economic subject. [RefreshData.jl](Model/RefreshData.jl) contains the routines for updating data from Eurostat and preparing the data used in calibration. Some data also rely on other sources, such as the energy price data from Statistics Denmark.

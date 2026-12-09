@@ -1,8 +1,10 @@
-# GREU Julia Implementation - Agent Primer
+# GREU 3.0 - Agent Primer
 
-GREU (Green Reform EU) is a dynamic general equilibrium model for fiscal sustainability and climate policy analysis, being implemented using SquareModels.
+GREU 3.0 (Green Reform EU) is a dynamic general equilibrium model for fiscal sustainability and climate policy analysis, implemented in Julia using SquareModels.
 
-In this branch, we are working on a new version of the model implemented in Julia. Model layers, module roles, and equations are in `model_julia/docs/GREU_architecture.lyx`.
+Julia is the model implementation language. Do not introduce Python, gamY, or legacy GAMS model code. The GAMS interface and CONOPT solver may still be required by the Julia implementation.
+
+Model documentation belongs in `Documentation/`. See `Documentation/GREU.lyx` for the existing model document and `Documentation/Run_guide.md` for setup and run instructions.
 
 ## Writing Conventions
 
@@ -38,7 +40,7 @@ In this branch, we are working on a new version of the model implemented in Juli
   typed assignment, direct index, method signature, constructor, or mutation
   assertion already enforces the invariant.
 - Remove unused options and workflows. Do not preserve compatibility for them.
-  
+
 - Use consumer-shaped data directly. Do not add one-use constants or helpers
   merely to rename, merge, or reshape repository-owned values.
 - Group equations by mechanism. Prefer one `SquareModels.@block` for a coherent
@@ -80,14 +82,26 @@ In this branch, we are working on a new version of the model implemented in Juli
 
 ## Repository Structure
 
+Top-level directories:
+
+- `Data/` — input and processed datasets, grouped by economic subject.
+- `Documentation/` — economic and technical documentation and user guides.
+- `Model/` — economic modules, data preparation, calibration, shocks, reports, and tests.
+- `Output/` — generated results and saved solutions. Do not commit generated output.
+- `src/` — Julia package entry point.
+
+`Project.toml` defines the Julia project and its dependencies. Keep it at the repository root.
+
 Entry points:
 
-- `src/GREU.jl` — package entry point. It includes `Model.jl` and `Calibration.jl`.
-- `Calibrate.jl` — import GREU, calibrate static then dynamic, run tests, write `Output/baseline.parquet`
-- `Shock.jl` — load that baseline, shock, solve `base_model(model_modules)`, plot
-- `RefreshData.jl` — rebuild checked-in CSV from Eurostat. Each section is self-contained; send one section to an interactive terminal.
+- `src/GREU.jl` — package entry point. It should include `Model/Model.jl` and `Model/Calibration.jl`.
+- `Model/Calibrate.jl` — import GREU, calibrate static then dynamic, run tests, write `Output/baseline.parquet`.
+- `Model/Shock.jl` — load that baseline, shock, solve `base_model(model_modules)`, plot.
+- `Model/RefreshData.jl` — rebuild checked-in CSV from Eurostat. Each section is self-contained; send one section to an interactive terminal.
 
-`Settings.loaded_modules` selects which files under `modules/` are included. `Settings.model_modules` selects the groups that add equations. Copy `ModuleTemplate.jl` when adding a module, then add its symbol to a group in `Settings.jl`.
+`Settings.loaded_modules` selects which files under `Model/modules/` are included. `Settings.model_modules` selects the groups that add equations. Copy `Model/modules/ModuleTemplate.jl` when adding a module, then add its symbol to a group in `Model/Settings.jl`.
+
+Use repository-relative paths built with `joinpath` and `@__DIR__` where needed. Respect directory name capitalisation. Keep data in `Data/` and generated results in `Output/`. Do not reintroduce the old `model_julia/` layout. When moving a file, update its references and the relevant documentation without changing the economic equations or calibration logic unless requested.
 
 **SquareModels.jl** is an external dependency ([GitHub](https://github.com/MartinBonde/SquareModels)). It supplies Blocks, ModelDictionary, and solve. We maintain it and can change it.
 
@@ -154,7 +168,7 @@ Core equations are identities and fixed shares. A behavior module endogenizes th
 
 ### Submodule Pattern
 
-Each model component under `modules/` is a Julia module. See `ModuleTemplate.jl`.
+Each model component under `Model/modules/` is a Julia module. See `Model/modules/ModuleTemplate.jl`.
 
 Use these sections in this order:
 

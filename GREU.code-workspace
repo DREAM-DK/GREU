@@ -10,49 +10,43 @@
   // "E6E6E8", # Light gray
 
 {
-	"folders": [
-		{
-			"path": "."
-		},
-	],
-	"settings": {
-		"julia.environmentPath": "${workspaceFolder}",
-		"editor.codeActionsOnSave": {},
-		"editor.tabSize": 2,
-		"search.useIgnoreFiles": false,
-		"search.exclude": {
-			"examples/**": true,
-			"**/*.g00": true,
-			"**/*.svg": true,
-			"**/*.pkl": true,
-			"**/*.gdx": true,
-			"**/*.emf": true,
-			"**/*.pyc": true,
-		},
-		"workbench.colorCustomizations": {
-			"titleBar.activeBackground": "#5CD272",
-			"titleBar.activeForeground": "#000000",
-			"titleBar.inactiveBackground": "#5CD272",
-			"titleBar.inactiveForeground": "#000000",
-		},
-		"editor.rulers": [120],
-		"jupyter.interactiveWindow.textEditor.executeSelection": true,
-		"jupyter.interactiveWindow.creationMode": "multiple",
-		"python.REPL.enableREPLSmartSend": false,
-		"python.REPL.sendToNativeREPL": false,
-    "notebook.output.scrolling": true,
-		"python.defaultInterpreterPath": "/usr/bin/python.exe",
-		// Building equations is bound by compilation and GC, not by optimized code: -O0 halves compile time.
-		"julia.NumThreads": 8,
-		"julia.additionalArgs": ["-O0", "--gcthreads=8", "--heap-size-hint=24G"],
-},
-  "extensions": {
-    "recommendations": [
-			"julialang.language-julia",
-			"jeppekinslev.gamY-syntax-highlighting", // gamY syntax highlighting
-      "teabyii.ayu", // Color themes, inludes dark, light and mirage themes
-			"ms-toolsai.jupyter", // Jupyter notebook support
-			"ms-python.python" // Python support
+  "folders": [
+    {
+      "path": "."
+    }
+  ],
+  "settings": {
+    "julia.environmentPath": "${workspaceFolder}",
+    "editor.tabSize": 2,
+    "editor.rulers": [
+      120
+    ],
+    "search.useIgnoreFiles": false,
+    "search.exclude": {
+      "Output/**": true,
+      "**/*.g00": true,
+      "**/*.gdx": true,
+      "**/*.parquet": true,
+      "**/*.xlsx": true,
+      "**/*.svg": true
+    },
+    "workbench.colorCustomizations": {
+      "titleBar.activeBackground": "#5CD272",
+      "titleBar.activeForeground": "#000000",
+      "titleBar.inactiveBackground": "#5CD272",
+      "titleBar.inactiveForeground": "#000000"
+    },
+    "julia.NumThreads": 8,
+    "julia.additionalArgs": [
+      "-O0",
+      "--gcthreads=8",
+      "--heap-size-hint=24G"
     ]
   },
+  "extensions": {
+    "recommendations": [
+      "julialang.language-julia",
+      "teabyii.ayu"
+    ]
+  }
 }
