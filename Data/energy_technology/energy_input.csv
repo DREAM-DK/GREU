@@ -1,0 +1,14 @@
+TechID,Energy input,Energy intensity (PJ in per PJ out)
+t1,Diesel for transport,1.1
+t2,Gasoline for transport,1.1
+t3,Natural gas incl. biongas,1.1
+t4,Natural gas incl. biongas,1.1
+t5,Electricity,1.1
+t6,District heat,1.1
+t7,Waste,1.1
+t8,Coal and coke,1.1
+t9,Electricity,1.1
+t10,Electricity,1.1
+t11,Coal and coke,1.1
+t11,Electricity,0.1
+t11,Captured CO2,-93.357
