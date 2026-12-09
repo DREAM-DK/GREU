@@ -1,35 +1,35 @@
-*.txt
-*.pdf
-*.html
-*.png
-
-# Data
-# *.csv
-#*.parquet
-
-# Calibration/scenario artifacts
-/model_julia/Output/
+# Generated model results, reports and saved solutions.
+/Output/*
+!/Output/.gitkeep
 
 # Julia
 Manifest.toml
+LocalPreferences.toml
 *.jl.cov
 *.jl.*.cov
 *.jl.mem
-LocalPreferences.toml
 
-# Editor/IDE
+# Solver-generated files (GAMS / CONOPT)
+*.g00
+*.lst
+gamsnext.cmd
+conopt*.log
+
+# Editor and local settings
 /.cursor/rules
 .vscode/
 *.swp
 *.swo
 *~
 
-# Conopt
-conopt*
-
-# LaTeX and LyX
+# LaTeX and LyX generated files
 *.lyx~
 *.aux
 *.log
 *.out
 *.synctex.gz
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
