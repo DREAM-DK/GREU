@@ -1,0 +1,53 @@
+# Solve one shock scenario against the calibrated baseline and write its report.
+# To create another experiment, copy this file and change the marked settings
+# and shock definition below.
+using SquareModels
+import GREU: Settings, Time, loaded_module_by_name, base_model, Exports, Labor, InputOutput
+import GREU.Labor: labor_l_i, nL_l_i
+import GREU.Time: T
+import GREU.Log: @log_time
+
+model_modules = [loaded_module_by_name[name] for name in Settings.model_modules]
+
+# ==============================================================================
+# Shock settings
+# ==============================================================================
+# Choose the first shocked year
+t1 = Time.t1 = 2026
+
+# Create residual variables before loading their calibrated values.
+block = base_model(model_modules)
+baseline = load(joinpath(@__DIR__, "..", "Output", "baseline.parquet"), block.model)
+
+# ==============================================================================
+# Shock definition
+# ==============================================================================
+scenario = copy(baseline)
+scenario[InputOutput.pSupply_p_o[:C19,:import,t1:T]] .*= 1.3
+@log_time solve!(block, scenario; start_values=baseline, run_test_constraints=false)
+
+# Report settings
+report_file = "C19_import_report.html"
+tables_file = "C19_import_tables.html"
+shock_title = "C19 import price +30%"
+extra_figures = [options -> "Labour productivity" => @plot(Labor.qL2nL; options...)]
+
+# ==============================================================================
+# Write one HTML report for the solved scenario.
+# ==============================================================================
+include("ShockReport.jl")
+shock_report = ShockReport.write_report(
+  joinpath(@__DIR__, "..", "Output", report_file), baseline, scenario;
+  extra_figures,
+  shock_title,
+  periods=(t1-1):T,
+)
+
+# One styled HTML report with three tables: percentage deviation from baseline in 2050.
+include("ShockTables.jl")
+ShockTables.write_tables(
+    joinpath(@__DIR__, "..", "Output", "ShockTables", tables_file),
+    baseline, scenario;
+    shock_title,
+    year=2050
+)
