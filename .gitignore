@@ -4,20 +4,11 @@
 *.png
 
 # Data
-*.csv
+# *.csv
 #*.parquet
 
 # Calibration/scenario artifacts
 /model_julia/Output/
-
-# GAMS
-*.g00
-*.lst
-*.dat
-*/Model/225*
-gamsnext.cmd
-
-*.gdx
 
 # Julia
 Manifest.toml
@@ -35,13 +26,6 @@ LocalPreferences.toml
 
 # Conopt
 conopt*
-
-# Python
-*.pyc
-
-# gamY
-*.pkl
-*.gmy
 
 # LaTeX and LyX
 *.lyx~
