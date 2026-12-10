@@ -3,7 +3,7 @@
 # Keep equations and country data in their own modules.
 module ProductionSettings
 
-import ..InputOutputSettings: product, product_members
+import ..InputOutputSettings: energy_goods, product
 
 const production_data_dir = joinpath(@__DIR__, "..", "data", "production")
 
@@ -44,9 +44,7 @@ const capital_type = sort(unique(values(flow_asset_to_capital_type)))
 
 const labor_type = [:labor]
 const intermediate_type = [:energy, :materials]
-const product_to_intermediate_type = Dict(
-  p => (product_members[p] ⊆ ("B", "C19", "D") ? :energy : :materials) for p in product
-)
+const product_to_intermediate_type = Dict(p => (p in energy_goods ? :energy : :materials) for p in product)
 
 const full_nesting = Dict(
   :KE => (children = [:equipment, :energy], elasticity = 0.7),

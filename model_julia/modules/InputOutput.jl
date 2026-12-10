@@ -20,7 +20,8 @@ import ..InputOutputSettings:
   max_pruned_cell_row_column_share,
   max_pruned_row_column_loss_share,
   input_output_data_dir,
-  margin_services
+  margin_services,
+  energy_goods
 import ..Settings: calibration_year
 import ..model
 import ..Time: t, t1, T

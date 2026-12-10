@@ -173,6 +173,11 @@ industries_in_sections(sections) = [i for i in source_industry if !isempty(indus
 const margin_services = products_in_sections([:G, :H])
 @assert !isempty(margin_services) "The selected resolution must contain G/H margin-service products"
 
+# Energy goods lie wholly inside mining, refined petroleum, and electricity and gas.
+# Pruning keeps their cells, and production puts them in the energy leaf.
+const energy_goods = [p for p in product if product_members[p] ⊆ ("B", "C19", "D")]
+@assert !isempty(energy_goods) "The selected resolution must contain energy goods"
+
 const final_uses = [:C, :G, :X, :K, :INV]
 const origin = [:domestic, :import]
 const final_use_rename = Dict(
