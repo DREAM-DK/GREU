@@ -141,3 +141,13 @@ EnergyMoneyData.refresh_energy_money_data!()
 include(joinpath(@__DIR__, "modules", "EnergyPrices", "EnergyMarginsTaxesData.jl"))
 
 EnergyMarginsTaxesData.refresh_energy_margins_taxes_data!()
+
+# ==============================================================================
+# Link between energy and the input-output table
+# ==============================================================================
+# Reads the energy money and the energy account, so run the energy and energy
+# money sections first.
+include(joinpath(@__DIR__, "modules", "EnergyIOLinkData.jl"))
+
+EnergyIOLinkData.refresh_energy_io_link_data!()
+

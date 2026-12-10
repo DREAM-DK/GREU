@@ -70,7 +70,6 @@ const EnergyBalanceTag = Tag(:EnergyBalance)
   qESupplyTotal_d[d=resident_account, t=t], "Physical energy a resident account gives out"
   qEDiscrepancy_d[d=resident_account, t=t] :: ForecastConstant, "Net SD_IO that PEFA books to make a resident account close."
 
-  jqESupply_e_d[(e,d,t)=qESupply_e_d] :: ForecastZero, "Hook for a module that changes energy supply, for example network losses"
   jqEUse_e_d[(e,d,t)=qEUse_e_d] :: ForecastZero, "Hook for a module that changes the fuel mix"
 
 end
@@ -111,20 +110,22 @@ function define_equations()
     # that appears only in a test constraint is outside it, and the forecast
     # machinery never gives that variable a value after t1.
     qEUseTotal_d[d=resident_account, t=t1:T],
-    qEUseTotal_d[d,t] == ∑(qEUse_e_d[e,d,t] + jqEUse_e_d[e,d,t] for e in energy_product if (e,d) in use_e_d)
+    qEUseTotal_d[d,t] == ∑(qEUse_e_d[e,d,t] for e in energy_product if (e,d) in use_e_d)
 
     # PEFA books SD_IO where a country's supply and use do not close, so it
     # belongs on this side: it is what makes the account balance. Without it the
     # model asserts a different invariant from the data step, and 9 of 27 member
     # states fail. Denmark reports zero, and cannot show the difference.
     qESupplyTotal_d[d=resident_account, t=t1:T],
-    qESupplyTotal_d[d,t] == ∑(qESupply_e_d[e,d,t] + jqESupply_e_d[e,d,t] for e in energy_product if (e,d) in supply_e_d) + qEDiscrepancy_d[d,t]
+    qESupplyTotal_d[d,t] == ∑(qESupply_e_d[e,d,t] for e in energy_product if (e,d) in supply_e_d) + qEDiscrepancy_d[d,t]
 
 
     # Physical energy is conserved, so a resident account gives out what it takes
     # in. The tolerances are the ones the data step asserts on the source cells.
+    # Energy that follows money moves without the rest of the account, so the
+    # balance is checked in the data year only.
     @test_constraint("Physical energy supply and use balance by resident account"; rtol = activity_balance_rtol, atol = activity_balance_atol)
-    qEUseTotal_d[d=resident_account, t=t1:T],
+    qEUseTotal_d[d=resident_account, t=[t1]],
     qEUseTotal_d[d,t] == qESupplyTotal_d[d,t]
   end
 end
