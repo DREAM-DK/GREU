@@ -136,8 +136,8 @@ largest avoidable token cost in this repo.
 
   ```powershell
   & "C:\Program Files\Google\Chrome\Application\chrome.exe" --headless --disable-gpu `
-    --no-pdf-header-footer --print-to-pdf="C:\GREU\docs\EU_data_roadmap.pdf" `
-    "file:///C:/GREU/docs/EU_data_roadmap.html"
+    --no-pdf-header-footer --print-to-pdf="C:\work\GREU\docs\EU_data_roadmap.pdf" `
+    "file:///C:/work/GREU/docs/EU_data_roadmap.html"
   ```
 
   Chrome prints GCM/registration errors to stderr that are harmless; confirm

@@ -19,7 +19,7 @@ from pathlib import Path
 
 import pandas as pd
 
-JULIA_REPO = Path("C:/GREU_JULIA")
+JULIA_REPO = Path(__file__).resolve().parents[4] / "GREU_JULIA"  # beside the GREU folder
 SOURCE_CSV = JULIA_REPO / "model_julia/data/energy_balance/energy_balance.csv"
 SETTINGS_JL = JULIA_REPO / "model_julia/modules/EnergyBalanceSettings.jl"
 DATA_DIR = Path(__file__).resolve().parents[1] / "data"
