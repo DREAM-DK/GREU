@@ -36,6 +36,9 @@ pilot results — do not copy them into other documents; link to this file.
 | Household consumption (`nama_10_co3_p3`) | 2026-08-19 | Load-bearing CES `c` nest; 3-digit uniquely identifies 3/12; food cluster and 1999 bev+tobacco pass; `cTou`=`OP_RES` exact; all 27 at 3-digit |
 | PEFA as Julia build source | 2026-08-27 | 21 NACE sections = Julia A21 grain, no concordance; supply=use per activity to 0.3 TJ; absence ≠ zero; DK files hard coal under `P09` |
 | Implicit energy prices | 2026-08-27 | 72.4 vs 290.2 kr./GJ industry/household; totals reproduce, basic/tax/VAT split does not; `TAX_FEE_LEV_CHRG` includes VAT |
+| Branch `create_energy_IO_and_energybalance_in_values` reviewed | 2026-10-26 | Karl's unfinished NLP for energy in money; no usable numbers; three design points for Julia step 9 |
+| PJ against money at A64 — Julia step 9a | 2026-10-26 | Gas belongs in `D`, not `B`; 251 cells / 12.2 PJ lose their money cell to forecast pruning; prices hold for `C19` and `D` end use only |
+| The energy key by origin — DK 2015-2019 | 2026-11-27 | The joint form with origin balances all 20 table-years with no extra rule; Thomas Nyvang's method 14 of 20 (with a rule for coal) |
 | Archived — gap-3 task record | 2026-08-07 | Full investment-split record, moved out of the live doc 2026-08-27; method locked, `qI_k_i` not a joint matrix |
 
 ## Architecture decision and first compatibility increment (2026-07-30)
@@ -820,6 +823,11 @@ burned there. `ER_USE` is the flow the factors belong on.
   exactly to `TOTAL`, in every year. The `GHG` `TOTAL_HH` series is 91,981.2,
   97,429.1, 96,488.6, 97,198.6 and 93,634.9 kt.
 
+**DK, PJ against money at A64 (measured 2026-10-26).** Natural gas users buy
+from `D`, not `B`: 30 industries use gas with no `B` purchase. 251 cells with
+12.2 PJ lose their money cell to forecast pruning. Numbers in "PJ against money
+at A64 — Julia step 9a" below.
+
 **DK, the coal under `P09` is other bituminous coal (measured 2026-09-28).**
 
 - **PEFA.** Hard coal `P08` is zero in every year 2015–2019. All of `P09` is
@@ -1090,6 +1098,18 @@ fishing zero in all three years. Non-residents' fuel on the territory
   - each other CO2e part equals its not-from-fuel value exactly;
   - the household purpose split sums exactly to the account.
 
+**DK, Eurostat revised the air account (seen 2026-12-08).** `EmissionsData.jl`
+rerun on `origin/julia-implementation` (`50fa4b5`; the step's code unchanged
+since 2026-10-23) against the file of 2026-10-22: 3,909 cells differ, all
+years. `CH4_CO2E` is 4.8 % lower in every year (2019 GNA 9,362.7 to 8,907.2 kt),
+`N2O_CO2E` 3.3-4.7 % higher (2019 5,478.4 to 5,732.0), fossil `CO2` 0.0-0.03 %
+lower (2019 78,399.8 to 78,380.3), F-gases unchanged. The UNFCCC totals from
+`env_ac_aibrid_r2` are unchanged, so "other differences" absorbs the change
+(about 455 kt CH4 a year). Fuel-based cells (`qEBurned_e_d`, `qEmmE_g_e_d`)
+and `energy_balance.csv`'s values are unchanged. Negative fossil rests kept:
+20 (was 18); biogenic CO2 from fuel against reported 2017-2019: 13.2, 15.9,
+11.7 %.
+
 **DK, biomethane in the gas grid is already split out as `P25` (measured
 2026-10-22).** From `energy_balance.csv` (`env_ac_pefasu`, `USE`). Most accounts
 that use natural gas `P13` also use biogas `P25`, and in nearly all of them the
@@ -1110,6 +1130,23 @@ GAMS model splits its CO2 with a single share `sBioNatGas` (`emissions.gms:63-67
 **DK, the natural input `N01` in `ER_USE` (measured 2026-09-28).** It is non-zero
 in one cell only: `B` in 2015, 3.57 PJ, against 507.7 PJ of `N01` `USE` in `B`
 that year. It is zero in every account in 2016–2019.
+
+**DK, gas is two products in money and one in PEFA (measured 2026-11-04).**
+`P13` is supplied by extraction `iB` (115.7 PJ), energy supply `iD` (139.1) and
+imports (43.9) in 2019. In money, bulk gas is `B` (`iD` buys `B` for 556 mio EUR)
+and grid gas is `D`. DST-filerne have the same two products in 2020: gas from
+extraction, bought by gas distribution at 2.8 EUR/GJ, and grid gas incl. biogas,
+sold by it at 8.0 and exported at 2.7. All `P25` is supplied by `iD`. `B` holds
+quarrying: construction buys `B` for 235 mio EUR with 0.3 PJ of fuel. Numbers in
+"The energy key — Julia step 9" below.
+
+**DK, the use table splits `B` into B05–B09 by user (measured 2026-11-09).**
+`naio_10_cp1610`, `cp1620` and `cp1630` publish for Denmark, 2015–2022, the
+products `CPA_B05` coal, `B06` crude petroleum and natural gas, `B07` metal ores,
+`B08` other mining and quarrying, `B09` mining support services, by user and in
+all three layers. Construction's 235 mio EUR of `B` (2019, basic) is `B08`
+168.8, `B09` 48.8 and `B06` 17.6. Julia-modellen reads only `B`. Other countries
+not checked. Numbers in "Eurostat's price data for Denmark, as published" below.
 
 **AT — the one country we would test against, if we test one.**
 Input-output 2012–2022. PEFA 2013–2023. Industry resolution: **58 groups**, two
@@ -2550,6 +2587,948 @@ energy price *totals* to within 8% for transport fuels and 8–21% for grid
 energy, and are usable as calibration controls at that level. They do not
 supply a defensible basic/tax/VAT decomposition at product × user, which is
 what the model consumes. Monetary energy cells stay modelled.
+
+## Branch review — `create_energy_IO_and_energybalance_in_values` (2026-10-26)
+
+Karl Nørgaard's branch on this repo (7 commits, 2026-03-31 to 2026-06-22, last
+one "w.i.p"; `ade89c8`). Reviewed from a local clone before it was removed
+from the workspace. The branch is on `origin`; nothing here is lost. Read it
+for the design questions it hit, not for code or numbers.
+
+### What it is
+
+One thing, 846 lines in 13 files: a GAMS NLP in `data/data_from_GR.gms`
+(lines 153–534, behind `%auto_generate_energy_IO%`) that constructs the
+energy IO and the energy balance **in money** from the energy balance in PJ
+(DST-filerne) and the monetary IO (`vIO_y`, `vIO_m`, `vIO_a`). Two stages:
+
+1. Find a price per energy product per supplier and per user (`pS_y`, `pS_m`,
+   `pD_`) and split every IO cell into an energy part and a non-energy part
+   (`vIOE__y + vIOxE__y = vIO_y`), minimising a RAS or squared penalty against
+   a start guess. Constraint `E_vTradeBalance`: value of supply equals value of
+   use **per energy product** across the whole economy. Energy tax and VAT are
+   proportional to PJ (`E_taxsub`, `E_moms`).
+2. From that, an energy balance in money (`Energybalance_ext`: basic, margin,
+   energy tax, VAT, purchaser) with one national purpose vector and a product
+   split that starts as `1/card(e)`.
+
+Start prices come from a previous GAMS calibration (`pE_avg` via
+`data/get_initial_energy_prices.py`); products with no price get 0.01 bn
+DKK/PJ. Helper `check.py` lists the `qEpj` cells that have no `pEpj`.
+`data/Modules/energy_accounts/energy_accounts_data.py` is a stub that fetches
+`env_ac_pefasu` for DK 2020 to Excel and does nothing else. The rest of the
+branch is an older `main` (March 2026) with no energy content of its own.
+
+### Result in the committed `data/data.gdx`
+
+- Stage 2 was never solved: `Energybalance_ext` has 0 records.
+- Stage 1 solved (`obj` = 1,007.9) but does not reproduce the Danish energy
+  IO. Row sums per supplier, 2020, bn DKK, constructed vs actual: electricity
+  `35011` **0 vs 44.81**; refinery `19000` 3 vs 20.40; `35002` 3 vs 10.18;
+  oil and gas extraction `0600a` 5.42 vs 8.51; farming `01011` 13.94 vs 0.59;
+  wood `16000` 10.02 vs 0.12. Of 22 cells above 0.5 bn, 0 are within 25%.
+  His own comment at line 527: "overwrite - does not work as intended".
+- Two code defects: `vIO_y[i,'invt_ene',t] = 10-7` (lines 383–384) is 3, not
+  1e-7, so every energy inventory cell is 3 bn DKK; and the "naive test"
+  (lines 1038–1044) runs after the IO has been regrouped into `energy`, `xEne`,
+  `cHouEne` columns (lines 740–786), so it compares cells that no longer sit
+  in the same place. `initial_energy_price.gdx`, loaded at line 309, is not in
+  the repo, so the branch does not run as committed.
+
+**Verdict: no usable numbers, and nothing for the finished physical energy and
+emissions modules.** The Sweden 2020 public core above is the completed
+version of what this branch attempted.
+
+### Three points for Julia step 9 (the PJ-to-money link)
+
+1. **He hit the "no money side" problem (plan item 8b.5).** `price_vector0`
+   gives 0.01 to Waste, Heat pumps, Renewable energy, Wood waste and Captured
+   CO2 because they have no price, against 0.158 bn DKK/PJ for electricity
+   and 0.148 for district heat. `check.py` is the list of `qEpj` cells without
+   `pEpj`. Look at how the GAMS model carries those cells before choosing the
+   form of κ.
+2. **His closure is plan item 8b.4.** `E_vTradeBalance` is market clearing per
+   energy product in value, with separate supplier and user prices: the same
+   closure as the GAMS model's `qEtot[e,t]` (`energy_markets.gms:230`) and the
+   plan's proposal for giving supply an equation.
+3. **An IO cell is not pure energy.** The split `vIOE__y + vIOxE__y` exists
+   because a CPA cell (for example `C19`, which also holds lubricants and
+   bitumen, PEFA `R31`) mixes energy and non-energy money. A κ on
+   `qPurchaserUse_p_u` absorbs that mix in the coefficient. Fine, but record it
+   as an assumption in the Julia register.
+
+## PJ against money at A64 — Julia step 9a, DK 2019 (2026-10-26)
+
+The measurement the Julia plan asks for before the PJ-to-money link is designed.
+It cross-tabulates resident energy use `qEUse_e_d` (PEFA, PJ) against
+`qPurchaserUse_p_u` (`naio_10_cp1610` at basic prices, million EUR) through a
+PEFA-to-CPA map. Script `data/preprocessing/scripts/measure_pj_to_money_dk_2019.py`,
+workbook `data/preprocessing/data/pj_to_money_dk2019.xlsx`. It reads the Julia
+model's data-step CSVs (not checked in) and fills nothing.
+
+2019 is the base year, so prices are 1 and a money cell is a value; million EUR
+per PJ is exactly EUR per GJ. Resident use is 2,407.0 PJ in 757 cells with a
+value (786 mask cells). Six maps were measured: the data phase's
+(`build_energy_money_public_core.py:49-54`, collapsed to A64, so `CPA_B05` and
+`CPA_B06` are both `B`), four one-product changes (`P13→D`, `P23→A02`,
+`P25→D`, waste `R28`/`R29` unmapped), and the plan's reading (`P13→D` with
+waste unmapped).
+
+### Natural gas belongs in `D`
+
+Under the data phase's map (`P13→B`), 30 industries use natural gas and buy
+nothing at all from `B`: trade, offices, transport services, small
+manufacturing; 3.6 PJ. The same 29–30 cells fail in every year 2015–2019.
+Households' `B` purchases give their 22.9 PJ of gas a price of 1.7 EUR/GJ. With
+`P13→D` every cell with an energy product has a money cell, in every year.
+
+### Forecast pruning removes money cells that carry PJ
+
+`InputOutput.jl` removes small purchaser-use cells from the forecast years
+(`forecast_indices`): a cell up to 1e-5 of `vY + vM` (7.11 million EUR in 2019)
+and up to 1 % of its row and column, within a 5 % loss per row and column.
+3,687 product-use cells exist in 2019 and 2,217 survive into 2020. The Python
+mirror equals the model's `purchaser_use_p_u_t` cell by cell in both years
+(checked by loading the Julia model).
+
+Under the plan's map, **251 cells with 12.2 PJ have a money cell in 2019 and
+none from 2020.** Most are oil products: 234 `C19` cells, 7.9 PJ, in 32 service
+and light-manufacturing industries. The rest are wood (8 cells, 4.0 PJ, the
+largest `iA01` with 2.0 PJ against 0.42 million EUR) and electricity or gas
+(9 cells, 0.4 PJ). Under the data phase's map it is 268 cells and 21.0 PJ.
+The 251 cells hang on 43 product-use money cells (32 `C19`, 8 `C16`, 3 `D`):
+86 origin cells with 136.0 million EUR in 2019, out of the 3,372 of 6,734
+origin cells that pruning removes. That is what an exemption would keep.
+
+The 1 % limit is per cell and against the whole row, so a small industry's
+entire oil purchase passes it. The limit on the sum is 5 % per row. Share of
+each energy product's 2019 demand that pruning removes, by origin:
+
+| Product | Domestic | Import |
+|---|---:|---:|
+| `B` | 0.76 % (18 of 30 cells) | 1.11 % (23 of 34) |
+| `C19` | 1.71 % (35 of 65) | 0.75 % (47 of 65) |
+| `D` | 0.10 % (4 of 65) | 4.79 % (39 of 64) |
+
+Exempting the three products `ProductionSettings.jl` counts as energy (`B`,
+`C19`, `D`) keeps 166 of the 3,372 pruned origin cells (257.8 million EUR),
+and 7 of the 226 pruned supply cells (4.1 million EUR). If the exempt cells
+are no pruning candidates at all, they no longer use the 5 % limits, and
+other cells in the same rows and columns move: 27 further purchaser-use cells
+are pruned (84.3 million EUR) and 3 are kept (9.0 million EUR). Margin services
+do not change. Measured at the model's level, where a purchaser cell is kept
+when either the purchaser or the margin table keeps it. The products are real
+CPA products from the national supply table, not one product per industry:
+6.3 % of 2019 output (34,562 of 547,927 million EUR, 483 cells) lies off the
+own-product diagonal, for example `D` made by `iE37_39` and `C19` by `iC23`.
+A link in which money drives PJ cell by cell sends these cells to zero in the
+first forecast year.
+
+**Jonathan's all-years pruning picks the same energy cells (measured
+2026-11-02).** `InputOutputPruning.jl` on `JWP-julian-implementation`
+(`2b19fb9`, not merged) applies the same candidate rule to intermediate use
+only, freezes margin-service pairs, removes the chosen cells from the data in
+every year and rebalances the rest with RAS. Its candidates in `B`, `C19` and
+`D` are the same 166 origin cells, 257.8 million EUR, 0.9 % of all purchaser
+use of the three products in 2019. Only the timing differs: Martin's rule
+cuts the money from the first forecast year; Jonathan's cuts it from the data
+years too and moves it to other cells in the same product row and industry
+column. Under the plan's map, the 251 PJ cells that lose all their money carry
+424 kt fossil `CO2` (0.58 % of fuel `CO2` in mapped resident cells; mostly
+diesel, `P17`, in service industries). A further 254 PJ cells lose one origin
+(domestic or import): 205.8 PJ and 6.6 Mt `CO2` whose money per PJ changes.
+Candidate selection only, before any rebalancing (session script
+`pruning_pj_co2.py`, not kept).
+
+### What has a money side
+
+| Plan's map, 2019 | Cells | PJ | Share |
+|---|---:|---:|---:|
+| Money cell kept in the forecast | 446 | 1,846.0 | 76.7 % |
+| Money cell pruned in the forecast | 251 | 12.2 | 0.5 % |
+| Natural inputs (`N01`–`N06`) | 33 | 498.3 | 20.7 % |
+| Waste (`R28`, `R29`) | 27 | 50.5 | 2.1 % |
+
+`R30` and `R31` have no resident use. By account the gap concentrates where
+energy enters the economy: `iB` 94 % (334 PJ of extraction), `iA02` 98 %,
+`iA01` 46 %, `iD` 26 %, `iE37_39` 89 % with waste unmapped. Households have a
+money side for all of their energy, `iH50` for all but 0.1 PJ.
+
+### Implied prices
+
+EUR per GJ at basic prices, 2019. A CPA cell is not pure energy, so this is
+money per PJ of the mapped products, not an energy price.
+
+- **`C19`, oil products: tight.** 63 accounts; overall 10.3; PJ-weighted 10th
+  to 90th percentile 9.5–13.7. Households 13.7, `iH50` (577 PJ, mostly bunkers)
+  9.5, `iH49` 14.4, `iF` 13.5. The low ones are the energy industries: `iD` 1.5,
+  because the base map puts biogas `P25` in `C19` (9.1 without it); `iC19` 6.5;
+  `iC23` 6.2.
+- **`D`, electricity and heat: tight for end users.** Percentiles 24.3–32.5,
+  households 32.5. For comparison, DST-filerne give households 268.4 kr./GJ for
+  electricity at basic prices in 2020, 36.0 EUR/GJ. With gas added (`P13→D`):
+  households 27.0, services about 23, manufacturing 14–20.
+- **The energy industries' own cells are not energy purchases.** `iD`'s `D` cell
+  is 1,058 million EUR against 4.6 PJ of electricity, 228 EUR/GJ: trade in
+  electricity inside the industry. Add its gas and it is 6.2. `iB` burns 20.9 PJ
+  of its own gas against a `D` cell of 15.6 million EUR, 0.75 EUR/GJ.
+- **`B`.** The refinery's crude oil, 330.7 PJ at 10.6, looks like a price.
+  `iD`'s coal is 16.6, `iC23`'s coal 63.9, `iB`'s own `B` cell 3,285.
+- **`C16`, wood: only two accounts.** `iD` 3.9 and households 8.1; the other
+  21 accounts run from 0.2 to 1,863. 38 accounts buy 1,548 million EUR of `C16`
+  with no wood PJ (`iF` 1,411). `P23→A02` is worse for households: 0.47.
+- **`E37_39`, waste: none.** 16 accounts from 0.7 to 35,287. 47 accounts buy
+  3,410 million EUR of waste services with no waste PJ, households 1,847. Money
+  pays for removing waste, so it runs against the energy flow.
+
+### From basic to purchaser price (measured 2026-11-02)
+
+`qPurchaserUse_p_u` is use at basic prices, whatever its name says. The model's
+purchaser value adds the margins carried on the product (`qMarginBundle_p_u`,
+from `naio_10_cp1620`) and net product taxes (`vntProduct_p_u`, from
+`naio_10_cp1630`, VAT included where the buyer cannot deduct it). EUR per GJ,
+DK 2019, plan map; industries are all except `iB`, `iC19` and `iD`:
+
+| | PJ | Basic | Margins | Taxes incl. VAT | Purchaser |
+|---|---:|---:|---:|---:|---:|
+| `C19`, households | 99.8 | 13.7 | 3.2 | 23.2 | 40.2 |
+| `C19`, industries | 754.1 | 10.2 | 0.6 | 1.8 | 12.6 |
+| `D`, households | 136.7 | 27.0 | 0.0 | 20.4 | 47.4 |
+| `D`, industries | 144.5 | 20.2 | 0.0 | 3.5 | 23.8 |
+
+Households pay more per GJ already at basic prices; taxes and VAT double the
+gap. The mixes differ: households' `D` is 56 % heat, 27 % electricity and 17 %
+gas, industries' 52 % electricity, 25 % heat and 23 % gas. Industries' `C19` is
+76 % residual fuel oil `P19`, mostly shipping. The tax column is one net amount
+per product and user: the source does not split VAT from energy and CO2 taxes.
+
+The `D` averages hide spread and one source effect. Across the 59 industries,
+the PJ-weighted 10th, 50th and 90th percentiles are 15.5, 21.5 and 23.4 EUR/GJ
+(food 15.5, chemicals 15.5, non-metallic minerals 14.0; trade, education and
+health about 23). Of households' 3,696 million EUR, 294 is import origin, part
+of it residents' purchases abroad that the data step spreads over all household
+products; domestic origin alone gives 24.9. On the supply side, `iD` produces
+`D` for 7,227 million EUR and supplies 323.3 PJ of `P10`, `P13`, `P26` and
+`P27`, 22.3 EUR/GJ; `iE37_39` 516 against 27.2 PJ, 19.0. Domestic-origin use
+of `D` equals the supply table's `D` output, 7,743 million EUR.
+
+### Verdict
+
+A coefficient on `qPurchaserUse_p_u` gives a believable price for end users'
+oil products (`C19`) and their electricity, heat and gas (`D`, with `P13→D`).
+It gives none for natural inputs and waste (22.8 %), for wood outside `iD` and
+households, or for the energy industries' own cells. And 12.2 PJ sits in money
+cells the model prunes from the forecast. The choice of form, and how those
+cells get a driver, is the Julia plan's step 9b.
+
+## The energy key — Julia step 9, DK 2019 and DST-filerne 2020 (2026-11-04)
+
+The team meeting of 2026-11-04 settled step 9b. GAMS-modellen's form is
+followed: a price per fuel and buyer (`pEpj_base`). Jonathan ports the energy
+market. The Julia data side splits the money for `B`, `C19` and `D` into energy
+products and price components with a key. The key is made of Danish prices per
+GJ from DST-filerne (2020 only), applied to the country's own PJ, and balanced
+by RAS to the buyers' totals (use table) and the sellers' totals (supply table).
+The decisions are MO-02 to MO-06 in the Julia register
+(`C:\work\GREU_JULIA\model_julia\docs\energy_climate_assumptions.md`). Script
+`data/preprocessing/scripts/measure_energy_key_dk_2019.py`, sections A–F; it
+reads the Julia data-step CSVs and `energy_and_emissions.xlsx` and writes
+nothing. EUR at 7.45 DKK.
+
+### Danish prices per buyer type (DST-filerne 2020, section A)
+
+EUR per GJ. Taxes are the five product taxes (energy, CO2, SO2, NOx, PSO); VAT
+is separate. Buyer types: households (`cons_hh`), industries (`cons_inter`,
+public sector `off` included), exports.
+
+| Product | Buyer | PJ | Basic | Margins | Taxes | VAT | Purchaser |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Electricity | households | 37.9 | 36.0 | 0.0 | 30.1 | 16.4 | 82.6 |
+| | industries | 79.0 | 30.0 | 0.0 | −0.1 | 1.2 | 31.1 |
+| | exports | 42.2 | 18.5 | 0.0 | −5.3 | 0.0 | 13.2 |
+| District heat | households | 66.4 | 27.2 | 0.0 | 3.5 | 7.5 | 38.2 |
+| | industries | 35.9 | 20.6 | 0.0 | 3.5 | 2.1 | 26.1 |
+| Grid gas incl. biogas | households | 24.8 | 12.4 | 0.0 | 8.2 | 5.1 | 25.6 |
+| | industries | 59.8 | 11.4 | 0.0 | 2.8 | 0.3 | 14.5 |
+| | exports | 60.0 | 2.7 | 0.0 | 0.0 | 0.0 | 2.7 |
+| Gas from extraction | industries | 144.6 | 2.5 | 0.0 | 0.0 | 0.0 | 2.5 |
+| Biogas | industries | 21.2 | 9.6 | 0.0 | 0.1 | 0.0 | 9.7 |
+| Diesel for transport | households | 29.3 | 10.2 | 4.2 | 12.1 | 6.6 | 33.0 |
+| | industries | 102.4 | 9.8 | 3.4 | 9.8 | 1.1 | 24.1 |
+| Gasoline for transport | households | 46.2 | 8.9 | 4.6 | 20.1 | 8.3 | 41.9 |
+| | industries | 5.6 | 9.2 | 4.7 | 19.4 | 6.3 | 39.5 |
+| Crude oil | industries | 305.5 | 7.0 | 0.0 | 0.0 | 0.0 | 7.0 |
+| Coal | industries | 41.4 | 2.1 | 0.2 | 0.5 | 0.0 | 2.8 |
+
+Net taxes can be negative (electricity: industries −0.1, exports −5.3), so the
+tax split needs GRAS or a sign rule. Industries pay some VAT that they cannot
+deduct, for example the public sector. Oil and gas were cheap in 2020: crude is
+7.0 EUR/GJ here against 10.6 for the refinery's crude in the 2019 use table
+(MO-02, "overturned if"). Exports have their own, lower prices, so they are a
+buyer type of their own in the key.
+
+### What carries no money, and what lies outside the three (sections B and D)
+
+DST-filerne: 128.1 PJ of 1,789.3 PJ resident use has no money. That is
+renewable 66.4, waste 41.6, heat pumps 13.1, wood waste 6.9 and waste oil 0.
+GAMS-modellen carries these in PJ only (`energy_markets.gms:203`). Outside `B`,
+`C19` and `D` lie wood pellets 5.12, firewood 1.46 and straw 0.61 bn kr at
+purchaser prices, of 184.8. Liquid biofuels, 2.75 bn kr, are supplied by the
+refinery in PEFA (7.8 of 9.9 PJ in 2019), so they belong in `C19`. Wood `P23`
+has sellers without `C16` money: farming `iA01` 18.0 PJ and forestry `iA02`
+35.9 PJ (straw and forest wood are `A01`/`A02`). `C16` is at least 98.5 %
+non-energy ("PRODCOM — `CPA_C16`" above).
+
+### Gas, biogas and the sellers (sections C and D)
+
+DST-filerne 2020:
+- **Gas from extraction.** Extraction produces 51.5 PJ (at 1.3 EUR/GJ). Gas
+  distribution buys 131.2 PJ at 2.8, and extraction's own use (13.4 PJ) has no
+  money.
+- **Grid gas incl. biogas.** Gas distribution sells 143.6 PJ at 8.0. Households
+  buy 24.8 PJ at 12.4, power and heat plants 21.0 at 6.8 and industries at
+  8.5–9.7. 60.0 PJ is exported at 2.7.
+- **Biogas.** Gas distribution sells 21.2 PJ at 9.6. Of it, 14.5 PJ is bought
+  back by gas distribution itself, upgraded into the grid gas, and 5.9 by the
+  plants.
+
+The supply table, 2019, mio EUR:
+
+| Product | Sellers | Imports |
+|---|---|---:|
+| `B` | `iB` 3,766, `iC23` 82, `iC20` 1 | 2,891 |
+| `C19` | `iC19` 4,205, `iC23` 7, `iC20` 2 | 8,475 |
+| `D` | `iD` 7,227, `iE37_39` 516 | 972 |
+
+With MO-06 (bulk gas in `B`, grid gas and biogas in `D`), every P-code in the
+three products is supplied in PEFA by a seller with money for its product. The
+only exception is 0.1 PJ of `P24` from `iC10_12`. Under the earlier plan map,
+biogas `P25` sat in `C19`, which no `P25` seller sells. Gas exports belong to
+`D`: DST-filerne book them as grid gas.
+
+### Money that is not energy (section E)
+
+`B` by buyer, 2019, mio EUR:
+
+| Buyer | `B` money | PJ of `B` fuels |
+|---|---:|---|
+| Construction `iF` | 235 | 0.3 |
+| Cement etc. `iC23` | 189 | 7.4 |
+| `iN80_82` | 48 | 0.3 |
+| Capital formation | 38 | none |
+| Households | 38 | none (their gas is `D`) |
+| Extraction `iB` | 538 | 20.5 of its own gas |
+
+These cells hold quarrying products and mining services. The buyers whose `B`
+is energy are the refinery (3,497 for 330.7 PJ of crude, 10.6 EUR/GJ), exports
+(1,592 for 107.7 PJ of crude and 2.6 PJ of coal) and `iD` (556 for bulk gas and
+coal). `iD`'s `D` cell is 1,058 against 655 at Danish prices on the fuel it
+takes as `D`: the gas it burns, 28.1 PJ after the MO-06 split, biogas 18.5 and
+electricity 4.6. The rest is trade within the industry. Without a remainder
+for these cells, RAS would load the non-energy money onto the little energy
+they carry.
+
+### The `D` example as a balancing test case (section G, 2026-11-09)
+
+Every buyer of `D` in the use table, 5 products × 65 buyers, 258 positive
+starting cells. Inventory change (`INV`, 55.1 mio EUR) is PEFA's inventory
+account (13.2 PJ of gas into storage); without that link it has money and no
+starting cell. Row and column totals both sum to 8,714.474 mio EUR. A plain
+RAS converges in 16 iterations to 0.0001. It loads `iD`'s 1,058 onto 603 of
+gas, 210 of biogas and 244 of electricity, against 655 at the start: the
+non-energy money of "Money that is not energy" above, in the test case.
+`--write` saves it as `start.csv`, `rowtot.csv` and `coltot.csv` (long tables,
+`year,row,col,value`) with a README in
+`data/preprocessing/data/gras_test_d_dk2019/`, for Thomas Thomsen's Julia port.
+
+### The `D` example (section F; sent to Thomas Thomsen, DREAM, 2026-11-04)
+
+The starting cells use one DST price per product, all resident buyers, basic
+prices: electricity 31.96, heat 24.88, grid gas 11.69 and biogas 9.63 EUR/GJ.
+The starting table against the buyers' totals:
+
+| Buyer | Start | Total |
+|---|---:|---:|
+| Households | 3,381 | 3,696 |
+| Food `iC10_12` | 421 | 298 |
+| Retail `iG47` | 257 | 206 |
+| `iD` | 655 | 1,058 |
+
+The sellers' starting values against their money, and the scale factor:
+
+| Seller | Money | Start | Scale |
+|---|---:|---:|---:|
+| `iD` | 7,227 | 7,107 | 1.017 |
+| `iE37_39` | 516 | 714 | 0.723 |
+| Imports | 972 | 1,676 | 0.580 |
+
+The sellers' totals per energy product are electricity 4,092, heat 2,705, grid
+gas 1,654, biogas 257 and `P10` 7. They sum to 8,714 mio EUR, which equals the
+buyers' total of `D`. The import-origin `D` money, 972 mio EUR for 52.4 PJ of
+electricity, includes residents' purchases abroad spread by the data step
+(see "From basic to purchaser price").
+
+## Eurostat's price data for Denmark, as published (2026-11-09)
+
+Thomas Nyvang asked (Teams, 2026-11-09) to see the price data that exists,
+loaded unchanged, before the energy key and RAS. Downloaded by
+`data/preprocessing/scripts/download_energy_prices_dk.py` into
+`data/preprocessing/data/eurostat_energy_prices_raw/` (DK only, no code
+filtered on the server) and laid out by `build_energy_prices_dk_overview.py`
+in `data/preprocessing/data/energy_prices_dk_overview.xlsx` (Danish sheets;
+only differences and sums of published columns are computed).
+
+**What exists for Denmark.**
+- Electricity and gas prices, households and non-households by consumption
+  band, half-yearly 1985–2026, at three tax levels (`X_TAX`, `X_VAT`,
+  `I_TAX`). No all-bands row in the half-yearly data for DK.
+- The same split into components, annual 2017–2025: energy and supply,
+  network, taxes (incl. VAT) and their parts. The parts add up to
+  `TAX_FEE_LEV_CHRG` in every row (largest gap 0.0001). Household electricity
+  2020 all bands: energy and network 192.5, taxes excl. VAT 214.0, VAT 101.6,
+  total 508.1 kr./GJ, as in "Implicit energy prices" above.
+- Environmental taxes paid by industry and by households, 1995–2024
+  (`env_ac_taxind2`): energy taxes 2,044.5 mio EUR for all industries in 2019,
+  of which `C` 311.6, `H` 360.7, `D` 128.0. Totals, no fuel split.
+- The use table's three layers for `B`, `B05`–`B09`, `C19` and `D` by user,
+  2015–2022 (2023 not yet published). VAT is not separate.
+
+**Non-household electricity: the "VAT" trap is the refund.** For
+businesses the gap between `X_VAT` and `I_TAX` is large: band 500–1,999 MWh,
+2019-S1, 0.071 against 0.236 EUR/kWh. `X_VAT` excludes VAT *and other
+recoverable taxes*; Danish businesses have most of the electricity tax
+refunded, which puts it in that gap. Confirmed 2026-11-16 by Denmark's
+reference metadata for `nrg_pc_204` (see "The energy key — numbers behind the
+plan of 2026-11-16").
+
+**Households' `D` differs from Julia-modellen's data.** Eurostat, 2019, basic:
+3,522.58 mio EUR (domestic 3,402.44, imports 120.13). Julia-modellen's
+`qPurchaserUse_p_u` for `D`, `C`: 3,696.14 (imports 293.70). The 173.57
+difference is `InputOutputData.jl`'s `resident_purchase_imports`: residents'
+purchases abroad (`OP_RES`, 6,202.69) spread as imports over households'
+product mix. For the energy key it is money that is not energy bought in
+Denmark. The GRAS test case of section G uses Julia-modellen's total.
+
+**`B` split by user (2019, basic, mio EUR).**
+
+| User | `B` | `B05` coal | `B06` crude, gas | `B08` quarrying | `B09` services |
+|---|---:|---:|---:|---:|---:|
+| Refinery `C19` | 3,497.3 | 0 | 3,497.0 | 0.4 | 0 |
+| Energy supply `D` | 556.1 | 72.2 | 483.9 | 0 | 0 |
+| Construction `F` | 235.2 | 0 | 17.6 | 168.8 | 48.8 |
+| Cement etc. `C23` | 188.7 | 10.7 | 0 | 176.0 | 0 |
+| Households | 36.6 | 0 | 0 | 36.6 | 0 |
+| Exports | 1,592.3 | 7.3 | 1,179.2 | 122.6 | 282.8 |
+
+The energy in `B` is `B05` and `B06`. This answers most of "Money that is not
+energy" for `B` in Denmark with published data. Whether the supply table has
+the same split, and whether other countries publish it, is not checked.
+
+## The energy key — numbers behind the plan of 2026-11-16
+
+Measured for the plan in `C:\work\GREU_JULIA\model_julia\docs\energy_key_plan.md`.
+All numbers are Denmark 2019, read from Julia-modellen's data CSVs
+(`energy_prices.csv`, `energy_balance.csv` and the three `input_output_*.csv`
+for use, margins and net product taxes). They were read with one-off commands,
+not by a script: `measure_energy_key_dk_2019.py` gets a section for them when
+the build starts. Money is mio EUR at basic prices; PJ is Eurostats
+energitabel.
+
+**`B06` (crude oil and gas) by buyer.**
+
+| Buyer | Domestic | Imports | Sum | PJ | EUR/GJ |
+|---|---:|---:|---:|---|---:|
+| Refinery `iC19` | 1,241.19 | 2,255.79 | 3,496.98 | 330.71 crude | 10.57 |
+| Exports | 1,175.85 | 3.31 | 1,179.16 | 107.72 crude | 10.95 |
+| Inventories | −55.87 | −103.18 | −159.05 | −15.11 crude | 10.53 |
+| Energy supply `iD` | 280.09 | 203.83 | 483.92 | 139.14 gas | 3.48 |
+| Construction `iF` | 0.66 | 16.92 | 17.58 | none | – |
+| Sum | 2,641.92 | 2,376.67 | 5,018.59 | | |
+
+- Every buyer buys one energy product. Crude oil: 4,517.09 for 423.32 PJ,
+  10.67 EUR/GJ. Gas: 483.92 for 139.14 PJ. The value of each product is then
+  fixed by published numbers, and sellers' totals per product built from a key
+  cannot also hold. This is why the two-step form of MO-03 does not fit `B06`.
+- `iD`'s PJ is the gas it sells on (its supply of `P13`, 139.14), as in
+  MO-06. It equals what `iB` and imports supply, 115.74 + 43.93 = 159.67,
+  less the 20.51 PJ `iB` uses itself: 139.16.
+- Crude oil balances in PJ: `iB` 215.74 and imports 207.58 supply 423.32.
+- `iB` buys no `B06`. Its 538.1 of `B` is not coal, crude or gas.
+- `iF`'s 17.58 has no PJ of crude or gas behind it.
+
+**`B05` (coal) by buyer.** All imports, 149.56 for 61.69 PJ.
+
+| Buyer | Money | PJ of `P09` | EUR/GJ |
+|---|---:|---:|---:|
+| Energy supply `iD` | 72.19 | 33.51 | 2.15 |
+| Inventories | 50.83 | 21.28 | 2.39 |
+| Cement etc. `iC23` | 10.67 | 2.75 | 3.88 |
+| Exports | 7.25 | 2.65 | 2.74 |
+| Food `iC10_12` | 6.82 | 1.12 | 6.09 |
+| Agriculture `iA01` | 1.00 | 0.22 | 4.5 |
+| Extraction `iB` | 0.80 | 0.16 | 5.0 |
+
+**Inventories: money and PJ.**
+
+| Row | Money | PJ in Eurostats energitabel (use by `inventories`) |
+|---|---:|---|
+| `B05` | 50.83 | `P09` +21.28 |
+| `B06` | −159.05 | `P12` −15.11 |
+| `C19` | −196.16 | `P14` −0.60, `P15` −1.71, `P18` −2.74, `P19` −24.26, `P20` −0.15, `P21` +11.44, `P24` +0.16 |
+| `D` | 55.06 | `P13` +13.22 (gas into storage, MO-06) |
+
+- Only `C19` has inventory changes of both signs. In the other rows the
+  inventory column holds one energy product, and money and PJ agree in sign.
+- Also in the account, outside the three rows: `P11` +0.40, `P23` −16.05,
+  `R31` +8.48; on the supply side `R28` 29.58 and `R29` 15.26.
+
+**Net product taxes (`vntProduct_p_u`): the negative cells.**
+
+- `D`, 2019: 14 negative cells, −185.06 in all, in a total of 3,134.20.
+  Exports −157.38, `iD` −11.21, `iA01` −7.10, `iE36` −2.19, `iF` −2.16,
+  `iC22` −2.09; the other eight are each above −1. Households +2,788.05.
+- `D`, exports only, earlier years: −261.75 (2017) and −160.76 (2018), the
+  single negative cell in each year.
+- `B` and `C19`, 2019: negative only on inventories (−0.23 and −0.04).
+  Households' `C19` +2,317.00.
+
+**Margins (`qMarginBundle_p_u`), 2019.** `D` has one cell, 0.0. `C19` has 65
+cells, 791.9 in all, households 322.0. `B` has 27 cells, 401.3 in all, the
+largest `iF` 171.8, the smallest −2.9.
+
+**Own-product cells and final uses, 2019.** `C19` bought by `iC19`: 108.17.
+`D` bought by `iD`: 1,058.32. Government and capital formation buy no `B`,
+`C19` or `D`, except capital formation's 38.44 of `B`.
+
+**In DST-filerne, sellers' and buyers' value agree per energy product
+(measured 2026-11-17).** `energy_and_emissions.xlsx`, 2020, `basic`, bn DKK:
+supply 152.3287 (production 88.751, imports 63.577), use 152.3296. For 19 of
+the 20 priced products the two sides are equal to four decimals; firewood
+differs by 0.0009 (0.08 %). Read with a one-off command. GAMS-modellen builds
+sellers' prices (`pY_CET`, `pM_CET`) and buyers' prices (`pEpj_base`) from
+these columns (`data_from_GR.gms:527`, `564-565`), so the gap it carries as
+`vDistributionProfits` (`energy_markets.gms:205-207`) is zero in the data
+this file holds. Buyers still pay different prices per GJ: electricity
+households 268.4, industries 223.5, exports 138.0 DKK/GJ; district heat
+households 202.8, industries 153.1. The gap opens after the data year, when
+the buyers' mix moves and each buyer's `fpE` stays fixed. Not run: what
+GAMS-modellen computes at t1, where it sets 2019 prices equal to 2020
+(`energy_markets.gms:357`).
+
+**The electricity-tax refund is in Eurostat's own metadata.** Denmark's
+reference metadata for `nrg_pc_204` (compiled by the Danish Energy Agency;
+`https://ec.europa.eu/eurostat/cache/metadata/EN/nrg_pc_204_sims_dk.htm`, read
+2026-11-16) lists the recoverable part of each tax for non-household
+consumers:
+
+| Bands | Tax | Component | Recoverable |
+|---|---|---|---|
+| IA–IG | VAT | VAT | 100 % |
+| IB–IG | Electricity tax | Other taxes | 99–100 % |
+| IA–IG | PSO | Renewable taxes | at most 85 % |
+
+"The electricity tax is almost competely refundable for non-household
+consumers in the consumer bands IB-IG." The PSO refund is for consumers with
+an electricity intensity of at least 20 %. The components (`nrg_pc_205_c`) are
+therefore before refunds, and only `X_VAT` is after them. The metadata also
+says the environmental component "includes the excise duties", which does not
+agree with the table's "Other taxes"; our components add up either way.
+
+## The energy key by origin — DK 2015-2019 (measured 2026-11-26 and 2026-11-27)
+
+Two ways to split the money for `B05`, `B06`, `C19` and `D` into energy
+products, domestic and imported apart, run on the key and the GRAS input
+from `build_energy_key_dk.py`. Scripts and cells are in
+`C:\work\GREU_JULIA\model_julia\docs\archive\thomas_method_test_2026-11-26\`
+(excluded from git): `thomas_origin_check.py` for Thomas Nyvang's method from
+his note "Opdeling af et økonomisk produkt i energiprodukter" (2026-11-25),
+and `joint_origin_check.py` for the joint form (SUT-RAS as GRAS) run once per
+origin. In both, the key gives the relative prices, and the key script's
+rules for money that is not energy, held inventories, households' purchases
+abroad and the gap between the two sides apply per origin, because the note
+has no rules for these.
+
+**Where the money is imported (2019).** `D` 11 % (972 of 8,714 mio EUR),
+`C19` 67 % (`iH50`'s 5,440 is all imported), `B` 43 %. In `D` only
+electricity is imported (52.4 of 150 PJ); imported `P13` is bulk gas in
+`B06` (MO-06). All coal is imported, so `B05` has no domestic sellers.
+
+**Table-years balanced, of 5 per table.**
+
+| | `D` | `C19` | `B05` | `B06` |
+|---|---|---|---|---|
+| Thomas Nyvang's method, without origin | 5 | 5 | 5 | 0 |
+| Thomas Nyvang's method, with origin | 5 | 4 | 5, with a rule for coal | 0 |
+| The joint form, without origin | 5 | 5 | 5 | 5 |
+| The joint form, with origin | 5 | 5 | 5 | 5 |
+
+- Without the coal rule, his method with origin balances 9 of 20. The rule
+  says that all coal is imported; his note does not have it.
+- `B06` fails in his method because each buyer buys one energy product
+  (2019: refinery crude 3,497, exports crude 1,179, `iD` gas 484 mio EUR).
+  The buyers' money fixes the product totals, and totals locked to price x PJ
+  cannot also hold. With the totals taken from the buyers, `B06` balances in
+  all five years.
+- `C19` 2019 fails in his method with origin: the imported part of the `P21`
+  inventory exceeds `P21`'s locked import value.
+- The joint form with origin needs no extra rule. `B05` has an import table
+  only.
+
+**Prices.** Buyer cells of at least 0.5 PJ whose price per GJ is more than
+twice the energy product's average over buyers, all 20 table-years: 16 in the
+joint form without origin, 25 in the joint form with origin, 34 in his method
+with origin.
+
+| DK, EUR/GJ | Joint form, without origin | Joint form, with origin | His method, with origin |
+|---|---:|---:|---:|
+| `iD`'s electricity, 2019 | 57.4 | 71.6 | 83.6 (domestic part 148) |
+| Exports' imported jet fuel, 2015-2016 | – | 5-7 | about 0 |
+
+- In his method the import price is k times the average, one k for all
+  energy products. For `D`, k is 0.31-0.59: imported electricity costs a third
+  to half the average, probably because domestic `D` carries the grid.
+  Exported electricity 2019: domestic 40.9 and imported 14.5 EUR/GJ, against
+  24.8 for both in the joint form without origin.
+- Jet fuel at about 0: air transport's (`iH51`) imported money uses up the
+  locked import value of `P15`, and his quantity step still gives exports
+  13-15 PJ.
+- Without origin, his prices are mostly within 10-15 % of the joint form's.
+
+**Inventories by origin (measured 2026-11-27, for the build).** The inventory
+column's money by origin, mio EUR, against two simple rules:
+
+| | Money, domestic | Money, imported | Each origin scaled alone | Total split by the import share: gap |
+|---|---:|---:|---|---:|
+| `C19` 2015 | 300.8 | 354.3 | fits | 185.8 |
+| `C19` 2016 | 62.1 | 189.6 | fits | 37.1 |
+| `C19` 2017 | 210.7 | −124.1 | fits | total's sign disagrees with PJ |
+| `C19` 2018 | 263.4 | −261.9 | imported sign disagrees | 262.5 |
+| `C19` 2019 | −103.1 | −93.1 | domestic sign disagrees | −135.4 |
+| `B06` 2017-2019 | | | fits | 25-37 |
+
+- Each rule fits where the other fails. The build tries a third first: the
+  total split by energy product as without origin, then each product's cell
+  split by origin with a GRAS whose cells stay between zero and the product's
+  total. It fits `C19` 2015, 2016 and 2019 and `B06` 2017-2019; the rest falls
+  back to each origin scaled alone.
+- `C19` 2018 fits no rule: the total is +1.5 against domestic +263.4 and
+  imported −261.9, so the imported part would need cells of the wrong sign.
+- `D` books 0.6-3.6 mio EUR of imported inventory money a year, but its only
+  imported energy product, electricity, has no inventory.
+- With the rule, the reference result (`build_energy_key_dk.py`, 35 tables)
+  differs from `joint_origin_check.py` by a median of 0.04 % per buyer cell
+  of at least 1 PJ; the largest differences are in `C19` 2017, whose
+  inventory is now held instead of left out. 27 buyer cells are priced above
+  twice the product's average, against 25.
+
+### Each buyer's own import share (measured 2026-12-03)
+
+Today each buyer's PJ of an energy product is split by origin with one import
+share per product (imports over total supply in Eurostats energitabel). Each
+buyer's money by origin says otherwise, 2019:
+
+| Buyer, energy product | Import share today | Buyer's import share of its money | EUR/GJ domestic / imported today |
+|---|---:|---:|---|
+| Shipping `iH50`, `P19` (568 PJ) | 0.91 | 1.00 | 0.47 / 10.36 |
+| Exports, crude `P12` (108 PJ) | 0.49 | 0.00 | 21.42 / 0.06 |
+| Refinery, crude `P12` (331 PJ) | 0.49 | 0.65 | 7.36 / 13.91 |
+| Households, electricity (37 PJ) | 0.35 | 0.03 | 46.49 / 9.22 |
+| Air transport `iH51`, jet `P15` (46 PJ) | 0.93 | 1.00 | 0.11 / 14.38 |
+
+If each buyer's PJ were split as its money, the buyers' imports would not
+match the energy account's imports: electricity 17.8 PJ against 52.4; diesel
+27.0 against 2.6; gasoline 37.5 against 16.9; heating gasoil 75.3 against
+106.8. The money's share is one per money product, while imports differ by
+energy product within `C19`. For electricity the two meanings of "imported"
+differ: the energy account books where the energy crossed the border, the
+use table who sold it. Danish electricity companies import and resell
+(MO-07), so most physically imported electricity reaches buyers as domestic
+money.
+
+Tested (scratchpad prototype, not built): per energy product, a GRAS on
+buyers x origin, rows each buyer's PJ, columns the domestic and imported PJ
+of today (so imports per energy product are kept), starting from each
+buyer's money split. All tables and years converge; supply equals use per
+energy product and origin. Over 2015-2019:
+
+- Money in buyer cells whose imported and domestic price differ by more than
+  2x: 34.1 of 105.8 bn EUR, against 77.2 today. The large cells above get one
+  price for both origins (shipping 11.7 / 9.5, crude exports 10.95 / 10.75,
+  refinery 10.7 / 10.5).
+- Number of such cells: 1,859, against 1,606 today; above 5x: 796 against
+  610. Small cells get worse, for example `iH51`'s domestic jet at 93.7.
+- Electricity: exports take 72 % of their electricity as imported (35 %
+  today); their domestic electricity rises to 43.2 EUR/GJ, imported 13.6.
+  Households 15 % imported, 40.5 / 21.2.
+- Money moved between energy products: 6.2 of 118.1 bn EUR, mostly exports
+  and households (`C19` exports' gasoline 2019 −221, heavy fuel oil +171).
+  MO-07's trade changes with it (`D` 2019: 436 to 478 mio EUR).
+
+A full fix gives each buyer one price per energy product for both origins,
+which needs both origins balanced together (buyer x product x origin), not
+one table per origin.
+
+## Margins and product taxes against the energy key — DK 2019 (measured 2026-11-30)
+
+Eurostat's margins (`qMarginBundle_p_u`, `cp1620`) and net product taxes incl.
+VAT (`vntProduct_p_u`, `cp1630`) per buyer of `B05`, `B06`, `C19` and `D`,
+against the key's rates (DST-filerne 2020) times each buyer's PJ from
+`EnergyMoneyData.jl`. Mio EUR.
+
+- Margins lie on `C19` only (791.9) and a little on coal (3.5). `D` and `B06`
+  have none.
+- Net product taxes: `C19` 3,667.0, `D` 3,134.2, coal 6.7, `B06` none.
+- Households: taxes on `D` 2,788.1 against key x PJ 2,866.8 (97 %); on `C19`
+  2,317.0 against 2,270.4 (102 %); margins on `C19` 322.0 against 450.2.
+- Industries: `C19` taxes 1,349.6 against 3,076.0 and margins 469.5 against
+  2,018.3, because the key gives shipping's 577 PJ of bunker fuel Danish
+  rates; one factor per buyer absorbs it.
+- DST-filerne book PSO as negative in 2020: −3.15 EUR/GJ on electricity for
+  households and industries, −5.28 for exports. Exports' net taxes on `D`:
+  −157.4 against key x PJ −166.7.
+- `D` 2019 has 14 negative net-tax cells, −185.1 in all: exports −157.4 and
+  13 industries −27.7, where key x PJ is positive (`iD` −11.21 against 92.32,
+  `iA01` −7.10 against 19.86). Earlier years have exports only.
+- Eurostat's environmental tax account (`env_ac_taxind2`, `vtEnergy_x_d`),
+  2019: households' energy taxes incl. CO2 3,264.0 against key x PJ 3,221.1
+  (energy 2,987.6 + CO2 233.5); households' CO2 tax 232.3 against 233.5.
+  Industries 2,044.5 against 3,304.3, again the bunkers. This is a second set
+  of totals for energy and CO2 taxes per payer.
+
+**Per payer and year (measured 2026-11-30, after Thomas Nyvang asked for
+both the net tax per energy product and the split by tax type).** Mio EUR;
+"key" is the key's energy and CO2 tax rates x PJ.
+
+| | Households: env account | Households: key | Industries: SUT net taxes on `B05`, `B06`, `C19`, `D` | Industries: env account |
+|---|---:|---:|---:|---:|
+| 2015 | 3,545.5 | 3,156.6 (env 112 %) | 2,360.2 | 2,477.4 |
+| 2016 | 3,614.4 | 3,237.4 (112 %) | 2,389.6 | 2,536.9 |
+| 2017 | 3,451.1 | 3,185.9 (108 %) | 2,253.8 | 2,410.3 |
+| 2018 | 3,407.8 | 3,184.2 (107 %) | 2,373.7 | 2,368.1 |
+| 2019 | 3,264.0 | 3,221.1 (101 %) | 1,859.9 | 2,044.5 |
+
+- Households' CO2 tax fits in every year (env 232-247 against key 228-237).
+  The gap in energy taxes shrinks from 2015 to 2019, as the PSO tariff did
+  (phased out from 2017). DST-filerne 2020 book PSO as a net subsidy. Not
+  verified: whether Eurostat counts PSO as an energy tax.
+- Industries: in 2019, 38 of 64 industries pay more energy tax in the env
+  account than their whole net product tax on `B05`, `B06`, `C19` and `D` in
+  the SUT, 444.8 in all (2015: 36, 392.9). Examples, 2019: `iD` env 128.0
+  (CO2 112.5) against SUT −5.1; `iE37_39` 52.8 (CO2 27.7) against 26.7; `iB`
+  24.1 against 7.9. Probable causes: taxes on waste burned for heat (`R28`,
+  `R29`, no money in `B`, `C19` or `D`), on gas the extraction industry
+  burns from its own production (`iB`'s own use is 0 by MO-06), and refunds
+  booked differently in the two accounts. The env account cannot be a total
+  per industry inside the SUT's net taxes.
+- **PSO is an energy tax in the env account.** DST's green taxes (`MREG21`,
+  the source of `env_ac_taxind2` for Denmark; its total 2015 6,029.9 against
+  Eurostat 6,022.9) list "2.6 PSO-afgift" under energy taxes: 980.1 (2015),
+  1,013.8, 695.8, 545.0, 174.6 (2019), 248.7 (2020), the tariff paid, gross.
+  The SUT's net product taxes are net of product subsidies, which carry the
+  PSO support: exports' net tax on `D` is −157 to −265 a year. DST-filerne's
+  `pso_tax` is the net, negative in 2020. `MRS1` gives energy taxes per payer
+  (households 2019 3,271.0, industries 2,048.9) but not per tax item.
+- "2.9 CO2-emissionsafgift": 48.1 (2015) to 189.9 (2019). Industries' CO2 tax
+  in the env account exceeds the key's split (below) by 189.5 in 2019, so
+  this item is probably not paid on the energy products bought. DST's
+  documentation does not define it (read 2026-11-30); its revenue from
+  selling CO2 allowances was 1.4 bn DKK in 2018 and 1.2 bn in 2019 (analysis
+  44684), which does not match the item year by year.
+- The SUT's net taxes are net of product subsidies, and the PSO support
+  appears to be one: exports pay no Danish taxes, yet their net tax on `D` is
+  negative.
+- **Prototype of the split (2026-11-30,** scratchpad
+  `margins_taxes_check.py`, not yet in the key script): per buyer, money
+  product and year, the SUT total is split into energy products and types
+  from the key's rates x PJ, one GRAS factor with signs kept (positive cells
+  x r, negative cells / r). All totals met. Left over: margins on `C19`'s
+  inventories (−0.6 to 6.4) and exports' `C19` margins (0.3-0.4), which have
+  no key rate; taxes under 0.05. Tax factors per buyer of at least 1 PJ,
+  median 0.76-1.35, the largest 5.7 (`iH49`'s electricity). After the split,
+  households' energy taxes against the env account: 3,303.3 against 3,545.5
+  (2015), 3,210.1 against 3,264.0 (2019); CO2 234.7 against 232.3 (2019).
+  Industries 1,770.7 against 2,044.5 (2019). Households' purchaser prices
+  2019 against DST-filerne 2020: electricity 78.7 (82.6), heat 36.4 (38.2),
+  gas 25.7 (25.6), petrol 44.5 (41.9), diesel 37.1 (33.0) EUR/GJ. The PSO type
+  is negative in every year (2015 −564, 2019 −604), because the key's rates
+  are 2020's; the split between PSO and the other types is uncertain in
+  2015-2016, the total is not.
+- GAMS-modellen keeps the types: duties per `etaxes` (`EAFG_tax`, `CO2_tax`,
+  `SO2_tax`, `NOx_tax`, `PSO_tax`, ...) and VAT apart
+  (`energy_and_emissions_taxes.gms`), margins per trade industry
+  (`i_energymargins`: 45000, 46000, 47000).
+- **DST-filerne's rates against splits without them, judged by Eurostat's
+  price components (measured 2026-12-01,** scratchpad
+  `dst_vs_eurostat_taxes.py`, after Thomas Nyvang asked whether DST-filerne
+  add enough over Eurostat). Households' net taxes incl. VAT on `D` per GJ,
+  after the split; Eurostat is `nrg_pc_204_c` / `nrg_pc_202_c`, all bands,
+  `TAX_FEE_LEV_CHRG` (VAT included), gas converted from GJ gross to net with
+  1.108:
+
+  | EUR/GJ | DST-filerne's rates | by basic value | by PJ | Eurostat |
+  |---|---:|---:|---:|---:|
+  | Electricity 2017 | 47.3 | 27.3 | 20.8 | 48.4 |
+  | Electricity 2018 | 49.3 | 28.6 | 21.4 | 48.0 |
+  | Electricity 2019 | 45.2 | 26.5 | 20.0 | 44.0 |
+  | Gas 2017 | 13.5 | 10.6 | 20.8 | 15.1 |
+  | Gas 2018 | 14.0 | 10.5 | 21.4 | 15.2 |
+  | Gas 2019 | 12.9 | 10.1 | 20.0 | 14.6 |
+
+  Without the conversion Eurostat's gas is 13.1-13.7. Heat gets 10.7-11.6
+  with the rates against 20-22 without; biogas 0.1 against 7-21. In `C19`
+  (no Eurostat price per product), 2019: petrol 29.1 with the rates against
+  20.6 by basic value, diesel 19.0 against 25.5, liquid biofuel 13.8 against
+  56.8. Eurostat's components cover electricity and gas only, from 2017, and
+  non-households' taxes include the refunded electricity tax, so they are not
+  comparable to the SUT's net taxes for industries.
+
+### Tax rates above 100 % (checked 2026-12-07)
+
+Thomas Nyvang's report (`reports/output_EnergyMarginsTaxes.jl`) divides each
+buyer's taxes on an energy product by its basic money in `energy_money.csv`.
+2019: 150 of 696 cells above 100 %, 36 above 300 % (2015-2018: 8-60 above
+300 %). Most are real. DST-filerne's own rates, taxes over basic price per GJ:
+petrol 279 % for industries and 320 % for households (energy tax 17.6-18.4,
+CO2 tax 1.7, VAT 6.3-8.3 against a basic price of 8.9-9.2 EUR/GJ); diesel
+112 % and 182 %; liquid biofuel 121 %. The cells' medians follow them: petrol
+298 %, diesel 94 %, biofuel 122 %, electricity 3 % (key 4 % for industries).
+
+Cells above 300 % and above 1.5 times the key's rate: 3-29 a year, holding
+1-14 mio EUR of basic money (2019: 17 cells, 13.0 mio EUR; the largest rate
+2,491 %, `iC23` petrol 2016, 0.01 mio EUR). Above 1,000 % in 2015-2019:
+9 cells, all below 0.2 mio EUR of basic money (`iC23` petrol 2016-2019 and
+biofuel 2016, `iH51` diesel 2017-2019, `iA03` petrol 2019). Three causes:
+
+- **A basic price too low**, from the split by origin ("Each buyer's own
+  import share" above): `iH51` diesel 0.24 EUR/GJ, `iA03` diesel 1.85,
+  `iC23` petrol 4.46 (2019).
+- **Taxes per GJ above the key where VAT cannot be deducted**: public
+  services (`iO`, `iP`, `iQ86`, `iQ87_88`, `iR90_92`) pay 45-51 EUR/GJ on
+  petrol and finance and real estate (`iK64`-`iK66`, `iL`) 37-46, against
+  about 30 for most other industries, as GRAS meets their total `C19` tax.
+  The key has one industry type (decision 3's fourth buyer type, not built).
+  The same holds for electricity without high rates: `iO`, `iP`, `iQ86`,
+  `iQ87_88`, `iK64` pay 3.8-6.4 times the key's taxes x PJ on `D`, `iH49`
+  12.6-17.9 times.
+- **A buyer's tax the key puts nowhere** (Thomas Nyvang's example, 2026-12-07:
+  `iC23` petrol 2019, 1,273 %). Eurostat's use table gives `iC23` 22.4-27.2
+  mio EUR of net taxes on `C19` a year; the key's rates x PJ give 11.6-12.4.
+  6.7-15.1 of its 8.7-16.9 PJ is `P21` (petroleum coke), which carries no tax
+  for industries in the key, and GRAS keeps a zero at zero, so the whole total
+  lands on its other 1.8-2.0 PJ: 1.85-2.2 times the key's taxes per GJ every
+  year (2019: petrol 56.8 EUR/GJ against 25.6). With the basic price at 0.49 of
+  the key's (4.46 against 9.18 EUR/GJ; domestic 3.60, imported 9.15), the rate
+  is 4.6 times the key's 279 %. Whether `iC23`'s petroleum coke pays some tax
+  is not known; the key has one rate per energy product for all industries.
+
+The report's rest and X rows have no rate above 100 % in any year.
+
+## PJ that follow money — what the energy key gives the physical account, DK (measured 2026-12-08)
+
+Checks for the physical account in Julia-modellen, where each buyer's PJ is
+to follow its quantity in money (`energy_account_plan.md` in
+`C:\work\GREU_JULIA\model_julia\docs`). Sources: `energy_money.csv` (the key),
+`energy_balance.csv` (Eurostats energitabel), the model's purchaser-use CSV.
+
+**Coverage, 2019.** 695 cells (energy product x buyer, buyers being
+industries, households, exports and inventories) carry both money and PJ. In
+each, the key's PJ equal Eurostats energitabel to 1e-13 PJ. No cell has PJ
+without money, money without PJ, or opposite signs; 12 inventory cells are
+negative in both. 696 cells when split by money product as well (`P13` lies in
+`B` and `D` for one buyer). Without money: natural inputs 498 PJ (`N01` 334 in
+`iB`, wind 58, solar 18, biomass 88), wood `P23` 122 (`iD` 77, households 35),
+waste `R28`/`R29` 50, `iB`'s own gas `P13` 20.5 (1,150 kt fossil CO2).
+2017 and 2018 the same pattern (P-code use without money 150 and 160 PJ, all
+wood and `iB`'s own gas).
+
+**Pruning.** `InputOutputPruning.jl`, run as code on the 2019 rule: today
+166 purchaser-use cells of `B`, `C19` and `D` are pruned (258 mio EUR), as in
+MO-01's evidence. On a 2019 table with `B`, `C19` and `D` split into energy
+products as in Thomas Nyvang's scheme (residual in `_PX`): 914 of 1,247
+energy-product cells (476 mio EUR, about 42 PJ), plus 101 `_PX` cells.
+
+**Origin prices per GJ inside a buyer.** 551 buyer cells (energy product x
+buyer) have both origins. Domestic over imported EUR/GJ: median 0.73, 10-90 %
+0.27-4.1, extremes 0.01 and 342. Test, `C19`, 411 cells, inventories and
+exports left out: the imported purchaser price rises 20 %, buyers move
+between origins with CES elasticity 2 (as `ImportSubstitution.jl`), each
+buyer's demand index held fixed. With PJ per origin at each origin's 2019
+price per GJ: +32.8 PJ (+3.8 %), while 134 mio EUR moves from imported to
+domestic. Largest cells: `iH50` `P19` +20.3 PJ (domestic 0.47, imported 10.36
+EUR/GJ; 22.8 and 5,381 mio EUR), households `P14` +4.1 (9.29 / 27.97),
+`iH51` `P15` +1.4 (0.11 / 14.38). With one price per GJ per buyer for both
+origins, on the demand index: 0. Pooled 2019 prices: `iH50` `P19` 9.51,
+households `P26` 33.48, `iD` `P26` 25.50 EUR/GJ.
+
+**Closing a resident account with `R30`.** All 62 industries and households
+supply `R30`; `ENV` takes all of it (1,295.8 PJ). `R30` share of an account's
+supply: median 0.994, lowest `iA02` 0.025, `iC19` 0.055, `iB` 0.071, `iD`
+0.152, `iE37_39` 0.299. Use minus supply per account in 2019: at most
+0.0002 PJ; in 18 accounts above `max(1e-6, 1e-4 x R30)`. The refinery
+`iC19` takes in 358.1 PJ and gives out 338.5 PJ of products and 19.5 PJ
+`R30`; its domestic petrol `P14` sells at 15.55 EUR/GJ and fuel oil `P19` at
+5.68 (domestic sales of `C19` products 4,144 mio EUR). If 100 mio EUR of
+demand moves from petrol to fuel oil and its intake stays, it gives out
+11.2 PJ more and `R30` falls to 8.4 PJ; at 200 mio EUR `R30` is negative.
+
+Rise in an energy seller's priced output, in PJ, at which its `R30` turns
+negative if all it takes in stays fixed (2019): `iB` 7.7 % (intake 356.9 PJ,
+of which `N01` 334.2 and wood 0.5; priced output 331.5; `R30` 25.4), `iC19`
+5.8 %, `iD` 17.9 % (unpriced intake: wind 58.1, solar 14.6, biomass 26.2,
+hydro 0.06, wood 76.8, waste 8.8), `iE37_39` 42.7 % (waste 34.2). Natural
+inputs sit in 33 resident cells; outside `iB`, `iD`, `iC19` they are farming
+18.9, forestry 35.9 and under 1 PJ in each of 23 others.
+
+**Product balance.** Supply equals use per energy product over all accounts
+(boundary accounts included) to 0.0007 PJ in 2017-2019. `iB`'s supply of
+`P13` (115.7 PJ) holds the 20.5 PJ it burns itself without money.
+
+## Which money products hold energy — DK (checked 2026-11-30)
+
+A check that the energy key can form its energy products from `B`, `C19` and
+`D` alone, from three sides.
+
+**Classification (CPA 2.1, the Czech Statistical Office's English list,
+4-digit classes; http://apl2.czso.cz/iSMS/en/cisdet_prn.jsp?kodcis=6648).**
+05.10 Hard coal, 05.20 Lignite (`B05`); 06.10 Crude petroleum, 06.20 Natural
+gas, liquefied or in gaseous state (`B06`); 08.92 Peat (`B08`); 19.10 Coke oven
+products, 19.20 Refined petroleum products (`C19`); 20.14 Other organic basic
+chemicals, 20.59 Other chemical products n.e.c. (`C20`); 24.46 Processed
+nuclear fuel; 02.20 Wood in the rough; 16.10 Wood, sawn and planed; 16.29
+Other products of wood; 35.11-35.14 electricity, its transmission, distribution
+and trade; 35.21 Manufactured gas; 35.22 Distribution services of gaseous fuels
+through mains; 35.23 Trade services of gas through mains; 35.30 Steam and air
+conditioning supply services (`D`). No title mentions biogas. The list stops
+at 4 digits, so where coal briquettes, LPG, fuel wood, pellets and biodiesel
+sit at 6 digits was not read; NACE places coal briquettes in 19.20.
+
+- PEFA `P11` (secondary coal products: coke, coal briquettes) is therefore
+  `C19`, not `B05`. DK 2019: 0.29 PJ in resident use, 0.71 PJ imported.
+- Pure liquid biofuels are chemicals (`C20`), but buyers buy them blended into
+  petrol and diesel (`C19`). DK 2019: 9.75 PJ of `P24`, 1.99 PJ imported.
+- Peat (`B08`) and nuclear fuel are zero for Denmark; Denmark's `P09` is hard
+  coal.
+
+**DST-filerne 2020, buyers' energy money (households, industries, exports,
+inventories), bn DKK.** 152.33 at basic prices, 208.56 at purchaser prices.
+
+| Group | Basic | Purchaser | In Eurostat's tables |
+|---|---:|---:|---|
+| Products in the key | 116.18 | 170.04 | `B05`, `B06`, `C19`, `D` |
+| Bunkers: ships 29.96, planes 0.96, trucks 0.25 | 31.17 | 31.17 | `C19` (oil products) |
+| Wood pellets 3.20, firewood 1.17, straw 0.61 | 4.98 | 7.36 | CPA 01, 02, 16 |
+| Heat pumps, renewables, waste, waste oil, wood waste | 0 | 0 | no money |
+
+- DST-filerne price bunkers apart: ships' bunkers 62.1 DKK/GJ (8.3 EUR/GJ)
+  against 49.3 DKK/GJ (6.6 EUR/GJ) for `other_oil`. The key prices `iH50`'s
+  oil with `other_oil`; GRAS then meets `iH50`'s money.
+
+**Eurostats energitabel, DK 2019, resident use.** Products with PJ: `P09`,
+`P10`, `P11`, `P12`, `P13`, `P14`, `P15`, `P17`, `P18`, `P19`, `P20`, `P21`,
+`P23`, `P24`, `P25`, `P26`, `P27`, waste `R28` and `R29`, and natural inputs
+`N01`-`N06`. None of `P08`, `P16` or `P22`. Outside `B`, `C19` and `D`: wood
+`P23`, 118.7 PJ in resident use and 66.3 PJ imported, whose money lies in
+`A01`, `A02` and `C16`; waste and natural inputs carry no energy money.
 
 ## Archived task record — investment split / gap 3 (recorded 2026-08-07, archived 2026-08-27)
 

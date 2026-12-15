@@ -41,7 +41,7 @@ enough** for all 13.
 ## Current status (2026-08-27)
 
 > The data phase ended on 2026-08-27. The Julia work since then (energy merged,
-> emissions in review, step 9 next) is tracked in `C:\GREU_JULIA\CLAUDE.md`.
+> emissions in review, step 9 next) is tracked in `C:\work\GREU_JULIA\CLAUDE.md`.
 
 - **Monetary-energy core: architecture chosen and proven.** Sweden 2020 is the
   first accepted non-Danish `public_core` package, built only from public
@@ -401,6 +401,14 @@ are kept stable so older notes and the roadmap still resolve.
   values to 0.0 without distinguishing "truly zero" from "not published". Those
   modules carry the same latent risk; the energy module is simply the first
   built after the Sweden lesson.
+
+- **23 — Karl's branch `create_energy_IO_and_energybalance_in_values`
+  reviewed 2026-10-26. CLOSED.** An unfinished GAMS NLP that builds energy in
+  money from PJ and the monetary IO; stage 2 never solved, stage 1 does not
+  reproduce the Danish energy IO (electricity row 0 vs 44.8 bn). No numbers to
+  use. Three design points carried into Julia step 9 (no money side, closure
+  per product, IO cells mix energy and non-energy). See `docs/eu_data_pilots.md`,
+  "Branch review — `create_energy_IO_and_energybalance_in_values`".
 
 ### Decisions needed from colleagues
 
