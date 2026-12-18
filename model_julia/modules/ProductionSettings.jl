@@ -70,6 +70,8 @@ const sector_elasticity = Dict(
   # Food processing has a limited ability to switch from primary inputs.
   :food => (KELBM = 0.10, KELB = 0.23, KEL = 0.51),
   :services => (KELBM = 0.66, KELB = 0.59, KEL = 1.17),
+  # Public services use the labor types in fixed proportions. Capital, energy, and labor are close to fixed proportions.
+  :public => (KELBM = 0.95, KELB = 0.10, KEL = 0.10, KE = 0.10, labor = 0.00, nonTertiary = 0.00),
   :construction => (KELBM = 0.88, KELB = 0.90, KEL = 0.82, KE = 0.73),
   :extraction => (KELBM = 0.51, KELB = 0.02, KEL = 0.29),
   :energy => (KELBM = 0.24, KELB = 0.10, KEL = 0.10),
@@ -92,6 +94,7 @@ const elasticity_sector = merge(
   Dict(i => :construction for i in industries_in_sections([:F])),
   Dict(i => :shipping for i in industries_with_members(["H50"])),
   Dict(i => :housing for i in industries_in_sections([:L])),
+  Dict(i => :public for i in industries_in_sections([:O, :P, :Q])),
 )
 
 """Return the full nest map with the elasticities of the sector of industry `i`."""
